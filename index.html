@@ -2113,7 +2113,7 @@ header,html[data-theme="light"] header{padding:6px 14px 3px;background:#f1fbf4!i
 
 <nav class="tabs">
   <button class="tabbtn active" data-tab="dashboard"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span><span>Bot Builder</span></button>
-  <button class="tabbtn" data-tab="dashboard" data-scroll="#distCircles"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20v-6M10.3 20V9M15.7 20v-8M21 20V5"/></svg></span><span>Digit Distribution</span></button>
+  <button class="tabbtn" data-tab="dist"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20v-6M10.3 20V9M15.7 20v-8M21 20V5"/></svg></span><span>Digit Distribution</span></button>
   <button class="tabbtn" data-tab="eostrat"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><path d="M12 4v2.2M12 17.8V20M4 12h2.2M17.8 12H20"/></svg></span><span>OVER UNDER STRATEGY</span></button>
   <!-- Round 97: the user asked for a header of its own between OVER UNDER STRATEGY and Bots for the new
        DIFFERS BOT — same slot in the bar, same tab mechanism as every other desk. -->
@@ -2136,99 +2136,12 @@ header,html[data-theme="light"] header{padding:6px 14px 3px;background:#f1fbf4!i
 
 <!-- ============ DASHBOARD ============ -->
 <section class="tabpanel show" id="tab_dashboard">
-  <div class="grid">
-    <div class="panel dist-panel">
-    <h3>
-      <span class="dicon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6L21 21"/><path d="M8 12.4l1.8-2.4 1.7 1.6 2-3.2"/></svg></span>
-      <span class="dtitle">Digit Distribution</span>
-      <span class="distfreq">Digit frequency <i aria-hidden="true"></i></span>
-      <span class="r" id="distMeta"></span>
-    </h3>
-    <div class="dwin"><span class="wbtns" id="winBtns">
-        <button class="wbtn" data-w="25">25</button>
-        <button class="wbtn" data-w="50">50</button>
-        <button class="wbtn active" data-w="100">100</button>
-        <button class="wbtn" data-w="250">250</button>
-        <button class="wbtn" data-w="500">500</button>
-        <button class="wbtn" data-w="1000">1000</button>
-      </span></div>
-    <div id="distCircles"></div>
-    <div class="dclabel">
-      <span class="dleg"><i class="dotc cur"></i>CURRENT DIGIT</span>
-      <span class="dleg"><i class="dotc most"></i>MOST FREQUENT</span>
-      <span class="dleg"><i class="dotc high2"></i>2ND HOT</span>
-      <span class="dleg"><i class="dotc least"></i>LEAST</span>
-      <span class="dleg"><i class="dotc low"></i>2ND COLD</span>
-      <span class="dcchip" id="distCircChip">0/0</span>
-    </div>
-    <div id="distBars"><div id="distBase"><span>10% expected</span></div></div>
-  </div>
-  </div>
-
-
-  <!-- Round 85: moved out of the row beside the distribution panel to sit under the bot that reads it. -->
-  <div class="panel" style="margin-top:14px">
-    <h3>Strategy coverage (live %)</h3>
-    <div class="covs">
-      <div class="cov"><div class="t">Over 3 · digits 4–9</div><div class="v" id="covOver3">—</div><div class="d" id="covOver3d"></div></div>
-      <div class="cov"><div class="t">Under 6 · digits 0–5</div><div class="v" id="covUnder6">—</div><div class="d" id="covUnder6d"></div></div>
-      <div class="cov"><div class="t">Even · digits 0,2,4,6,8</div><div class="v" id="covEven">—</div><div class="d" id="covEvend"></div></div>
-      <div class="cov"><div class="t">Odd · digits 1,3,5,7,9</div><div class="v" id="covOdd">—</div><div class="d" id="covOddd"></div></div>
-    </div>
-    <div class="hotcold">
-      <div>HOTTEST DIGIT<b id="hotDigit">—</b><span class="mono" id="hotPct"></span></div>
-      <div>COLDEST DIGIT<b id="coldDigit">—</b><span class="mono" id="coldPct"></span></div>
-    </div>
-    <div class="note">Percentages are computed from the real Deriv tick stream for the selected window. Each tick is independent — a hot digit is <b>not</b> more likely to repeat.</div>
-  </div>
-
-  <div class="panel" style="margin-top:14px">
-    <h3>Price chart — live <span class="r" id="priceMeta">—</span></h3>
-    <div class="wbtns" id="candleBtns" style="margin:2px 0 8px">
-      <button class="wbtn active" data-k="5">5 ticks / candle</button>
-      <button class="wbtn" data-k="10">10 ticks</button>
-      <button class="wbtn" data-k="20">20 ticks</button>
-    </div>
-    <canvas id="priceChart"></canvas>
-    <div class="note" style="margin-top:8px">Last 300 ticks of the selected market, drawn from the live Deriv stream. Dashed lines mark the high and low of the window; the dot is the latest tick. Bot 3 trades this movement (RISE = price up, FALL = price down).</div>
-  </div>
-
-  <div class="panel" style="margin-top:14px">
-      <h3>Live tick stream <span class="r" id="distMeta2"></span></h3>
-      <div class="bigprice">
-        <span id="curPrice" class="mono">—</span>
-        <span id="curDelta" class="mono"></span>
-        <span id="tickCount"></span>
-      </div>
-      <canvas id="spark"></canvas>
-      <div class="strip" id="digitStrip"></div>
-      <div class="note">The newest Deriv tick of the selected market, its change from the previous tick, and the last digits as they arrive. The price sparkline is the same stream the Rise/Fall bot reads.</div>
-  </div>
-
-  <div class="grid g2" style="margin-top:14px">
-    <div class="panel">
-      <h3>Over / Under barrier matrix (live %) <span class="r" id="mtxMeta"></span></h3>
-      <div class="scrollx"><table class="tbl mtx"><thead><tr><th>Barrier</th><th>Over %</th><th>vs exp.</th><th class="barcol"></th><th>Under %</th><th>vs exp.</th><th class="barcol"></th></tr></thead><tbody id="mtxBody"></tbody></table></div>
-      <div class="note">Highlighted rows are the barriers Bot 1 trades (<b>Over 3</b> and <b>Under 6</b>). "vs exp." is the gap to the theoretical probability (e.g. Over 3 = 60%).</div>
-    </div>
-    <div class="panel">
-      <h3>Rise / Fall &amp; streaks <span class="r" id="rfMeta"></span></h3>
-      <div class="rfbar"><div id="rfUp"></div><div id="rfDn"></div></div>
-      <div class="rflbl"><span class="up" id="rfUpTxt">RISE —</span><span class="dim" id="rfFlatTxt"></span><span class="down" id="rfDnTxt">FALL —</span></div>
-      <div class="stats" style="grid-template-columns:1fr 1fr">
-        <div class="stat"><div class="k">Direction streak</div><div class="v" id="stkDir">—</div></div>
-        <div class="stat"><div class="k">Even / Odd streak</div><div class="v" id="stkEo">—</div></div>
-        <div class="stat"><div class="k">Over 3 streak</div><div class="v" id="stkO3">—</div></div>
-        <div class="stat"><div class="k">Under 6 streak</div><div class="v" id="stkU6">—</div></div>
-      </div>
-      <div class="eostrip" id="eoStrip"></div>
-      <div class="note">Rise/Fall counts tick-to-tick price moves in the selected window. Streaks count consecutive ticks from the latest one. Like digits, tick moves are independent — streaks describe the past, they don't predict the next tick.</div>
-    </div>
-  </div>
   <!-- ============ ROUND 130: BOT BUILDER ============
        The Bots desk keeps its tiles and every non-AI bot's parameter editor now lives here, next to
-       Bot 11. LOAD on a tile jumps to this section and opens that one editor. Bot 2 (AI Signal Even/Odd)
-       and Bot 3 (Rise/Fall on the AI's direction) are AI-driven, so their editors stay on the Bots desk. -->
+       Bot 11. LOAD on a tile jumps to this section and opens that one editor. Round 132 moved the AI bots'
+       editors in too, and Round 133 (user, 28 Nov: "in bot builder remove digit distribution ... and put all
+       of them in digit distribution") handed every analytics panel to the DIGIT DISTRIBUTION tab, so this
+       section holds nothing but the settings. -->
   <div class="panel builder-panel" id="botBuilder">
     <h3><span class="btitle">BOT BUILDER</span><span class="bsub">Settings only - LOAD a tile to open its editor - RUN, stats and P/L live in the TRADE MONITOR pill</span></h3>
   <!-- Round 114 (user, 13 Nov) / Round 132 (user, 28 Nov: "win a row section ... transfer it to bot
@@ -2604,6 +2517,103 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
   </div>
 
 </section>
+<!-- ============ ROUND 133: DIGIT DISTRIBUTION ============
+     The tab button used to be only a scroll shortcut into the Bot Builder tab (data-tab="dashboard"
+     data-scroll="#distCircles"). It is a desk of its own now and carries the six live analytics panels -
+     the distribution, strategy coverage, price chart, tick stream, barrier matrix and rise/fall & streaks -
+     exactly as they were: same ids, same tick-driven renders, nothing traded or re-wired. -->
+<section class="tabpanel" id="tab_dist">
+  <div class="grid">
+    <div class="panel dist-panel">
+    <h3>
+      <span class="dicon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.6 15.6L21 21"/><path d="M8 12.4l1.8-2.4 1.7 1.6 2-3.2"/></svg></span>
+      <span class="dtitle">Digit Distribution</span>
+      <span class="distfreq">Digit frequency <i aria-hidden="true"></i></span>
+      <span class="r" id="distMeta"></span>
+    </h3>
+    <div class="dwin"><span class="wbtns" id="winBtns">
+        <button class="wbtn" data-w="25">25</button>
+        <button class="wbtn" data-w="50">50</button>
+        <button class="wbtn active" data-w="100">100</button>
+        <button class="wbtn" data-w="250">250</button>
+        <button class="wbtn" data-w="500">500</button>
+        <button class="wbtn" data-w="1000">1000</button>
+      </span></div>
+    <div id="distCircles"></div>
+    <div class="dclabel">
+      <span class="dleg"><i class="dotc cur"></i>CURRENT DIGIT</span>
+      <span class="dleg"><i class="dotc most"></i>MOST FREQUENT</span>
+      <span class="dleg"><i class="dotc high2"></i>2ND HOT</span>
+      <span class="dleg"><i class="dotc least"></i>LEAST</span>
+      <span class="dleg"><i class="dotc low"></i>2ND COLD</span>
+      <span class="dcchip" id="distCircChip">0/0</span>
+    </div>
+    <div id="distBars"><div id="distBase"><span>10% expected</span></div></div>
+  </div>
+  </div>
+
+
+  <!-- Round 85: moved out of the row beside the distribution panel to sit under the bot that reads it. -->
+  <div class="panel" style="margin-top:14px">
+    <h3>Strategy coverage (live %)</h3>
+    <div class="covs">
+      <div class="cov"><div class="t">Over 3 · digits 4–9</div><div class="v" id="covOver3">—</div><div class="d" id="covOver3d"></div></div>
+      <div class="cov"><div class="t">Under 6 · digits 0–5</div><div class="v" id="covUnder6">—</div><div class="d" id="covUnder6d"></div></div>
+      <div class="cov"><div class="t">Even · digits 0,2,4,6,8</div><div class="v" id="covEven">—</div><div class="d" id="covEvend"></div></div>
+      <div class="cov"><div class="t">Odd · digits 1,3,5,7,9</div><div class="v" id="covOdd">—</div><div class="d" id="covOddd"></div></div>
+    </div>
+    <div class="hotcold">
+      <div>HOTTEST DIGIT<b id="hotDigit">—</b><span class="mono" id="hotPct"></span></div>
+      <div>COLDEST DIGIT<b id="coldDigit">—</b><span class="mono" id="coldPct"></span></div>
+    </div>
+    <div class="note">Percentages are computed from the real Deriv tick stream for the selected window. Each tick is independent — a hot digit is <b>not</b> more likely to repeat.</div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <h3>Price chart — live <span class="r" id="priceMeta">—</span></h3>
+    <div class="wbtns" id="candleBtns" style="margin:2px 0 8px">
+      <button class="wbtn active" data-k="5">5 ticks / candle</button>
+      <button class="wbtn" data-k="10">10 ticks</button>
+      <button class="wbtn" data-k="20">20 ticks</button>
+    </div>
+    <canvas id="priceChart"></canvas>
+    <div class="note" style="margin-top:8px">Last 300 ticks of the selected market, drawn from the live Deriv stream. Dashed lines mark the high and low of the window; the dot is the latest tick. Bot 3 trades this movement (RISE = price up, FALL = price down).</div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+      <h3>Live tick stream <span class="r" id="distMeta2"></span></h3>
+      <div class="bigprice">
+        <span id="curPrice" class="mono">—</span>
+        <span id="curDelta" class="mono"></span>
+        <span id="tickCount"></span>
+      </div>
+      <canvas id="spark"></canvas>
+      <div class="strip" id="digitStrip"></div>
+      <div class="note">The newest Deriv tick of the selected market, its change from the previous tick, and the last digits as they arrive. The price sparkline is the same stream the Rise/Fall bot reads.</div>
+  </div>
+
+  <div class="grid g2" style="margin-top:14px">
+    <div class="panel">
+      <h3>Over / Under barrier matrix (live %) <span class="r" id="mtxMeta"></span></h3>
+      <div class="scrollx"><table class="tbl mtx"><thead><tr><th>Barrier</th><th>Over %</th><th>vs exp.</th><th class="barcol"></th><th>Under %</th><th>vs exp.</th><th class="barcol"></th></tr></thead><tbody id="mtxBody"></tbody></table></div>
+      <div class="note">Highlighted rows are the barriers Bot 1 trades (<b>Over 3</b> and <b>Under 6</b>). "vs exp." is the gap to the theoretical probability (e.g. Over 3 = 60%).</div>
+    </div>
+    <div class="panel">
+      <h3>Rise / Fall &amp; streaks <span class="r" id="rfMeta"></span></h3>
+      <div class="rfbar"><div id="rfUp"></div><div id="rfDn"></div></div>
+      <div class="rflbl"><span class="up" id="rfUpTxt">RISE —</span><span class="dim" id="rfFlatTxt"></span><span class="down" id="rfDnTxt">FALL —</span></div>
+      <div class="stats" style="grid-template-columns:1fr 1fr">
+        <div class="stat"><div class="k">Direction streak</div><div class="v" id="stkDir">—</div></div>
+        <div class="stat"><div class="k">Even / Odd streak</div><div class="v" id="stkEo">—</div></div>
+        <div class="stat"><div class="k">Over 3 streak</div><div class="v" id="stkO3">—</div></div>
+        <div class="stat"><div class="k">Under 6 streak</div><div class="v" id="stkU6">—</div></div>
+      </div>
+      <div class="eostrip" id="eoStrip"></div>
+      <div class="note">Rise/Fall counts tick-to-tick price moves in the selected window. Streaks count consecutive ticks from the latest one. Like digits, tick moves are independent — streaks describe the past, they don't predict the next tick.</div>
+    </div>
+  </div>
+</section>
+
 
 <!-- ============ BOTS ============ -->
 <!-- ============ OVER UNDER STRATEGY ============ -->
@@ -14488,7 +14498,7 @@ function init(){
       if (t) setTimeout(() => t.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
     }
     if (b.dataset.tab === "activity") drawPlChart();  // canvas has 0 width while hidden
-    if (b.dataset.tab === "dashboard") drawPriceChart();
+    if (b.dataset.tab === "dist") drawPriceChart();
     if (b.dataset.tab === "bots") renderBots();
     if (b.dataset.tab === "signals"){
       if (sigScan.on){ sweepSync(); sigScanTick(); }
