@@ -291,9 +291,6 @@ input[type=checkbox]{width:auto;accent-color:var(--dv)}
 /* Bot 11's floating RUN keeps the same button renderer and press path as the card. Inline coordinates,
    rather than a transient class, survive renderBot() replacing the button's className. */
 .winrun{margin:0;white-space:nowrap}
-#b11_mini{position:fixed;left:12px;top:120px;right:auto;z-index:80;min-height:36px;touch-action:none;
-  user-select:none;-webkit-user-select:none;cursor:grab;box-shadow:0 7px 22px rgba(3,7,12,.24),0 0 0 1px var(--line2)}
-#b11_mini[data-dragging="true"]{cursor:grabbing;opacity:.92;box-shadow:0 12px 30px rgba(3,7,12,.34),0 0 0 2px var(--dv)}
 #distBars{position:relative;display:flex;gap:6px;align-items:stretch;height:170px;margin-top:14px}
 .dcol{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
 .dcol .pct{font:700 11px var(--mono);color:var(--muted);margin-bottom:4px}
@@ -533,6 +530,41 @@ input[type=checkbox]{width:auto;accent-color:var(--dv)}
 #runPop [data-phase="closed"] .rpop-track span{width:100%}
 #runPop [data-phase="open"] .rpop-track i:nth-of-type(2){background:#4aadaf;animation:rpop-pulse 1.1s ease-in-out infinite}
 #runPop .rpop-disclaimer{background:white;font:9px/1.4 var(--font);text-align:center;color:#888;padding:5px 12px 10px;flex-shrink:0}
+/* Round 134 (user, 28 Nov): the BOT RUN tab. Pic 1 = the chooser of every bot, pic 2 = the run bar
+   for the chosen bot with its status strip; tapping the strip pops the trade monitor. The floating
+   pill these styles replace is gone. */
+
+
+
+
+#botBuilder .brpick{margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#botBuilder .brpick label{font:800 15px var(--font)}
+#botBuilder .brpick select{flex:1;min-width:220px;max-width:640px;height:46px;padding:0 14px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--text);font:600 15px var(--font)}
+
+
+#botRunBar .brrun{display:flex;align-items:stretch;margin-top:16px;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+#botRunBar #botRunToggle{border:0;border-radius:0;color:#fff;min-width:110px;padding:14px 20px;font:600 15px var(--font)}
+#botRunBar #botRunToggle.btn-green{background:#4aadaf}
+#botRunBar #botRunToggle.btn-red{background:#ff444f}
+#botRunBar #botRunToggle::before{content:'\25b6';font-size:12px;margin-right:9px}
+#botRunBar #botRunToggle.btn-red::before{content:'\25a0'}
+#botRunBar .brstatus{flex:1;min-width:0;border:0;border-left:1px solid var(--line2);background:var(--panel);padding:8px 16px;display:flex;flex-direction:column;justify-content:center;gap:8px;cursor:pointer;text-align:center}
+#botRunBar .brstatus #botRunStatusText{font:700 15px var(--font);color:var(--text)}
+#botRunBar .brtrack{height:3px;background:var(--line2);position:relative;display:block}
+#botRunBar .brfill{position:absolute;inset:0 auto 0 0;width:0;background:#4aadaf;transition:width .18s ease}
+#botRunBar .brtrack i{position:absolute;top:-2px;width:7px;height:7px;border-radius:50%;background:var(--line2)}
+#botRunBar .brtrack i:nth-of-type(1){left:0}#botRunBar .brtrack i:nth-of-type(2){left:50%}#botRunBar .brtrack i:nth-of-type(3){right:0}
+#botRunBar [data-phase="placing"] .brfill{width:15%}
+#botRunBar [data-phase="open"] .brfill,#botRunBar [data-phase="closing"] .brfill{width:55%}
+#botRunBar [data-phase="closed"] .brfill{width:100%}
+#botRunBar [data-phase="open"] .brtrack i:nth-of-type(2){background:#4aadaf;animation:rpop-pulse 1.1s ease-in-out infinite}
+#botRunBar .brnote{margin-top:10px;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:560px){
+  #botBuilder .brpick select{min-width:0;height:42px;font-size:14px}
+  #botRunBar #botRunToggle{min-width:88px;padding:12px 14px;font-size:13px}
+  #botRunBar .brstatus #botRunStatusText{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#botRunBar .brfill{transition:none}#botRunBar .brtrack i{animation:none!important}}
 #runPop .rpop-summary{padding:30px 0 20px;text-align:center}
 #runPop .rpop-summary>b{display:block;font:500 38px var(--font);margin:9px 0}
 #runPop .rpop-summary p{font-size:12px;color:#777}
@@ -904,7 +936,6 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   .b11run .b11kv span{white-space:normal}
   /* Six tick chips wrap on narrow cards; Bot 11's RUN is a separate fixed control. */
   #winBtns{flex-wrap:wrap;gap:4px}
-  #b11_mini{min-height:42px;padding:9px 12px}
   .drunbar{padding:8px;gap:8px}
   /* RUN/STOP takes the row, Reset rides beside it, the status strip drops to its own line below */
   .drunbar .btn-big{flex:1 1 auto;min-width:0;padding:12px 14px;font-size:13.5px}
@@ -1718,7 +1749,6 @@ nav.tabs,html[data-theme="light"] nav.tabs{position:static;top:auto}
 #resetDemoBtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:auto;padding:0 24px;max-width:360px;min-height:50px;border:1px solid #ff9098;border-radius:999px;background:linear-gradient(180deg,#ff4d57,#e11d2e 58%,#b3111f);color:#fff;font:900 17px var(--font);letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 10px 22px rgba(200,20,35,.24)}
 #resetDemoBtn::before{content:"\23FB";font:900 24px/1 var(--font);margin:0;display:inline-block}
 .hutils #authBtn{border:1px solid #7cc3ff;border-radius:999px;background:linear-gradient(180deg,#2b91ff,#0a57d6);min-height:48px;padding:0 22px;font:800 13px var(--font);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px rgba(10,85,216,.22)}
-#b11_mini{border:1px solid #8ccbff;border-radius:999px;background:linear-gradient(180deg,#2b8cff,#0a58d8);color:#fff;font:900 13px var(--font);min-height:46px;padding:0 22px;box-shadow:inset 0 2px 0 rgba(255,255,255,.4),0 10px 22px rgba(9,60,160,.26)}
 nav.tabs,html[data-theme="light"] nav.tabs{background:#fff;border:0;box-shadow:none;padding:2px 6px 10px;gap:8px}
 .tabbtn,html[data-theme="light"] .tabbtn{margin:6px 0;padding:11px 18px;border:1px solid #ffd2d6;border-radius:999px;background:linear-gradient(180deg,#fff,#fff4f4);color:#c01220;font:800 13px var(--font);box-shadow:var(--gloss-s);display:inline-flex;align-items:center;gap:8px}
 .tabbtn .tico{display:inline-flex;width:18px;height:18px;flex:0 0 auto;color:#e11d2e}
@@ -1985,12 +2015,17 @@ header,html[data-theme="light"] header{padding:6px 14px 3px;background:#f1fbf4!i
 #botBuilder .runbar, #botBuilder .botrun, #botBuilder .dbot, #botBuilder .stats, #botBuilder .chips,
 #botBuilder .chartwrap, #botBuilder .scrollx, #botBuilder .note, #botBuilder .b11run,
 #botBuilder #b11_anchor, #botBuilder #b4_sweep, #botBuilder #b2_sig{display:none}
-/* Bot 3 has no tile to LOAD it, so its settings stay open at the end of the builder instead of hiding
-   behind the one-editor-at-a-time rule the loaded bots follow. */
-#builderStage>#card_b3{display:block}
+/* Round 136 (user, 29 Nov: "when i choose bots the settings bot 11 will change automatically to the
+   bot i choose from the bot TAB"): the chooser opens exactly one editor at a time - Bot 3, which had no
+   tile and therefore sat permanently open, now follows the same rule - and Bot 11's own card steps
+   aside while another bot is chosen. */
+#botBuilder #card_b11.picked-off{display:none}
 .openhint,html[data-theme="light"] .openhint{margin:2px 0 10px;padding:8px 11px;border-radius:9px;background:rgba(11,79,212,.06);
   border:1px solid rgba(11,79,212,.2);color:var(--dim);font:600 11px var(--font);line-height:1.5}
 .openhint b,html[data-theme="light"] .openhint b{color:var(--text)}
+#botRunBar{position:fixed;left:0;right:0;bottom:0;z-index:55;max-width:1180px;margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line2);box-shadow:0 -8px 22px rgba(15,23,42,.10)}
+#botRunBar .brrun{margin-top:0}
+body{padding-bottom:calc(var(--runbar-h,112px) + 14px)}
 </style>
 <script>
 /* Round 82: theme bootstrap. This runs before the first paint, so a trader who chose dark mode never
@@ -2129,8 +2164,6 @@ header,html[data-theme="light"] header{padding:6px 14px 3px;background:#f1fbf4!i
   <button class="tabbtn" data-tab="copy"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.8 19c.6-3 2.7-4.6 5.2-4.6s4.6 1.6 5.2 4.6"/><circle cx="17" cy="9.5" r="2.4"/><path d="M15.6 14.6c2.7-.7 4.6 1 5 3.6"/></svg></span><span>COPY TRADING</span></button>
 </nav>
 
-<button class="btn btn-xs btn-green winrun" id="b11_mini" type="button"
-  title="Click to open the trade monitor: the bot chooser, Run / Stop for whichever bot is chosen, its stats, RUN P/L and transactions. Drag with a mouse or finger to move this pill anywhere; dragging never opens anything.">📡 TRADE MONITOR</button>
 
 <div class="wrap">
 
@@ -2140,35 +2173,21 @@ header,html[data-theme="light"] header{padding:6px 14px 3px;background:#f1fbf4!i
        The Bots desk keeps its tiles and every non-AI bot's parameter editor now lives here, next to
        Bot 11. LOAD on a tile jumps to this section and opens that one editor. Round 132 moved the AI bots'
        editors in too, and Round 133 (user, 28 Nov: "in bot builder remove digit distribution ... and put all
-       of them in digit distribution") handed every analytics panel to the DIGIT DISTRIBUTION tab, so this
-       section holds nothing but the settings. -->
+       of them in digit distribution") handed every analytics panel to the DIGIT DISTRIBUTION tab, and
+       Round 134 moved the wins target to the end of the builder and gave RUN its own BOT RUN tab,
+       so this section holds nothing but the settings. -->
   <div class="panel builder-panel" id="botBuilder">
-    <h3><span class="btitle">BOT BUILDER</span><span class="bsub">Settings only - LOAD a tile to open its editor - RUN, stats and P/L live in the TRADE MONITOR pill</span></h3>
-  <!-- Round 114 (user, 13 Nov) / Round 132 (user, 28 Nov: "win a row section ... transfer it to bot
-       builder"): the desk-wide wins target moved in here so every stop rule sits with the settings it
-       governs. Same controls, same persistence, still changes nothing on its own. -->
-  <div class="panel" id="winStreakPanel" style="margin:14px 0 0;border-left:3px solid var(--green)">
-    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
-      <div style="min-width:185px">
-        <div style="font-size:13px;font-weight:800;letter-spacing:.05em">WINS-IN-A-ROW STOP</div>
-        <div style="color:var(--dim);font-size:11px;margin-top:2px;letter-spacing:.04em">APPLIES TO EVERY BOT · EVERY DESK</div>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        <button class="btn btn-ghost" id="wsMinus" type="button" style="width:34px;height:36px;padding:0;font-size:17px;font-weight:800" title="One win fewer">−</button>
-        <input type="number" id="winStreak" value="3" min="0" max="20" step="1" style="width:72px;height:36px;text-align:center;font-size:18px;font-weight:800" title="Consecutive winning contracts that bank the run and stop the bot (0 = off)">
-        <button class="btn btn-ghost" id="wsPlus" type="button" style="width:34px;height:36px;padding:0;font-size:17px;font-weight:800" title="One win more">+</button>
-        <span id="wsState" style="font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--green);border:1px solid var(--green);border-radius:20px;padding:4px 10px;white-space:nowrap">ON · BANKS AT 3</span>
-      </div>
-      <div style="flex:1;min-width:250px;color:var(--muted);font-size:12px;line-height:1.55">
-        Any bot that wins this many contracts <b>back to back</b> banks the run, stops itself and pops the win card — take-profit target reached or not. It fires <b>only while the run is in profit</b>: a red or flat run keeps trading until the streak lands it above zero. <b>0 = off.</b> Every bot honors it, including Bot 10 — the wins target ends its session exactly like take profit does, with no auto-restart.
-      </div>
-    </div>
-  </div>
+    <h3><span class="btitle">BOT BUILDER</span><span class="bsub">Pick a bot above - its settings open here - the run bar is pinned to the bottom of the screen</span></h3>
+  <!-- Round 135 (user, 29 Nov: "edit the bot builder like this image"): the chooser that names the
+       bot lives in the builder now, while its run bar sticks to the foot of the screen - the BOT RUN tab and its header
+       are deleted. The status strip is still the trade monitor's front door. -->
+  <div class="brpick"><label for="botPick">Bot</label><select id="botPick"></select></div>
   <!-- ============ BOT 11 · CUSTOM RUN (Round 83) ============
        Round 131: moved out from under the digit circles into BOT BUILDER, so every bot's settings live in
        one section. Its contract type is still read off the same last-100-ticks digits. -->
   <div class="panel botcard blkstyle" id="card_b11" style="margin-top:14px">
-    <h3>BOT 11 · Custom Run <span class="mode"><span class="mode-badge mode-wait" id="b11_mode">NO RUN YET</span></span></h3>
+    <!-- Round 136: the red BOT 11 · Custom Run band is deleted. The chooser above names the bot and
+         SETTINGS · BOT 11 leads the card, so nothing repeats the bot's number in a red strip. -->
     <div class="runbar" id="b11_runbar"><span class="rdot"></span><span class="rstate" id="b11_state">Bot stopped</span><span class="rmeta" id="b11_runmeta"></span></div>
     <div class="botrun">
       <button class="btn btn-blue btn-big" id="b11_toggle">RUN</button>
@@ -2282,8 +2301,29 @@ header,html[data-theme="light"] header{padding:6px 14px 3px;background:#f1fbf4!i
     <div class="note"><b>What this bot is:</b> your own contract, no strategy opinions. It buys the trade type and contract type you set, on this market, at your stake, and keeps buying one contract per ~0.5 second decision while the run is live — a loss steps the stake by the martingale factor, a win banks it and drops back to base. <b>Take profit and stop loss both genuinely stop it.</b> With the contract type on <b>AUTO</b> the side is re-read from the last <i>window</i> ticks on every decision, so it can flip between EVEN and ODD (or OVER and UNDER) as the window moves; lock a side in that dropdown if you want it fixed for the run. <b style="color:var(--amber)">AUTO is a description of the ticks that already happened, not a prediction of the next one — over the long run every digit family pays below its own break-even coverage, so martingale sizing can lose a full ladder. The exposure figure above is the real worst case.</b> <b>Recovery is a choice, not a rule:</b> the <b>SETTINGS</b> block above names the trade; its <b>RECOVERY</b> row names the <b>RECOVERY TYPE</b> that buys back a loss — <b>same as the trade</b> (the pure-martingale ladder), <b>EVEN</b>, <b>ODD</b>, <b>OVER</b> or <b>UNDER</b> at the digit prediction beside it, or <b>RISE</b> / <b>FALL</b> — always on the market the trade is running. Leave it on same-as-the-trade and every rung simply climbs on the trade itself.</div>
   </div>
 
+  <!-- Round 114 (user, 13 Nov) / Round 132 (user, 28 Nov: "win a row section ... transfer it to bot
+       builder") / Round 134 (user, 28 Nov: "make wins in arrow to be the last part in bot builder"):
+       the desk-wide wins target now CLOSES the builder, after every editor. Same controls, same persistence. -->
+  <div class="panel" id="winStreakPanel" style="margin:14px 0 0;border-left:3px solid var(--green)">
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <div style="min-width:185px">
+        <div style="font-size:13px;font-weight:800;letter-spacing:.05em">WINS-IN-A-ROW STOP</div>
+        <div style="color:var(--dim);font-size:11px;margin-top:2px;letter-spacing:.04em">APPLIES TO EVERY BOT · EVERY DESK</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="btn btn-ghost" id="wsMinus" type="button" style="width:34px;height:36px;padding:0;font-size:17px;font-weight:800" title="One win fewer">−</button>
+        <input type="number" id="winStreak" value="3" min="0" max="20" step="1" style="width:72px;height:36px;text-align:center;font-size:18px;font-weight:800" title="Consecutive winning contracts that bank the run and stop the bot (0 = off)">
+        <button class="btn btn-ghost" id="wsPlus" type="button" style="width:34px;height:36px;padding:0;font-size:17px;font-weight:800" title="One win more">+</button>
+        <span id="wsState" style="font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--green);border:1px solid var(--green);border-radius:20px;padding:4px 10px;white-space:nowrap">ON · BANKS AT 3</span>
+      </div>
+      <div style="flex:1;min-width:250px;color:var(--muted);font-size:12px;line-height:1.55">
+        Any bot that wins this many contracts <b>back to back</b> banks the run, stops itself and pops the win card — take-profit target reached or not. It fires <b>only while the run is in profit</b>: a red or flat run keeps trading until the streak lands it above zero. <b>0 = off.</b> Every bot honors it, including Bot 10 — the wins target ends its session exactly like take profit does, with no auto-restart.
+      </div>
+    </div>
+  </div>
+
     <div id="builderStage" class="stagecards">
-      <div class="stageHint" id="builderHint">No bot loaded. Press <b>&#9654; LOAD</b> on a bot in the <b>Bots</b> tab to open its settings here.</div>
+      <div class="stageHint" id="builderHint">Pick a bot in the chooser above and its settings open here, or press <b>&#9654; LOAD</b> on a bot in the <b>Bots</b> tab.</div>
     <div class="panel botcard blkstyle" id="card_b1">
       <h3>BOT 1 · Over 3 → Under 6 recovery <span class="mode"><span class="mode-badge mode-main" id="b1_mode">MAIN · OVER 3</span></span></h3>
       <!-- Round 75: DBot-style run status strip — renderBot() writes the state, the dot and the meta -->
@@ -2475,7 +2515,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
     </div>
         <div class="panel botcard blkstyle" id="card_b3">
       <h3>BOT 3 · Rise/Fall <span class="mode"><span class="mode-badge mode-wait" id="b3_mode">WAITING · NO PATTERN</span></span></h3>
-      <div class="openhint">Kept open in BOT BUILDER (Round 132) because no tile loads it — you start and stop this bot on the <b>RISE / FALL DESK</b> tab, and read its trades in the trade monitor.</div>
+      <div class="openhint">Opened here from the <b>Bot</b> chooser above (Round 136) — you start and stop this bot on the <b>RISE / FALL DESK</b> tab, and read its trades in the trade monitor.</div>
       <!-- Round 75: DBot-style run status strip — renderBot() writes the state, the dot and the meta -->
       <div class="runbar" id="b3_runbar"><span class="rdot"></span><span class="rstate" id="b3_state">Bot stopped</span><span class="rmeta" id="b3_runmeta"></span></div>
       <div class="botrun">
@@ -2517,6 +2557,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
   </div>
 
 </section>
+
 <!-- ============ ROUND 133: DIGIT DISTRIBUTION ============
      The tab button used to be only a scroll shortcut into the Bot Builder tab (data-tab="dashboard"
      data-scroll="#distCircles"). It is a desk of its own now and carries the six live analytics panels -
@@ -3288,6 +3329,22 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
     </div>
   </details>
 </section>
+
+<!-- ============ ROUND 135b: the run bar is pinned to the foot of the screen ============
+     User, 29 Nov: "I want the run button. Always to be seen and sticked at the bottom like in the
+     image". One strip, visible on every tab, for whichever bot BOT BUILDER names: Run delegates to
+     that bot's own card toggle exactly like its RUN button, and the status strip opens the trade
+     monitor. Paint and delegation only - no trading logic lives here. -->
+<div id="botRunBar">
+  <div class="brrun">
+    <button class="btn btn-green" id="botRunToggle" type="button">Run</button>
+    <button class="brstatus" id="botRunStatus" type="button" data-phase="idle" title="Open the trade monitor for this bot" aria-label="Open the trade monitor for this bot">
+      <span id="botRunStatusText">Bot is not running</span>
+      <span class="brtrack" aria-hidden="true"><span class="brfill"></span><i></i><i></i><i></i></span>
+    </button>
+  </div>
+  <div class="brnote">Live contract updates from Deriv. STOP requests an early close where available. Tap the status to open the trade monitor.</div>
+</div>
 
 <footer>
   Data &amp; execution via the official Deriv API (api.derivws.com) — public WebSocket for market data. Clients sign in through Deriv's own login page (OAuth 2.0 authorization code + PKCE): this site never sees a password or a token, the grant lives only in that browser tab, and it expires by itself after about an hour. For a single personal account the advanced panel still accepts a new-style pat_ token through a REST-issued one-time session. Digit percentages are real live tick data, not simulated.
@@ -10985,90 +11042,6 @@ function closeRunPop(){
   if (RUN_POP.focus && RUN_POP.focus.isConnected) RUN_POP.focus.focus();
   RUN_POP.focus = null;
 }
-const B11_FLOAT_KEY = "dt_b11_float_v3";
-function initB11Float(){
-  const mini = $("#b11_mini");
-  let drag = null, suppressClickUntil = 0;
-  const place = (left, top) => {
-    const pad = 6, r = mini.getBoundingClientRect();
-    const x = Math.min(Math.max(pad, left), Math.max(pad, window.innerWidth - r.width - pad));
-    const y = Math.min(Math.max(pad, top), Math.max(pad, window.innerHeight - r.height - pad));
-    mini.style.left = x + "px";
-    mini.style.top = y + "px";
-    return { left: x, top: y };
-  };
-  const save = () => {
-    const r = mini.getBoundingClientRect();
-    store.set(B11_FLOAT_KEY, JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) }));
-  };
-  let saved = null;
-  try { saved = JSON.parse(store.get(B11_FLOAT_KEY) || "null"); } catch (e) {}
-  const anchor = () => {
-    const r = mini.getBoundingClientRect();
-    const tabs = document.querySelector("nav.tabs").getBoundingClientRect();
-    if (window.innerWidth <= 560) return place(window.innerWidth - r.width - 10, window.innerHeight - r.height - 14);
-    /* Round 127 (your rule of 26 Nov: "run button of bot 11 isn't floating like before"): the bubble
-       floats over the CONTENT again — under the header and the tab pills at the right edge — instead of
-       wedging itself into the header button cluster the old authBtn/winBtns anchors allowed. */
-    const hdr = document.querySelector("header").getBoundingClientRect();
-    return place(Math.max(hdr.right, tabs.right) - r.width - 12, tabs.bottom + 10);
-  };
-  if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) place(saved.left, saved.top);
-  else {
-    const again = () => { if (!store.get(B11_FLOAT_KEY) && !drag) anchor(); };
-    anchor();
-    new ResizeObserver(again).observe(document.querySelector("header"));
-    window.addEventListener("resize", again);
-  }
-  const finish = e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const moved = drag.moved, id = drag.id;
-    drag = null;
-    delete mini.dataset.dragging;
-    if (mini.hasPointerCapture(id)) mini.releasePointerCapture(id);
-    if (moved){
-      suppressClickUntil = performance.now() + 800;
-      save();
-      e.preventDefault();
-    }
-  };
-  mini.addEventListener("pointerdown", e => {
-    if (e.button !== 0 || e.isPrimary === false) return;
-    suppressClickUntil = 0;
-    const r = mini.getBoundingClientRect();
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: r.left, top: r.top, moved: false };
-    mini.setPointerCapture(e.pointerId);
-  });
-  mini.addEventListener("pointermove", e => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (!drag.moved){
-      if (Math.hypot(dx, dy) < (e.pointerType === "touch" ? 8 : 5)) return;
-      drag.moved = true;
-      mini.dataset.dragging = "true";
-    }
-    place(drag.left + dx, drag.top + dy);
-    e.preventDefault();
-  });
-  mini.addEventListener("pointerup", finish);
-  mini.addEventListener("pointercancel", finish);
-  mini.addEventListener("lostpointercapture", finish);
-  mini.addEventListener("click", e => {
-    if (e.detail !== 0 && performance.now() < suppressClickUntil){
-      suppressClickUntil = 0;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      return;
-    }
-    /* The monitor remembers the bot it was last showing; a cold open lands on whichever bot is live, else Bot 11. */
-    openRunPop(RUN_POP.b || BOTS.find(b => b.running || b.busy) || BOT_BY_ID.b11);
-  });
-  window.addEventListener("resize", () => {
-    const r = mini.getBoundingClientRect();
-    place(r.left, r.top);
-    save();
-  });
-}
 function initB11UI(){
   b11FillContracts();
   $("#b11_trade").addEventListener("change", () => {
@@ -11152,6 +11125,23 @@ function initB11UI(){
     renderRunPop();
   });
   $("#runPopBot").addEventListener("change", e => { RUN_POP.b = BOTS.find(b => b.id === e.target.value); renderRunPop(); });
+  /* Round 135: the builder's chooser and run bar. The chooser names the bot; Run delegates to that
+     bot's card toggle exactly like the monitor's footer Run does; the status strip opens the monitor. */
+  $("#botPick").addEventListener("change", e => {
+    const b = BOTS.find(x => x.id === e.target.value);
+    if (b) RUN_POP.b = b;
+    showPickedSettings(b);   // Round 136: the settings follow the chooser
+    renderBotRunTab(); renderRunPop();
+  });
+  $("#botRunToggle").addEventListener("click", () => {
+    const b = RUN_POP.b || BOT_BY_ID.b11;
+    if (b.running || b.busy || b.closing || runPopOpen(b).length) b.stop("manual stop from the builder run bar");
+    else $("#" + b.id + "_toggle").click();
+    renderBotRunTab();
+  });
+  $("#botRunStatus").addEventListener("click", () =>
+    openRunPop(RUN_POP.b || BOTS.find(b => b.running || b.busy) || BOT_BY_ID.b11));
+  window.addEventListener("resize", sizeRunBar);
   $("#runPopDownload").addEventListener("click", () => { if (RUN_POP.b) dbotDownload(RUN_POP.b); });
   $("#runPopDetail").addEventListener("click", () => { RUN_POP.detail = !RUN_POP.detail; renderRunPop(); });
   $$("#runPop [data-run-pane]").forEach(btn => {
@@ -11183,7 +11173,6 @@ function initB11UI(){
     if (!$("#runPop").classList.contains("hidden")) closeRunPop();
   });
   renderBot(bot11);
-  initB11Float();
 }
 /* ================= BOT 12 · DIFFERS BOT (the user's rule of 2 Nov 2026) =================
    Asked for in one sentence: "ai picks the least appearing digit which is redbar and if it goes a loss
@@ -12778,10 +12767,10 @@ function renderBot(b){
   tgl.className = "btn btn-big " + (b.running ? "btn-red" : "btn-green");   // Round 79: Deriv Bot's bar — green RUN, red STOP
   /* Round 132: the floating pill stopped being Bot 11's second RUN — every bot is started and stopped in
      the trade monitor now, so the pill only opens it and reports how many bots are live. */
-  syncMonitorPill();
+  renderBotRunTab();
   const pv = b.preview();
   const mb = $("#" + p + "_mode");
-  mb.textContent = pv.label; mb.className = "mode-badge " + pv.cls;
+  if (mb){ mb.textContent = pv.label; mb.className = "mode-badge " + pv.cls; }   // Round 136: Bot 11 has no header band
   const tn = p.slice(1);
   const tm = $("#t" + tn + "_mode"); if (tm){ tm.textContent = pv.label; tm.className = "mode-badge " + pv.cls; }
   const tplEl = $("#t" + tn + "_pl"); if (tplEl){ tplEl.textContent = fmtS(b.stats.pl); tplEl.className = "tpl " + (b.stats.pl >= 0 ? "up" : "down"); }
@@ -13123,7 +13112,7 @@ function renderBots(){ BOTS.forEach(renderBot); renderDeskBal(); }
 /* ---------- bot desk: LOAD opens exactly one editor at a time ---------- */
 let openBotId = null;
 const BOT_BY_ID = {};
-function setOpenBot(id){
+function setOpenBot(id, quiet){
   openBotId = (openBotId === id) ? null : id;
   Object.keys(BOT_BY_ID).forEach(p => {
     const card = $("#card_" + p); if (card) card.classList.toggle("show", openBotId === p);
@@ -13135,7 +13124,7 @@ function setOpenBot(id){
   if (openBotId){
     renderBot(BOT_BY_ID[openBotId]);
     const card = $("#card_" + openBotId);
-    if (card){
+    if (card && !quiet){   // Round 136: quiet = the chooser, which stays put
       /* Round 130: the non-AI editors now live in the Bot Builder section and Bot 3's card is parked on the
          Rise/Fall desk, so LOAD on a tile has to bring the trader to whichever desk actually holds the card. */
       const owner = card.closest(".tabpanel");
@@ -14178,15 +14167,46 @@ function syncHdrMonitor(){
   kind.textContent = run.length ? "Trade monitor · running" : "Trade monitor · loaded";
   name.textContent = label;
 }
-/* Round 132 (user, 28 Nov: "run button should be same as bot 11 and stats, p/l should appears trade
-   monitor"): the one floating pill became the trade monitor's launcher instead of Bot 11's second RUN, so
-   what it reports is how many bots are live, not one bot's state. Paint only; it starts and stops nothing. */
-function syncMonitorPill(){
-  const pill = $("#b11_mini");
-  if (!pill) return;
-  const n = BOTS.filter(b => b.running || b.busy).length;
-  const label = "\u{1F4E1} TRADE MONITOR" + (n ? " · " + n + " LIVE" : "");
-  if (pill.textContent !== label) pill.textContent = label;
+/* Round 134 (user, 28 Nov: "create a tab where i can choose the bots ... and if it tap bot not
+   running part it will act like a trade monitor"): the BOT RUN tab. The chooser names the bot the
+   Run bar and the monitor follow; Run delegates to the same card toggle the monitor's Run uses, and
+   the status strip is the monitor's front door now that the floating pill is gone. Paint only. */
+function sizeRunBar(){
+  const bar = $("#botRunBar"); if (!bar) return;
+  const h = Math.ceil(bar.getBoundingClientRect().height);
+  if (h > 0) document.documentElement.style.setProperty("--runbar-h", h + "px");
+}
+/* Round 136 (user, 29 Nov): the chooser names the bot whose settings are on screen. A bot whose editor
+   is parked in BOT BUILDER opens there without moving the page; a bot whose settings live on its own
+   desk is taken there, exactly like LOAD on its tile. Choosing Bot 11 closes the other editor again. */
+function showPickedSettings(b){
+  if (!b) return;
+  const card = $("#card_" + b.id);
+  if (!card) return;
+  const b11 = $("#card_b11");
+  if (b11) b11.classList.toggle("picked-off", b.id !== "b11");
+  if (card.closest("#botBuilder") !== null){
+    if (openBotId !== b.id) setOpenBot(b.id, true);
+    if (b.id === "b11" && openBotId) setOpenBot("b11", true);   // close the stage editor, keep only Bot 11
+    if (tabShownName() !== "dashboard") showTab("dashboard");
+  } else if (openBotId !== b.id) setOpenBot(b.id);
+}
+function renderBotRunTab(){
+  const pick = $("#botPick");
+  if (!pick) return;
+  if (!pick.options.length) pick.innerHTML = BOTS.map(bot => "<option value='" + bot.id + "'>" + dbotEsc(bot.name) + "</option>").join("");
+  const b = RUN_POP.b && BOTS.indexOf(RUN_POP.b) >= 0 ? RUN_POP.b : BOT_BY_ID.b11;
+  if (pick.value !== b.id) pick.value = b.id;
+  const stopping = !!(b.running || b.busy || b.closing || runPopOpen(b).length);
+  const tg = $("#botRunToggle");
+  tg.textContent = stopping ? "Stop" : "Run";
+  tg.className = "btn " + (stopping ? "btn-red" : "btn-green");
+  tg.setAttribute("aria-label", (stopping ? "Stop " : "Run ") + b.name);
+  const st = runPopStatus(b);
+  const txt = $("#botRunStatusText");
+  if (txt.textContent !== st.text) txt.textContent = st.text;
+  $("#botRunStatus").dataset.phase = st.phase;
+  sizeRunBar();
 }
 function renderDeskBal(){
   syncHdrMonitor();
@@ -14440,6 +14460,10 @@ function readSignalCfg(){
     sens: Math.min(1.4, Math.max(0.6, +$("#sig_sens").value || 1))
   };
   if (signal.cfg.max < signal.cfg.min) signal.cfg.max = signal.cfg.min;
+}
+function tabShownName(){
+  const p = Array.prototype.find.call(document.querySelectorAll(".tabpanel"), (e) => e.classList.contains("show"));
+  return p ? p.id.replace("tab_", "") : "";
 }
 function showTab(name){
   const b = $$(".tabbtn").find(x => x.dataset.tab === name);
