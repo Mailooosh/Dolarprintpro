@@ -733,11 +733,15 @@ details.gear details.adv{margin-top:8px}
 #oauthStatus.bad{border-color:rgba(255,68,79,.55);color:var(--red-text)}
 #oauthStatus.good{border-color:rgba(37,255,154,.45);color:var(--green)}
 #toasts{position:fixed;right:16px;top:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:340px}
+/* Round 137: a banner must never paint on a dialog's own text (the hold notice covered the trade
+   monitor's newest Journal line on a phone). The four .modal elements all precede #toasts in <body>,
+   so while any dialog is open the whole stack is held back — toast() queues new ones the same way. */
+.modal:not(.hidden)~#toasts{display:none}
 .toast{background:var(--toast);border:1px solid var(--line2);border-left:4px solid var(--blue);border-radius:8px;padding:10px 13px;font-size:12.5px;box-shadow:var(--shadow2);animation:tin .25s ease}
 .toast.success{border-left-color:var(--green)}
 .toast.error{border-left-color:var(--red)}
 .toast.warn{border-left-color:var(--amber)}
-@keyframes tin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes tin{from{transform:translateX(30px)}to{transform:none}}
 footer{border-top:1px solid var(--line);margin-top:26px;padding:16px 0 6px;color:var(--dim);font-size:11.5px}
 .connban{display:none;background:rgba(255,68,79,.12);border-bottom:1px solid rgba(255,68,79,.4);color:var(--red-text);text-align:center;padding:6px;font-size:12px}
 .connban.on{display:block}
@@ -3620,7 +3624,23 @@ function initThemeUI(){
 /* the maximum number of toasts allowed on screen at once — see toast() */
 const TOAST_MS = 3000;
 const TOAST_MAX = 4;
+/* Round 137 (your photo of 29 Nov): the hold banner landed ON the trade monitor's Journal text on a phone.
+   The same hold already writes a journal line, so the banner was covering the sentence it explained — and on
+   a phone the monitor fills the screen, so there was nowhere on the page a banner could sit clear of it.
+   While any dialog is open a banner now waits instead of painting over it, and is shown when the last dialog
+   closes. Nothing is dropped: the newest TOAST_MAX wait, and a message already waiting is not queued twice. */
+const TOAST_WAIT = [];
+const modalIsOpen = () => !!document.querySelector(".modal:not(.hidden)");
+function toastRelease(){
+  if (modalIsOpen() || !TOAST_WAIT.length) return;
+  TOAST_WAIT.splice(0, TOAST_WAIT.length).forEach((t) => toast(t.msg, t.type, t.ms));
+}
 function toast(msg, type = "info", ms = TOAST_MS){
+  if (modalIsOpen()){
+    if (!TOAST_WAIT.some((t) => t.msg === msg)) TOAST_WAIT.push({ msg, type, ms });
+    while (TOAST_WAIT.length > TOAST_MAX) TOAST_WAIT.shift();
+    return;
+  }
   const el = document.createElement("div");
   el.className = "toast " + type;
   el.textContent = msg;
@@ -3633,11 +3653,17 @@ function toast(msg, type = "info", ms = TOAST_MS){
   }
   box.appendChild(el);
   /* Hard cap (your rule of 26 Oct): every notification — including the old 7–12s signal call sites —
-     lives 3 seconds, then fades out and removes itself. Nothing is allowed to sit on the screen longer. */
+     lives 3 seconds, then slides away and removes itself. Nothing is allowed to sit on the screen longer,
+     and it stays fully opaque the whole time — a half-faded banner over a journal line reads as one
+     garbled sentence (Round 137). */
   const life = Math.min(Math.max(+ms || TOAST_MS, 400), TOAST_MS);
-  setTimeout(() => { el.style.transition = "opacity .18s ease,transform .18s ease"; el.style.opacity = "0"; el.style.transform = "translateY(-8px)"; }, life - 180);
+  setTimeout(() => { el.style.transition = "transform .18s ease"; el.style.transform = "translateY(-10px)"; }, life - 180);
   setTimeout(() => el.remove(), life);
 }
+/* The dialogs are static markup, so one observer on their class attribute is enough to know when the
+   screen is clear again and the waiting banners can be shown. */
+const toastWaitObs = new MutationObserver(toastRelease);
+document.querySelectorAll(".modal").forEach((m) => toastWaitObs.observe(m, { attributes: true, attributeFilter: ["class"] }));
 /* Round 82: the trader asked for the signal notification that lands at the top of the screen to stop.
    The AI Signal Center used to announce every digit-heat signal as a popup, which on a busy desk means
    a banner all day. Signals are still live where they belong — the Signal Center card, its history
