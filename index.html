@@ -529,6 +529,13 @@ input[type=checkbox]{width:auto;accent-color:var(--dv)}
 #runPop [data-phase="open"] .rpop-track span,#runPop [data-phase="closing"] .rpop-track span{width:55%}
 #runPop [data-phase="closed"] .rpop-track span{width:100%}
 #runPop [data-phase="open"] .rpop-track i:nth-of-type(2){background:#4aadaf;animation:rpop-pulse 1.1s ease-in-out infinite}
+/* Round 138 — the hold states get a colour of their own on the same track, never a new element: amber is
+   "the run is alive and Deriv is not answering" (no line, or the price limit), red is "Deriv answered with an
+   error". Teal stays reserved for forward progress, so the bar cannot claim a step the bot did not take. */
+#runPop [data-phase="price"] .rpop-track span,#runPop [data-phase="conn"] .rpop-track span,#runPop [data-phase="reconnect"] .rpop-track span{width:8%;background:#f0a02c;animation:rpop-hold 1.1s ease-in-out infinite}
+#runPop [data-phase="error"] .rpop-track span{width:8%;background:#ff444f;animation:rpop-hold 1.1s ease-in-out infinite}
+#runPop [data-phase="price"] #runPopStatusText,#runPop [data-phase="conn"] #runPopStatusText,#runPop [data-phase="reconnect"] #runPopStatusText{color:#8a5a00}
+#runPop [data-phase="error"] #runPopStatusText{color:#c0272f}
 #runPop .rpop-disclaimer{background:white;font:9px/1.4 var(--font);text-align:center;color:#888;padding:5px 12px 10px;flex-shrink:0}
 /* Round 134 (user, 28 Nov): the BOT RUN tab. Pic 1 = the chooser of every bot, pic 2 = the run bar
    for the chosen bot with its status strip; tapping the strip pops the trade monitor. The floating
@@ -558,6 +565,12 @@ input[type=checkbox]{width:auto;accent-color:var(--dv)}
 #botRunBar [data-phase="open"] .brfill,#botRunBar [data-phase="closing"] .brfill{width:55%}
 #botRunBar [data-phase="closed"] .brfill{width:100%}
 #botRunBar [data-phase="open"] .brtrack i:nth-of-type(2){background:#4aadaf;animation:rpop-pulse 1.1s ease-in-out infinite}
+/* Round 138 — same hold colours as the monitor (amber = waiting on Deriv, red = error answer), so the strip at
+   the foot of the screen and the lifted monitor always tell the one story the trading loop is living. */
+#botRunBar [data-phase="price"] .brfill,#botRunBar [data-phase="conn"] .brfill,#botRunBar [data-phase="reconnect"] .brfill{width:8%;background:#f0a02c;animation:rpop-hold 1.1s ease-in-out infinite}
+#botRunBar [data-phase="error"] .brfill{width:8%;background:#ff444f;animation:rpop-hold 1.1s ease-in-out infinite}
+#botRunBar [data-phase="price"] #botRunStatusText,#botRunBar [data-phase="conn"] #botRunStatusText,#botRunBar [data-phase="reconnect"] #botRunStatusText{color:#8a5a00}
+#botRunBar [data-phase="error"] #botRunStatusText{color:#c0272f}
 #botRunBar .brnote{margin-top:10px;color:var(--muted);font-size:11px;text-align:center}
 @media(max-width:560px){
   #botBuilder .brpick select{min-width:0;height:42px;font-size:14px}
@@ -576,6 +589,7 @@ input[type=checkbox]{width:auto;accent-color:var(--dv)}
 #runPop .dempty{color:#888;text-align:center;padding:30px 8px;font:12px/1.8 var(--font)}
 body.run-monitor-open{overflow:hidden}
 @keyframes rpop-pulse{50%{box-shadow:0 0 0 4px #4aadaf25}}
+@keyframes rpop-hold{50%{box-shadow:0 0 0 4px #f0a02c33}}
 @media(max-width:640px){
   #runPop{padding:0;align-items:stretch;overflow:hidden}
   #runPop .rpop{width:100%;height:100dvh;max-height:100dvh;border-radius:0;padding:0;padding-top:env(safe-area-inset-top)}
@@ -3740,6 +3754,25 @@ function paceReset(p){
   p.sent = 0; p.held = 0; p.drops = 0; p.limits = 0; p.log.length = 0; p.iMin = 0; p.iHour = 0;
   p.budget = PACE_MIN_BUDGET;
 }
+/* Round 138 (your rule of 29 Nov: "never leave the bot stuck in HOLDING indefinitely"): paceReset() has
+   existed since Round 103 and NOTHING ever called it. Deriv counts the proposal limit PER CONNECTION, so a
+   session it refused — coolUntil pushed to 12 s, the cap cut a slot, the minute budget ratcheted toward
+   PACE_MIN_FLOOR — carried all of those penalties across a reconnect, where the limit that earned them no
+   longer existed. That is the hold that never ends. On a fresh socket the penalties clear; the send LOG
+   stays, because the calls this account actually spent this minute are not free just because the line was
+   redialled, and a ratcheted budget comes back only to PACE_REBIND_BUDGET and earns the rest with clean
+   replies exactly as before. Never a bypass, just no self-imposed sentence. */
+const PACE_REBIND_BUDGET = 180;
+function paceRebind(p, reason){
+  if (!p) return null;
+  const was = { budget: p.budget, cap: p.cap, cool: paceCoolMs(p), strikes: p.strikes, reason: reason || "" };
+  if (p.pump){ clearTimeout(p.pump); p.pump = null; p.pumpAt = 0; }
+  p.coolUntil = 0; p.strikes = 0; p.clean = 0; p.cap = PACE_CAP;
+  p.budget = Math.max(p.budget, Math.min(PACE_MIN_BUDGET, PACE_REBIND_BUDGET));
+  p.next = 0; p.nextBg = 0;
+  if (p.q.length) paceFlush(p, Date.now());
+  return was;
+}
 /* The shared window. Entries leave it on their own, so the two head indexes only ever move forward and the
    array is compacted once an hour's worth has gone past — nothing is scanned per request. */
 const PACE_MIN_MS = 60000, PACE_HOUR_MS = 3600000;
@@ -3959,6 +3992,19 @@ function apiHuman(e){
   if (c === "Disconnected" || c === "NetworkError") return "The connection to Deriv dropped — reconnecting.";
   return (m || "unknown error").replace(/\s+/g, " ").slice(0, 180);
 }
+/* Round 138 — the transport's own numbers, all in one place so the run bar can say what the socket is doing.
+   Deriv closes an idle line and TCP goes half-open without ever firing onclose, so a ping is not enough: the
+   keepalive sweep watches for a connection that stopped sending ANYTHING and retires it deliberately. */
+const PING_MS = 30000;        // your rule of 29 Nov: "send periodic WebSocket pings every 30 seconds"
+const KA_SWEEP_MS = 5000;     // how often the sweep looks at lastMsgAt
+const KA_SILENT_MS = 75000;   // a socket silent for 2.5 ping intervals is dead, whatever readyState says
+const CONN_BACKOFF_BASE = 1000, CONN_BACKOFF_CAP = 30000;   // 1s, 2s, 4s, 8s, 16s, 30s… ±15 % jitter
+function connBackoff(attempt){
+  const base = Math.min(CONN_BACKOFF_CAP, CONN_BACKOFF_BASE * Math.pow(2, Math.max(0, (attempt || 1) - 1)));
+  return { base, ms: Math.max(250, Math.round(base * (0.85 + Math.random() * 0.3))) };
+}
+/* The four states the trader is owed, in Deriv's own words: nothing asked yet, a socket being opened, a live
+   line, and a line that dropped and is being dialled again with a backoff already scheduled. */
 class DerivAPI {
   constructor(){
     this.ws = null; this.appId = store.get("dt_app_id") || "1089";
@@ -3968,9 +4014,36 @@ class DerivAPI {
     this.otpProvider = null;   // account sessions: async () => fresh single-use session URL
     this.prop = paceMake("main");   // Round 103: one proposal budget per connection
     this.onConnect = () => {}; this.onDisconnect = () => {};
+    /* Round 138 — what the socket is doing and what it has done, kept apart, because the three failures the
+       trader sees look identical from the outside. `state` is the connection's own condition; `stats` counts
+       each KIND of answer separately so a rate refusal is never reported as a lost connection; `conn` carries
+       the reconnect schedule so a status can promise a real next-attempt time instead of "reconnecting…". */
+    this.state = "idle";         // idle | connecting | live | reconnecting
+    this.onState = () => {};
+    this.lastMsgAt = 0; this.lastPingAt = 0; this.kaTimer = null; this.retryTimer = null; this._conn = null;
+    this.openedAt = 0; this.conn = { attempts: 0, disconnects: 0, reconnects: 0, downSince: 0, nextAt: 0, lastErr: "", silentDrops: 0 };
+    this.stats = { rateLimits: 0, connLoss: 0, proposalErrors: 0, timeouts: 0, otherErrors: 0, proposals: 0, buys: 0 };
   }
-  async connect(){
+  _setState(s){
+    if (this.state === s) return;
+    this.state = s;
+    try { this.onState(s); } catch(e){}
+  }
+  /* The one line every read-out asks: is the socket up, being dialled, or never having been dialled. */
+  connPhase(){ return this.state === "live" ? "live" : (this.state === "reconnecting" ? "reconnect" : "connect"); }
+  connReason(){ return this.conn.lastErr || ""; }
+  /* Round 138: one dial at a time. Two overlapping connect() calls used to build two sockets, and the app kept
+     only the later one — the first opened, was never answered, and was never closed either, so a leaked line
+     kept the endpoint busy and the counters lied about which socket was live. */
+  connect(){
+    if (this.ws && this.ws.readyState === 1) return Promise.resolve();
+    if (this._conn) return this._conn;
+    this._conn = this._open().finally(() => { this._conn = null; });
+    return this._conn;
+  }
+  async _open(){
     if (this.ws && this.ws.readyState === 1) return;
+    this._setState(this.conn.attempts > 0 || this.openedAt ? "reconnecting" : "connecting");
     // Resolve the URL first — an OTP session needs a brand-new single-use URL on every connect.
     let url, label;
     if (this.otpProvider){
@@ -3986,39 +4059,91 @@ class DerivAPI {
       let settled = false;
       let ws;
       try { ws = new WebSocket(url); }
-      catch(e){ reject(e); return; }
+      catch(e){ this.conn.lastErr = String((e && e.message) || e).slice(0, 120); this._setState("reconnecting"); reject(e); return; }
+      const prev = this.ws;
       this.ws = ws;
+      /* Retire whatever the last dial left behind. Its handler is already detached by the reassignment above,
+         so this neither counts as a lost line nor re-triggers the reconnect. */
+      if (prev && prev !== ws && prev.readyState !== 3){ try { prev.close(1000, "superseded"); } catch(e){} }
       ws.onopen = () => {
         if (ws !== this.ws) return;   // superseded by a newer connect — ignore this socket
+        const wasDown = !this.connected || this.conn.attempts > 0;
+        const hadOpened = !!this.openedAt;
         this.connected = true; settled = true;
         this.failCount = 0;
         if (!this.otpProvider) this.hostIdx = 0;
-        clearInterval(this.pingTimer);
-        this.pingTimer = setInterval(() => this.send({ ping: 1 }).catch(() => {}), 20000);
+        this.openedAt = Date.now(); this.lastMsgAt = Date.now();
+        this.conn.nextAt = 0;
+        if (wasDown && hadOpened) this.conn.reconnects++;
+        clearInterval(this.pingTimer); clearInterval(this.kaTimer);
+        this.pingTimer = setInterval(() => { this.lastPingAt = Date.now(); this.send({ ping: 1 }).catch(() => {}); }, PING_MS);
+        this._armKeepalive();
+        /* Round 138: Deriv answered, so the window this connection was punished under is a different
+           connection's problem. Rebind before the next request is gated by it. */
+        if (wasDown){
+          const was = paceRebind(this.prop, "fresh connection");
+          if (was && (was.cool > 250 || was.budget < PACE_MIN_BUDGET || was.cap < PACE_CAP)){
+            this.conn.rebound = (this.conn.rebound || 0) + 1;
+            notePaceRelease(was);
+          }
+        }
+        this._setState("live");
         this.onConnect();
         resolve();
       };
-      ws.onmessage = ev => { if (ws !== this.ws) return; try { this._route(JSON.parse(ev.data)); } catch(e){} };
-      ws.onclose = () => {
+      ws.onmessage = ev => { if (ws !== this.ws) return; this.lastMsgAt = Date.now(); try { this._route(JSON.parse(ev.data)); } catch(e){} };
+      ws.onclose = ev => {
         if (ws !== this.ws) return;   // stale socket closing after a swap — already handled
-        this.connected = false; clearInterval(this.pingTimer);
+        const code = ev && ev.code;
+        this.connected = false; clearInterval(this.pingTimer); clearInterval(this.kaTimer);
+        this.conn.lastErr = (this.conn.silentHit ? "socket went silent, retired at " + new Date(this.openedAt).toLocaleTimeString() : "closed" + (code ? " (" + code + ")" : ""));
+        this.conn.silentHit = false;
+        this.stats.connLoss++;
         this._failAll("connection closed");
         if (!settled) reject(new Error("could not open connection"));
+        this.conn.disconnects++;
+        this.conn.downSince = Date.now();
         this.onDisconnect();
-        if (this._manual) return;
+        if (this._manual){ this._setState("idle"); return; }
+        let delay;
         if (this.otpProvider){
           // Session sockets use one-time URLs — mint a fresh session and come back.
-          const again = () => setTimeout(() => this.connect().catch(again), 2500);
-          again();
+          delay = connBackoff(Math.min(this.conn.attempts + 1, 5)).ms;
         } else {
           this.failCount++;
           this.hostIdx = (this.hostIdx + 1) % WS_ENDPOINTS.length;   // rotate to the next endpoint
-          const delay = Math.min(3000 + (this.failCount - 1) * 1500, 15000);
-          setTimeout(() => this.connect().catch(() => {}), delay);
+          this.conn.attempts++;
+          const b = connBackoff(this.conn.attempts);
+          delay = b.ms;
+          this.conn.baseMs = b.base;
         }
+        this.conn.nextAt = Date.now() + delay;
+        /* Round 138: the state is announced AFTER the schedule exists — a status line that promises "next
+           attempt in Ns" has to be able to read N from somewhere when it is painted. */
+        this._setState("reconnecting");
+        if (this.retryTimer) clearTimeout(this.retryTimer);
+        this.retryTimer = setTimeout(() => { this.retryTimer = null; this.connect().catch(() => {}); }, delay);
       };
-      ws.onerror = () => {};
+      /* Round 138: onerror used to swallow the only signal that distinguishes "the network refused us" from
+         "the socket closed cleanly". onclose still drives the reconnect (the browser always fires it after),
+         so this records the reason for the status line instead of pretending nothing happened. */
+      ws.onerror = () => { this.conn.lastErr = "socket error on " + (this.host || "Deriv"); };
     });
+  }
+  /* Round 138: the sweep that a ping alone cannot be. A half-open TCP line keeps readyState at 1 forever and
+     every request dies on its own 20 s timeout — the run reads "running" while nothing has been answered for
+     minutes. No inbound message for 2.5 ping intervals means the line is dead: retire it and let the backoff
+     dial a real one. */
+  _armKeepalive(){
+    if (this.kaTimer) return;
+    this.kaTimer = setInterval(() => {
+      if (!this.connected || !this.ws || this.ws.readyState !== 1) return;
+      const silent = Date.now() - this.lastMsgAt;
+      if (silent < KA_SILENT_MS) return;
+      this.conn.silentDrops++;
+      this.conn.silentHit = true;
+      try { this.ws.close(4000, "keepalive"); } catch(e){}
+    }, KA_SWEEP_MS);
   }
   async connectAuth(provider){
     // Switch the socket to an authorized account session (fresh OTP minted on every connect).
@@ -4041,9 +4166,18 @@ class DerivAPI {
     if (msg.error){
       const err = new Error(msg.error.message || "Unknown API error");
       err.code = msg.error.code || "APIError";
-      /* Round 103: the number that sets the pace is Deriv's, so it is learned here rather than guessed at
-         by whichever call site happened to be the unlucky one. Only a request's first reply counts. */
-      if (h.prop && !h.settled){ if (paceIsRate(err)) paceRefused(this.prop); else paceAccepted(this.prop); }
+      /* Round 138 (your rule: "monitor proposal errors, connection status and request-limit errors
+         separately"): every refused answer is filed by KIND here, at the one place all replies pass, so a
+         rate limit is never counted as a broken connection and a bad contract shape is never counted as
+         either. Read out by apiFaults() in the run strip. */
+      this.stats.rateLimits += paceIsRate(err) ? 1 : 0;
+      if (h.prop) this.stats.proposalErrors += paceIsRate(err) ? 0 : 1;
+      else if (!paceIsRate(err) && !paceIsConn(err)) this.stats.otherErrors++;
+      if (h.prop){
+        /* Round 103: the number that sets the pace is Deriv's, so it is learned here rather than guessed at
+           by whichever call site happened to be the unlucky one. Only a request's first reply counts. */
+        if (!h.settled){ if (paceIsRate(err)) paceRefused(this.prop); else paceAccepted(this.prop); }
+      }
       if (!h.settled){ h.settled = true; h.reject(err); }
       this.pending.delete(rid);
       return;
@@ -4085,8 +4219,18 @@ class DerivAPI {
       this.pending.set(req_id, h);
       this._armTimeout(h, req_id, ms);
       paceStamp(this.prop, request, Date.now());   // Round 103: Deriv's budget counts buy/sell too
+      this._tally(request);
       this.ws.send(JSON.stringify(Object.assign({}, request, { req_id })));
     });
+  }
+  /* Round 138: what this connection has actually asked for, counted where it is impossible to lie about it —
+     the byte is on the wire here or it was never sent. apiFaults() reads it, so "too many proposals" is a
+     number the trader can see instead of a suspicion. */
+  _tally(request){
+    if (!request) return;
+    const s = this.stats;
+    if (request.proposal) s.proposals++;
+    else if (request.buy) s.buys++;
   }
   _subscribe(request, onUpdate, timeoutMs){
     if (!this.ws || this.ws.readyState !== 1) return Promise.reject(Object.assign(new Error("not connected"), { code: "Disconnected" }));
@@ -4097,6 +4241,7 @@ class DerivAPI {
       this.pending.set(req_id, h);
       this._armTimeout(h, req_id, ms);   // only guards the FIRST message — updates keep flowing after it clears
       paceStamp(this.prop, request, Date.now());   // Round 103: Deriv's budget counts buy/sell too
+      this._tally(request);              // Round 138: a streamed proposal counts as much as a one-shot ask
       this.ws.send(JSON.stringify(Object.assign({}, request, { req_id })));
     });
   }
@@ -4113,22 +4258,54 @@ class DerivAPI {
       this.pending.delete(req_id);
       const e = new Error("Deriv did not answer this request within " + Math.round(ms / 1000) + "s — it was dropped");
       e.code = "Timeout";
+      this.stats.timeouts++;   // Round 138: silence is its own failure kind — it is not a refusal and not a disconnect
       realReject(e);
     }, ms);
   }
   drop(reqId){ if (reqId) this.pending.delete(reqId); }
-  async reconnect(){
+  /* Round 138: a dialled-from-scratch connection is also the honest cure for a per-connection request limit,
+     so the hold watchdog uses this path rather than inventing a second one. The reason is recorded so the
+     status line says WHY the line was swapped, and the fresh open rebinds the pace window by itself. */
+  async reconnect(reason){
     this._manual = true;
+    if (this.retryTimer){ clearTimeout(this.retryTimer); this.retryTimer = null; }
+    if (reason) this.conn.lastErr = "swapped for a fresh connection — " + reason;
+    this.conn.swaps = (this.conn.swaps || 0) + 1;
     try { if (this.ws) this.ws.close(); } catch(e){}
     this.ws = null; this.connected = false;
     this._failAll("reconnecting");
-    clearInterval(this.pingTimer);
+    clearInterval(this.pingTimer); clearInterval(this.kaTimer);
+    this._setState("reconnecting");
     await sleep(500);
     this._manual = false;
     await this.connect();
   }
 }
 const api = new DerivAPI();
+/* Round 138 — the one sentence every read-out uses for what Deriv has actually been answering, split by KIND
+   (your rule: "monitor proposal errors, connection status, and request-limit errors separately"). It stays
+   silent until there is something to report, so a healthy session keeps the line it always had. */
+function apiFaults(){
+  const s = api.stats;
+  const bits = [];
+  if (s.rateLimits) bits.push(s.rateLimits + " price limit refusal(s)");
+  if (s.proposalErrors) bits.push(s.proposalErrors + " proposal error(s)");
+  if (s.connLoss) bits.push(s.connLoss + " lost connection(s)");
+  if (s.timeouts) bits.push(s.timeouts + " unanswered request(s)");
+  if (s.otherErrors) bits.push(s.otherErrors + " other error(s)");
+  return bits.join(" · ");
+}
+function notePaceRelease(was){
+  /* The hold that outlived its cause is the bug; when a fresh line clears the penalty we had imposed on
+     ourselves, the journal for any running bot says so, because "HOLDING vanished on its own" reads like a
+     fault unless the reason is written down. */
+  if (!was || (was.cool < 250 && was.budget >= PACE_MIN_BUDGET && was.cap >= PACE_CAP)) return;
+  const line = "Fresh connection to Deriv — the request-limit cool-down this app was still honouring (" +
+    Math.round(was.cool / 100) / 10 + "s left, budget " + was.budget + "/min, cap " + was.cap +
+    "/s) belonged to the connection that dropped, so it is cleared. Deriv's own per-minute count still applies.";
+  BOTS.forEach(b => { if (b.running) b.sys(line); });
+  if (api.prop.limits || api.conn.swaps) toast("Deriv connection renewed — an expired price-limit wait was cleared, the run continues", "info", 7000);
+}
 
 /* ================= state ================= */
 const state = {
@@ -5527,6 +5704,7 @@ const PROP_REFRESH_MS = 1400;  // re-quote on a timer: MEASURED, a stake-basis d
 const PROP_QUOTE_MS = 6000;    // a background quote Deriv never answers is dropped, not waited on
 const PROP_WARM_MAX = 8;       // hard cap on live proposal streams, so many bots cannot exhaust the socket
 const PROP_REFUSE_MAX = 3;     // Deriv refused a cached id this many buys in a row => stop guessing
+const PROP_IDLE_MS = 15000;    // a hidden tab with nothing running re-prices at most once every 15 s
 const propWarm = new Map();    // "sym|type|barrier|dur|stake" -> { plan, sym, cur, gen, sent, reqId, subId, id, ask, payout, at, used, timer }
 const propStat = { hits: 0, misses: 0, refused: 0, streak: 0, off: false };
 function propKeyOf(plan, sym){
@@ -5577,8 +5755,18 @@ function propQuote(key){
      sell and proposal_open_contract together, so a bot that is trading has first claim on all 360. */
   const cool = Math.max(paceCoolMs(api.prop), paceBudgetLine(api.prop, Date.now(), PACE_ORDER_RESERVE) - Date.now());
   if (cool > PROP_REFRESH_MS){ propArm(key, cool + 250); return; }
+  /* Round 138 (your rules: "prevent excessive proposal requests and unnecessary polling"). Two things this
+     used to do that Deriv counts and nobody benefits from:
+     — a shape with a quote still in flight was asked AGAIN by the next timer or the next bot, spending two
+       of the minute's 360 calls on one price, so the same shape is now single-flight until that answer lands
+       or PROP_QUOTE_MS proves it never will;
+     — a page sitting hidden in a background tab with no run to serve kept re-pricing shapes for nothing, so
+       idle background traffic parks until the tab is seen or a bot actually runs. */
+  if (w.inflight && Date.now() - w.sent < PROP_QUOTE_MS + 1500){ propArm(key, PROP_REFRESH_MS); return; }
+  if (!BOTS.some(b => b.running) && typeof document !== "undefined" && document.hidden){ propArm(key, PROP_IDLE_MS); return; }
   const gen = ++w.gen;
   w.sent = Date.now();
+  w.inflight = true;
   if (w.subId) api.send({ forget: w.subId }).catch(() => {});
   if (w.subId && w.reqId) api.drop(w.reqId);
   w.reqId = null; w.subId = null;
@@ -5599,9 +5787,11 @@ function propQuote(key){
   api.subscribe(propAsk(w.plan, w.sym, w.cur), take, PROP_QUOTE_MS, { maxWait: 2000 }).then(first => {
     if (!mine()){ orphan(first); return; }
     take(first);
+    w.inflight = false;
     propArm(key);
   }).catch(() => {
     if (!mine()) return;
+    w.inflight = false;
     w.id = null; propArm(key);                             // a dropped request is retried, never waited on
   });
 }
@@ -5677,7 +5867,7 @@ function warmProposal(plan, sym){
   if (propWarm.size >= PROP_WARM_MAX) propEvict();
   if (propWarm.has(key)) return;
   propWarm.set(key, { plan, sym, cur: (state.account && state.account.currency) || "USD", gen: 0, sent: 0,
-    reqId: null, subId: null, id: null, ask: 0, payout: 0, at: 0, used: Date.now(), timer: null });
+    reqId: null, subId: null, id: null, ask: 0, payout: 0, at: 0, used: Date.now(), timer: null, inflight: false });
   propQuote(key);
 }
 /* ================= trade core ================= */
@@ -5844,6 +6034,79 @@ function giveUpStray(rec, err){
   if (RUN_POP.b) renderRunPop();
 }
 /* one leg of a cycle: proposal + buy, NO settlement wait */
+/* ================= Round 138 — the order that may already have landed =================
+   Two of your rules meet at this one line of code: "prevent duplicate contract purchases after
+   reconnection" and "never place trades without a valid accepted proposal". A buy whose reply was lost (the
+   line died between the send and the answer) is the ONLY case where this page cannot tell whether money
+   moved. Re-sending it is a second contract; pretending it never happened is an unmanaged one. So the order
+   is written down before it goes out, and an unanswered reply becomes a portfolio read on the fresh line —
+   never a blind repeat. Nothing here chooses a trade: it only proves what Deriv actually received. */
+const BUY_DEDUP_MS = 12 * 60 * 1000;   // covers any reconnect backoff, forgets a shape long past
+const PENDING_BUY = new Map();
+function buyKeyOf(plan, sym){
+  return [plan && plan.source, sym, plan && plan.type, plan && plan.barrier, plan && plan.stake, plan && plan.duration, plan && plan.legNo].join("|");
+}
+function pendingFor(bot){ const out = []; for (const p of PENDING_BUY.values()) if (p.bot === bot) out.push(p); return out; }
+/* Requirement 12, enforced at the one place an id can reach a buy: no price Deriv did not accept, no order. */
+function validProposal(pr){ return !!(pr && pr.id !== undefined && pr.id !== null && pr.id !== "" && num(pr.ask_price) > 0); }
+function noProposalErr(plan, sym, pr){
+  const e = new Error("Deriv sent no accepted price for " + ((plan && plan.type) || "a contract") + " on " + sym +
+    (pr && pr.err_msg ? " (" + pr.err_msg + ")" : "") + " — no order was placed");
+  e.code = "ProposalNotFound";   // throttle-shaped on purpose: the run HOLDS and re-asks once pricing is back
+  return e;
+}
+function dupBuyErr(plan, sym, p){
+  const e = new Error("An earlier buy of the same contract on " + sym + " is still unanswered (" +
+    ((p && p.why) || "the line dropped before Deriv answered") + ") — it is not sent twice");
+  e.code = "ProposalNotFound";
+  return e;
+}
+function markBuySent(key, bot, plan, sym, pr){
+  PENDING_BUY.set(key, { key, at: Date.now(), bot: bot || null, plan, sym, propId: pr && pr.id, state: "awaiting", why: "" });
+}
+function clearBuyMarkSafe(key){ PENDING_BUY.delete(key); }
+/* The answer decides what the ledger keeps: a refusal PROVES Deriv saw the request and said no (nothing was
+   bought, so the mark goes), while silence or a dropped line proves nothing, so the mark stays for the
+   portfolio read. */
+function buyMarkAnswered(key, e){
+  if (!PENDING_BUY.has(key)) return false;
+  if (e && paceIsConn(e)){ const p = PENDING_BUY.get(key); p.state = "unknown"; p.at = Date.now(); p.why = apiHuman(e); return true; }
+  PENDING_BUY.delete(key);
+  return false;
+}
+/* A contract the app has no record of is the whole test for reconciliation: every id this page buys is put in
+   OPEN_CONTRACTS the moment it exists and handed to STRAY when a stop outruns it, so an id on Deriv's
+   portfolio that appears in neither is one whose reply was lost. */
+function contractUnknown(id){ return !!id && id !== "undefined" && id !== "null" && !OPEN_CONTRACTS.has(id) && !STRAY.has(id); }
+/* Portfolio rows carry the contract type and symbol but not our barrier, so the shape is matched loosely and
+   the loose match is only ever used to answer "did the order land at all" — never to choose a trade. */
+function shapeIs(p, c){
+  const want = String((p.plan && p.plan.type) || "").toUpperCase();
+  const got = String((c && c.contract_type) || "").toUpperCase();
+  const sym = String((c && (c.symbol || c.underlying)) || "");
+  return (!want || !got || want === got) && (!sym || !p.sym || sym === String(p.sym));
+}
+function adoptBought(p, c, ticket){
+  const stake = num(c.buy_price) || num(p.plan && p.plan.stake) || 0;
+  const barrier = p.plan && p.plan.barrier !== undefined && p.plan.barrier !== null ? " " + p.plan.barrier : "";
+  const entry = { t: Date.now(), source: (p.plan && p.plan.source) || "bot", symbol: p.sym,
+    type: String(c.contract_type || (p.plan && p.plan.type) || "") + barrier,
+    stake: stake, entry: "", exit: "", digit: "—", result: "OPEN", profit: 0, id: c.contract_id, adopted: true };
+  activity.push(entry);
+  ACT_OPEN.push(entry);
+  const pos = { plan: p.plan, entry, contractId: c.contract_id, stake: stake,
+    ratio: num(c.payout) / Math.max(stake, 0.01), fast: false, adopted: true };
+  registerContract(ticket, pos);
+  clearBuyMarkSafe(p.key);
+  if (ticket && ticket.bot) ticket.bot.sys("Deriv DOES hold contract " + c.contract_id + " from that unanswered buy — it is on this run's books now and settles normally, so it is never bought a second time.");
+  return pos;
+}
+async function settleAdopted(pos, ticket, bot){
+  const res = await settlePosition(pos, ticket);
+  if (bot && bot.running && typeof bot.bookSettled === "function") bot.bookSettled(res, pos.plan);
+  renderActivity(); renderSummary();
+  return res;
+}
 async function openPosition(plan, ticket){
   assertTradeActive(ticket);
   const currency = (state.account && state.account.currency) || "USD";
@@ -5867,11 +6130,18 @@ async function openPosition(plan, ticket){
     propSubId = (first.subscription && first.subscription.id) || null;
     propReqId = first.req_id || null;
   }
+  if (!validProposal(pr)){ propRefuse(); propForget(key); throw noProposalErr(plan, sym, pr); }
+  const bkey = buyKeyOf(plan, sym);
+  const earlier = PENDING_BUY.get(bkey);
+  if (earlier && Date.now() - earlier.at < BUY_DEDUP_MS) throw dupBuyErr(plan, sym, earlier);
   let buy;
   try {
     assertTradeActive(ticket);
+    markBuySent(bkey, ticket && ticket.bot, plan, sym, pr);
     buy = (await api.send({ buy: pr.id, price: pr.ask_price }, undefined, { cancel: () => !tradeActive(ticket), onHold: holdHook })).buy;
+    clearBuyMarkSafe(bkey);
   } catch(e){
+    buyMarkAnswered(bkey, e);
     if (!tradeActive(ticket)) throw stoppedTrade();
     /* Round 129 (Deriv's third bullet: "avoid rapid retry loops on rejected requests"): the re-quote below is
        right when a cached id simply went stale under us, and wrong when Deriv is limiting the socket — firing a
@@ -5885,8 +6155,12 @@ async function openPosition(plan, ticket){
     const first = await api.subscribe(propAsk(plan, sym, currency), () => {}, undefined, { hot: true, cancel: () => !tradeActive(ticket), onHold: holdHook });
     if (!tradeActive(ticket)){ releaseQuote(first); throw stoppedTrade(); }
     pr = first.proposal;
+    if (!validProposal(pr)){ releaseQuote(first); throw noProposalErr(plan, sym, pr); }
     assertTradeActive(ticket);
-    const retry = await api.send({ buy: pr.id, price: pr.ask_price }, undefined, { cancel: () => !tradeActive(ticket), onHold: holdHook });
+    markBuySent(bkey, ticket && ticket.bot, plan, sym, pr);
+    let retry;
+    try { retry = await api.send({ buy: pr.id, price: pr.ask_price }, undefined, { cancel: () => !tradeActive(ticket), onHold: holdHook }); clearBuyMarkSafe(bkey); }
+    catch(e2){ buyMarkAnswered(bkey, e2); releaseQuote(first); throw e2; }
     releaseQuote(first);
     buy = retry.buy;
   }
@@ -7923,11 +8197,124 @@ function tabBeatArm(){
   setInterval(tabBeat, TAB_BEAT_MS);
   window.addEventListener("beforeunload", () => { const all = tabBeats(); delete all[TAB_ID]; tabBeatSave(all); });
 }
+/* ================= Round 138 — the run's condition, in five words (your rule of 29 Nov: "show clear
+   statuses: CONNECTING, RUNNING, WAITING FOR PRICE, RECONNECTING and ERROR") =================
+   Before this the card had one amber sentence for three different worlds — Deriv refusing prices, the socket
+   down, and the bot being alive and waiting for its own entry — and a trading run whose line had died read
+   "Bot is running" while it asked Deriv for nothing. The phase is DERIVED from the same flags the trading
+   loop already obeys (running / busy / paceHeld / closing / api.connected), so it cannot disagree with what
+   the bot is doing, and none of it decides a trade. */
+const PHASE_WORD = { connect: "CONNECTING", reconnect: "RECONNECTING", price: "WAITING FOR PRICE",
+  running: "RUNNING", placing: "RUNNING", error: "ERROR", closing: "CLOSING", idle: "STOPPED" };
+const HOLD_SWAP_MS = 45000;    // a hold this old gets the CONNECTION swapped — Deriv counts the limit per line
+const HOLD_SWAP_MAX = 3;       // three swaps per episode, then the episode is reported, not retried blind
+const HOLD_LOUD_MS = 120000;   // two minutes holding: say it out loud, and still do not stop the run
+const HOLD_WATCH_MS = 1000;
+function botPhase(b){
+  if (b.closing > 0) return "closing";
+  if (b.running && !api.connected) return api.openedAt ? "reconnect" : "connect";
+  if (b.running && b.paceHeld) return "price";
+  if (b.running && b.failStreak >= 3) return "error";
+  if (b.running) return b.busy ? "placing" : "running";
+  return "idle";
+}
+function phaseWord(p){ return PHASE_WORD[p] || "STOPPED"; }
+function heldFor(b){ return b.holdSince ? Math.max(0, Math.round((Date.now() - b.holdSince) / 1000)) : 0; }
+function nextTryWord(){
+  const left = api.conn.nextAt - Date.now();
+  if (api.conn.nextAt && left > 0) return " · next attempt in " + Math.ceil(left / 1000) + "s";
+  return "";
+}
+/* The sentence beside the state word. It says what the bot is waiting for and what it will do about it —
+   the trader's question was never "which colour is the dot", it was "is my money still being managed". */
+function phaseLine(b, p){
+  if (p === "connect") return "CONNECTING — opening the Deriv line" + nextTryWord();
+  if (p === "reconnect") return "RECONNECTING — the Deriv line dropped" + nextTryWord() +
+    " (attempt " + Math.max(1, api.conn.attempts) + ")" + (apiFaults() ? " · " + apiFaults() : "");
+  if (p === "price") return "WAITING FOR PRICE — Deriv's request limit · held " + heldFor(b) + "s" +
+    (b.holdSwaps ? " · " + b.holdSwaps + " fresh connection(s) tried" : "") + ", the SAME run resumes on its own";
+  if (p === "error") return "ERROR — " + (b._lastErrWord || "Deriv answered with something unexpected") +
+    " · still running, retry in " + Math.max(1, Math.round(failBackoff(b.failStreak) / 1000)) + "s";
+  if (p === "placing") return b.busy ? (b.virtualLeft > 0 ? "RUNNING — virtual contract in progress" : "RUNNING — an order is on Deriv")
+                                     : "RUNNING — waiting for entry";
+  if (p === "closing") return "CLOSING — the contract on Deriv is being settled";
+  if (p === "running") return "RUNNING" + (b._entryWhy ? " — " + b._entryWhy : (b.busy ? "" : " — waiting for entry"));
+  return "STOPPED";
+}
+/* The card's one-line version of the same phase — the strip is narrow, so the word is the status and the
+   tail is only "what is it waiting on". phaseLine() (above) is the full sentence for the monitor and the
+   tooltip; both read the same flags, so the two surfaces cannot tell different stories. */
+function phaseCard(b, p){
+  if (p === "connect") return "CONNECTING — opening the Deriv line";
+  if (p === "reconnect") return "RECONNECTING — the line dropped" + nextTryWord();
+  if (p === "price") return "WAITING FOR PRICE — Deriv's limit · held " + heldFor(b) + "s, still running, no new orders";
+  if (p === "error") return "ERROR — retry in " + Math.max(1, Math.round(failBackoff(b.failStreak) / 1000)) + "s, the run is NOT stopped";
+  if (p === "closing") return b.running ? "RUNNING — closing the open contract on Deriv" : "Stopped — closing the open contract on Deriv";
+  if (p === "placing") return b.virtualLeft > 0 ? "RUNNING — virtual contract in progress" : "RUNNING — an order is on Deriv";
+  if (p === "running") return b.busy ? "RUNNING" : "RUNNING — waiting for entry";
+  return "Bot stopped";
+}
+/* A run identity that survives the interruption it used to be erased by: the journal, the monitor and the
+   hold escalation all name the SAME run across a disconnect, because nothing here is supposed to be a new
+   run. A fresh START mints a new one; an auto-restart of the same session keeps it. */
+let RUN_SEQ = 0;
+function newRunId(botId){ RUN_SEQ++; return String(botId || "bot").toUpperCase() + "-" + Date.now().toString(36).toUpperCase() + "-" + RUN_SEQ; }
+function armHoldWatch(b){
+  if (b._holdWatch) return;
+  b._holdWatch = setInterval(() => { try { holdWatchTick(b); } catch(e){} }, HOLD_WATCH_MS);
+}
+function disarmHoldWatch(b){ if (b._holdWatch){ clearInterval(b._holdWatch); b._holdWatch = null; } }
+/* Requirement: "never leave the bot stuck in HOLDING indefinitely". The hold used to be pure waiting — the
+   loop sat inside holdForPace's sleep and nothing outside it could notice that ten minutes had gone by on a
+   cool-down Deriv had long forgotten. This tick owns the escalation: a stale reconnect timer is dialled, an
+   old hold swaps the connection (bounded, so it is a cure and not a denial of service against Deriv), and a
+   hold past two minutes is announced with its numbers instead of an amber badge. The run is never stopped by
+   it — that is still only the trader's STOP, TP, SL or streak. */
+function holdWatchTick(b){
+  const held = b.running && (b.paceHeld || !api.connected);
+  if (!held){ disarmHoldWatch(b); return; }
+  const now = Date.now();
+  if (!api.connected){
+    const due = api.conn.nextAt;
+    if ((!due && now - (api.conn.downSince || now) > 20000) || (due && now > due + 20000)){
+      api.conn.lastErr = "the reconnect schedule went quiet — dialling now";
+      api.conn.nextAt = now + 20000;   // one dial per interval, whatever the outcome
+      api.connect().catch(() => {});
+    }
+    renderBot(b);
+    return;
+  }
+  if (b.paceHeld && b.holdSince){
+    const s = heldFor(b);
+    if (s * 1000 >= HOLD_SWAP_MS && b.holdSwaps < HOLD_SWAP_MAX && !b._swapBusy){
+      b.holdSwaps++; b._swapBusy = true;
+      b.sys("Holding " + s + "s on Deriv's request limit — opening a fresh connection (" + b.holdSwaps + "/" +
+        HOLD_SWAP_MAX + "). Deriv counts the limit per connection, so a new line is the honest way to ask again; " +
+        "run " + b.runId + " keeps its P/L " + fmtS(b.limitPl()) + " and its recovery stake.");
+      api.reconnect("held " + s + "s waiting for pricing")
+        .then(() => b.sys("Fresh connection open — asking for pricing again within Deriv's budget."))
+        .catch(() => b.sys("The fresh connection did not open — the reconnect backoff will keep dialling."))
+        .then(() => { b._swapBusy = false; });
+    }
+    if (s * 1000 >= HOLD_LOUD_MS && now - (b._holdLoud || 0) >= HOLD_LOUD_MS){
+      b._holdLoud = now;
+      b.sys("Still HOLDING after " + Math.round(s / 60) + " min — no order placed, nothing lost: run " + b.runId +
+        " keeps P/L " + fmtS(b.limitPl()) + " and resumes on the first price Deriv accepts. " + apiFaults() + ".");
+      toast(b.name + ": waiting for pricing " + Math.round(s / 60) + " min — holding, not stopped", "warn", 8000);
+    }
+  }
+  renderBot(b);
+}
 class BaseBot {
   constructor(id, name, source){ this.id = id; this.name = name; this.source = source; this.running = false; this.busy = false; this.failStreak = 0;
     this.paceFails = 0; this.paceHeld = false; this._gateHeld = false; this._gateSaid = 0; this.tradeGen = 0; this.closing = 0; this.lastBuyAt = 0; this.lastRunAt = 0;
     this.stats = { trades: 0, wins: 0, losses: 0, pl: 0, staked: 0, paid: 0 }; this.results = []; this.syslog = []; this.runEquity = [0]; this.winStreak = 0; this.restartTimer = null; this.restartAt = 0; this.sessionPl = 0;
     this.tpSaid = false; this.slSaid = false; this.streakHeld = false;
+    /* Round 138 — the interruption ledger. A run now carries an identity its journal can prove survived a
+       disconnect or a price-limit hold (runId), and the hold has a start instant, an escalation count and a
+       watchdog instead of being a badge with no clock behind it. */
+    this.runId = ""; this.holdSince = 0; this.holdSwaps = 0; this.holdKinds = { rate: 0, conn: 0 };
+    this._holdWatch = null; this._holdLoud = 0; this._lastErrWord = ""; this._swapBusy = false;
     /* Round 95: the entry-point digit this bot waits for (null = OFF, no gate).
        Round 98: entryMode is WHEN that digit bites — "fast" (only while the market outruns its own recent pace,
        the default your rule of 3 Nov asks for) or "all" (every entry, the way it worked through Round 97). */
@@ -7947,6 +8334,12 @@ class BaseBot {
     }
     const resume = !!(opts && opts.resume);   // an automatic restart of the SAME session — the session P/L base survives, so the user's TP/SL target is not reset
     this.tradeGen++;
+    /* Round 138: the run gets a name the journal can follow across a disconnect, and a resumed run keeps it —
+       "preserve the current run ID during temporary interruptions" is exactly what an auto-restart is. */
+    this.runId = resume && this.runId ? this.runId : newRunId(this.id);
+    this.holdSince = 0; this.holdSwaps = 0; this.holdKinds = { rate: 0, conn: 0 };
+    this._lastErrWord = ""; this._holdLoud = 0; this._swapBusy = false;
+    disarmHoldWatch(this);
     this.running = true; this.failStreak = 0; this.winStreak = 0; this.streakHeld = false;
     this.paceFails = 0; this.paceHeld = false; this._paceCause = null; this._gateHeld = false; this._gateSaid = 0;
     this.lastBuyAt = 0;   // Round 112: a fresh run's first contract leaves at once; the 1s floor applies between opens
@@ -7958,7 +8351,7 @@ class BaseBot {
     this.virtualLeft = (opts && opts.noVirtual) ? 0 : clampInt(($("#virtCount") || {}).value, 0, 9999, 0);
     if (this.virtualLeft > 0) this.sys("Virtual warm-up: " + this.virtualLeft + " paper trades before live orders");
     this.onStart();
-    this.sys(this.startedTxt());
+    this.sys(this.startedTxt() + " — run " + this.runId + (resume ? " (resumed: P/L " + fmtS(this.limitPl()) + " and the recovery stake carried over, nothing was reset)" : ""));
     /* Round 129: one honest line about a competing session, never a block. */
     const rivals = tabOthersTrading();
     if (rivals){
@@ -8068,7 +8461,9 @@ class BaseBot {
     this.running = false;
     this.busy = false;
     this.paceHeld = false; this.paceFails = 0; this._paceCause = null; this._gateHeld = false;
-    this.sys("Stopped" + (reason ? " — " + reason : ""));
+    this.holdSince = 0; this.holdSwaps = 0; this._holdLoud = 0;   // Round 138: the hold clock belongs to a run, not to the page
+    disarmHoldWatch(this);
+    this.sys("Stopped" + (reason ? " — " + reason : "") + " (run " + (this.runId || "—") + ")");
     this.onStop();
     closeOpenFor(this);   // Round 110: an already-bought contract is sold now, not left to expiry
     renderBot(this);
@@ -8077,6 +8472,12 @@ class BaseBot {
   sys(msg){ this.syslog.unshift({ t: Date.now(), msg }); if (this.syslog.length > 30) this.syslog.pop(); }
   async holdForPace(e, gen){
     this.paceFails++;
+    /* Round 138: the episode gets a clock and a kind. paceFails counts refusals; holdSince says how long this
+       run has been parked, holdKinds splits the causes the trader asked to see separately (a rate refusal is
+       not a lost socket), and the watchdog owns the escalation so a hold cannot quietly become forever. */
+    if (!this.holdSince) this.holdSince = Date.now();
+    this.holdKinds[paceIsRate(e) ? "rate" : "conn"]++;
+    armHoldWatch(this);
     if (!this.paceHeld){ this.paceHeld = true; renderBot(this); }
     /* Round 115: the same HOLDING note for a silent drop or a lost socket as for an outright refusal —
        all three are one throttle episode, and the trader reads one promise, not three error codes.
@@ -8119,9 +8520,20 @@ class BaseBot {
     while (!api.connected && Date.now() < connUntil && this.running && (gen === undefined || gen === this.tradeGen)) await sleep(100);
   }
   paceRecovered(){
-    if (this.paceHeld) this.sys("Pricing accepted again — the same run resumed at " + fmtS(this.limitPl()) + " after " + this.paceFails + " refused price request(s); it was never stopped.");
+    if (this.paceHeld){
+      const s = heldFor(this), k = this.holdKinds || { rate: 0, conn: 0 };
+      this.sys("Pricing accepted again — the SAME run " + this.runId + " resumed at " + fmtS(this.limitPl()) +
+        " after " + (s ? s + "s (" : "") + this.paceFails + " refused request(s): " + k.rate +
+        " price-limit refusal(s)" + (k.conn ? ", " + k.conn + " connection blip(s)" : "") +
+        (this.holdSwaps ? ", " + this.holdSwaps + " fresh connection(s)" : "") +
+        (s ? ")" : "") + ". It was never stopped, and the ladder, stake and progression are untouched.");
+    }
     this.paceFails = 0; this._paceCause = null;
+    this.holdSince = 0; this.holdSwaps = 0; this._holdLoud = 0;
+    this.holdKinds = { rate: 0, conn: 0 };
+    disarmHoldWatch(this);
     this.paceHeld = !!this._gateHeld;   // Round 116: a budget wait still in force keeps HOLDING on screen
+    if (this.paceHeld) armHoldWatch(this);
   }
   /* Round 95 — the digit you touched. Checked BEFORE the bot's own strategy, so a gated bot does not even run
      its analysis while the tick is on another digit. The hold is re-read at BOT_HOLD_MS because with
@@ -8155,9 +8567,98 @@ class BaseBot {
     if (now - (this._holdPaint || 0) >= BOT_STEP_MS){ this._holdPaint = now; renderBot(this); }
     return true;
   }
+  /* Round 138: a dead line used to be invisible — the card said "Bot is running" while the loop asked Deriv
+     for nothing at all. Both trading loops (this one and Bot 7's multi-leg one) stop here on the same terms:
+     the status reads CONNECTING/RECONNECTING with the backoff countdown, the hold watchdog dials if the
+     socket's own schedule goes quiet, and the run keeps its id, P/L, recovery stake and progression. No order
+     is placed without a live price, and nothing is retried blind into a socket that is not there. */
+  async connHalt(){
+    if (!this.running) return false;
+    if (api.connected){
+      if (this._connSaid){
+        this._connSaid = 0;
+        this.sys("Back on Deriv — the SAME run " + this.runId + " continues at " + fmtS(this.limitPl()) +
+          "; the ladder and progression were never reset.");
+      }
+      /* Requirement 8: the fresh line is asked what it actually holds BEFORE this run is allowed to buy
+         again. An order whose answer was lost is reconciled, never repeated. */
+      if (pendingFor(this).length) return await this.reconcileBuys();
+      return false;
+    }
+    armHoldWatch(this);
+    if (!this._connSaid || Date.now() - this._connSaid > 60000){
+      this._connSaid = Date.now();
+      this.sys("Holding — no Deriv line right now (" + (api.connPhase() === "reconnect" ? "reconnecting" : "connecting") +
+        "). No order is placed without a live price; run " + this.runId + " keeps P/L " + fmtS(this.limitPl()) +
+        " and its recovery stake." + (apiFaults() ? " " + apiFaults() + "." : ""));
+      renderBot(this);
+    }
+    return true;
+  }
+  /* Round 138 (your rule: "prevent duplicate contract purchases after reconnection"). The buy is the one
+     request whose silence is ambiguous: the socket can die after Deriv accepted it, and the app then knows
+     neither whether a contract exists nor what it cost. Re-sending it is a second contract on a martingale
+     ladder; ignoring it is an open position nobody manages. So the run stops entering, reads Deriv's real
+     portfolio once, and takes whichever answer Deriv gives — adopted into THIS run so the progression follows
+     the trade that actually exists, or cleared so the run continues knowing nothing was bought. */
+  async reconcileBuys(){
+    const mine = pendingFor(this).filter(p => Date.now() - p.at < BUY_DEDUP_MS);
+    if (!mine.length) return false;
+    if (this._reconBusy) return true;
+    this._reconBusy = true;
+    const ticket = { bot: this, gen: this.tradeGen };
+    try {
+      this.sys("A buy order went out on the line that dropped and Deriv never answered it (" + mine.length +
+        "). Run " + this.runId + " will NOT send it again until I have read your portfolio — an unanswered order is reconciled, never repeated.");
+      renderBot(this);
+      let rows = null, err = null;
+      try { const rp = await api.send({ portfolio: 1 }, undefined, { hot: true }); rows = (rp && rp.portfolio && rp.portfolio.contracts) || []; }
+      catch(e){ err = e; }
+      if (err){
+        if (paceIsThrottle(err)) return true;   // limited again, or the line went: the ledger holds and we ask next cycle
+        mine.forEach(p => clearBuyMarkSafe(p.key));
+        this.sys("Deriv would not give me the portfolio (" + apiHuman(err) + "). I did NOT re-send that order — the safe read is your open positions on the account page; this run keeps its P/L " +
+          fmtS(this.limitPl()) + " and its recovery stake either way.");
+        return false;
+      }
+      let adopted = 0;
+      for (const p of mine){
+        const hit = rows.find(c => contractUnknown(String(c.contract_id)) && shapeIs(p, c));
+        if (!hit){ clearBuyMarkSafe(p.key); continue; }
+        adopted++;
+        await settleAdopted(adoptBought(p, hit, ticket), ticket, this);
+      }
+      this.sys(adopted
+        ? "Portfolio read done — " + adopted + " contract(s) from that unanswered order were already live at Deriv. They are on run " + this.runId +
+          "'s books and settle like any other, so nothing was bought twice."
+        : "Portfolio read done — Deriv holds nothing from that unanswered order, so it never became a contract. Nothing was re-sent; run " +
+          this.runId + " continues at " + fmtS(this.limitPl()) + ".");
+      return false;
+    } finally { this._reconBusy = false; }
+  }
+  /* Round 138: the settled-trade bookkeeping the trading loop used to carry inline, lifted into one method so
+     a contract RECONCILED after a dropped line (settleAdopted) is counted exactly like one whose buy was
+     answered. Same numbers, same ladder, same streak — the only difference is how the id was discovered.
+     Pure bookkeeping; nothing here decides a trade. */
+  bookSettled(res, plan){
+    this.stats.trades++;
+    this.stats.pl += res.profit;
+    /* Round 75: the two numbers DBot's Summary shows that we did not keep — everything staked
+       and everything paid back. */
+    this.stats.staked = round2((this.stats.staked || 0) + (+plan.stake || 0));
+    if (res.won) { this.stats.wins++; this.stats.paid = round2((this.stats.paid || 0) + (+res.payout || 0)); } else this.stats.losses++;
+    this.results.push({ won: res.won, profit: res.profit, digit: (plan.type === "CALL" || plan.type === "PUT") ? (plan.type === "CALL" ? "▲ RISE" : "▼ FALL") : lastDigitChar(res.exit), type: plan.type + (plan.barrier != null ? " " + plan.barrier : ""), stake: plan.stake, payout: res.payout, entry: res.entry, exit: res.exit, t: Date.now(), virtual: !!res.virtual });
+    if (this.results.length > 60) this.results.shift();
+    this.runEquity.push(this.limitPl());
+    if (this.runEquity.length > 240) this.runEquity.shift();
+    this.onSettled(res, plan);
+    this.countStreak(res);
+    playCash(res.won);        // Round 77: register on a win, denying tone on a loss
+    applyBalanceAfter(res);
+  }
   async loop(gen){
     while (this.running && gen === this.tradeGen){
-      if (!api.connected){ await waitGap(); continue; }
+      if (await this.connHalt()){ await waitGap(); continue; }
       if (!state.account){ this.stop("account logged out"); break; }
       try {
         if (this.entryGate()){ await waitGap(BOT_HOLD_MS); continue; }
@@ -8185,22 +8686,9 @@ class BaseBot {
           this.sys("VIRTUAL warm-up: " + this.virtualLeft + " paper trades left before live");
           if (this.virtualLeft === 0) toast(this.name + ": virtual warm-up complete — switching to LIVE orders", "success", 8000);
         }
-        this.failStreak = 0;
+        this.failStreak = 0; this._lastErrWord = "";
         if (!res.virtual) this.paceRecovered();
-        this.stats.trades++;
-        this.stats.pl += res.profit;
-        /* Round 75: the two numbers DBot's Summary shows that we did not keep — everything staked
-           and everything paid back. Pure bookkeeping; nothing here decides a trade. */
-        this.stats.staked = round2((this.stats.staked || 0) + (+plan.stake || 0));
-        if (res.won) { this.stats.wins++; this.stats.paid = round2((this.stats.paid || 0) + (+res.payout || 0)); } else this.stats.losses++;
-        this.results.push({ won: res.won, profit: res.profit, digit: (plan.type === "CALL" || plan.type === "PUT") ? (plan.type === "CALL" ? "▲ RISE" : "▼ FALL") : lastDigitChar(res.exit), type: plan.type + (plan.barrier != null ? " " + plan.barrier : ""), stake: plan.stake, payout: res.payout, entry: res.entry, exit: res.exit, t: Date.now(), virtual: !!res.virtual });
-        if (this.results.length > 60) this.results.shift();
-        this.runEquity.push(this.limitPl());
-        if (this.runEquity.length > 240) this.runEquity.shift();
-        this.onSettled(res, plan);
-        this.countStreak(res);
-        playCash(res.won);        // Round 77: register on a win, denying tone on a loss
-        applyBalanceAfter(res);
+        this.bookSettled(res, plan);
         /* Round 100: a martingale step moves the stake, and a moved stake is a NEW order shape — left alone,
            every recovery entry pays two Deriv trips again. cfg() only reads the card, so asking it for the
            next stake has no side effects; a wrong guess is one background stream nobody uses, gone in 12 s. */
@@ -8222,6 +8710,7 @@ class BaseBot {
         } else {
           this.paceHeld = !!this._gateHeld; this.paceFails = 0;
           this.failStreak++;
+          this._lastErrWord = apiHuman(e);   // the ERROR line names what Deriv actually said
           this.sys("Error: " + (e.code || "") + " " + e.message);
           if (e.code === "InvalidToken" || e.code === "AuthorizationRequired"){ this.stop("authorization problem"); break; }
           /* Round 129: five surprises in a row used to END the run — the stop nobody asked for, one Deriv blip
@@ -8605,7 +9094,7 @@ class MatchesBot extends BaseBot {
   /* multi-leg cycle: all legs are bought before any settles, so they ride the same exit tick */
   async loop(gen){
     while (this.running && gen === this.tradeGen){
-      if (!api.connected){ await waitGap(); continue; }
+      if (await this.connHalt()){ await waitGap(); continue; }
       if (!state.account){ this.stop("account logged out"); break; }
       const cyc = this.planCycle();
       if (!cyc){ renderBot(this); await waitGap(); continue; }
@@ -8626,7 +9115,7 @@ class MatchesBot extends BaseBot {
         const ticket = { bot: this, gen: this.tradeGen };
         if (virt) this.lastBuyAt = Date.now();   // Round 112: paper cycles breathe at the same one-second pace
         const legs = virt ? await simulateLegs(cyc.plans) : await executeLegs(cyc.plans, ticket);
-        this.failStreak = 0;
+        this.failStreak = 0; this._lastErrWord = "";
         if (!virt) this.paceRecovered();
         legs.forEach(l => { if (this.settleLeg(l, virt)) this.hitFlag = true; });
         if (virt){
@@ -8657,6 +9146,7 @@ class MatchesBot extends BaseBot {
         } else {
           this.paceHeld = !!this._gateHeld; this.paceFails = 0;
           this.failStreak++;
+          this._lastErrWord = apiHuman(e);   // the ERROR line names what Deriv actually said
           this.sys("Error: " + (e.code || "") + " " + e.message);
           if (e.code === "InvalidToken" || e.code === "AuthorizationRequired"){ this.stop("authorization problem"); break; }
           /* Round 129: five surprises in a row used to END the run — the stop nobody asked for, one Deriv blip
@@ -10991,8 +11481,17 @@ function runPopGridHtml(b){
 function runPopStatus(b){
   const open = runPopOpen(b);
   if (b.closing > 0) return { phase: "closing", text: "Stopped — requesting early close" };
+  /* Round 138: the monitor used to jump from "Contract bought" straight to "Running — waiting for entry" and
+     had nothing at all to say about a run whose line to Deriv had died. These three branches come FIRST
+     because they are the reason no new contract exists right now, and a trader watching an open contract ride
+     out a disconnect needs to see that the app can see it too. */
+  const ph = botPhase(b);
+  if (ph === "connect" || ph === "reconnect") return { phase: ph === "connect" ? "conn" : "reconnect",
+    text: phaseCard(b, ph) + (apiFaults() ? " · " + apiFaults() : "") + " · run " + (b.runId || "—") + " keeps P/L " + fmtS(b.limitPl()) };
+  if (ph === "price") return { phase: "price", text: phaseCard(b, ph) + " · run " + (b.runId || "—") +
+    " keeps P/L " + fmtS(b.limitPl()) + " and its recovery stake" };
+  if (ph === "error") return { phase: "error", text: phaseCard(b, ph) + (b._lastErrWord ? " (" + b._lastErrWord + ")" : "") };
   if (open.length) return { phase: "open", text: b.running ? "Contract bought" + (open.length > 1 ? " · " + open.length + " open" : "") : "Stopped — awaiting Deriv settlement" };
-  if (b.running && b.paceHeld) return { phase: "idle", text: "Holding — Deriv price limit" };
   if (b.busy) return { phase: "placing", text: b.virtualLeft > 0 ? "Virtual contract in progress" : "Buying contract" };
   const latest = runPopTx(b)[0];
   if (b.running && latest && Date.now() - (latest.closedAt || latest.t) < 1200) return { phase: "closed", text: "Contract closed" };
@@ -12827,12 +13326,17 @@ function renderBot(b){
   const rb = $("#" + p + "_runbar"), rs = $("#" + p + "_state"), rm = $("#" + p + "_runmeta");
   if (rb && rs && rm){
     const closing = b.closing > 0;
-    rb.className = "runbar" + (b.running ? (b.paceHeld ? " pace" : " on") : (b.busy || closing ? " busy" : ""));
-    rs.textContent = b.running ? (b.paceHeld ? "Holding — Deriv price limit · still running, no new orders"
-      : (b.busy ? "Bot is running — an order is on Deriv" : "Bot is running"))
+    /* Round 138: the strip used to have three strings for a run that can be in five different worlds. It now
+       reads the same phase the trading loop obeys — CONNECTING / RECONNECTING / WAITING FOR PRICE / RUNNING /
+       ERROR — and the amber "pace" skin covers the two holds (Deriv's limit and a dead line) because the
+       trader's action is the same: nothing is being ordered, the run is still alive. */
+    const ph = botPhase(b);
+    rb.className = "runbar" + (b.running ? (b.paceHeld || !api.connected || b.failStreak >= 3 ? " pace" : " on") : (b.busy || closing ? " busy" : ""));
+    rs.textContent = b.running ? phaseCard(b, ph)
       : (closing ? "Stopped — closing the open contract on Deriv"
       : (b.busy ? "Stopped — an order is still settling on Deriv"
-      : (b.restartAt ? "Stopped — the next run is queued" : "Bot stopped")));
+      : (b.restartAt ? "Stopped — the next run is queued" : phaseCard(b, "idle"))));
+    rs.title = b.running ? phaseLine(b, ph) : "";
     const cur = (state.account && state.account.currency) || "USD";
     rm.innerHTML = "<span>MARKET <b>" + state.symbol + "</b></span>" +
       "<span>CONTRACTS <b>" + b.stats.trades + "</b></span>" +
@@ -14441,18 +14945,42 @@ api.onConnect = async () => {
 };
 api.onDisconnect = () => {
   setConn("down");
+  paintConnBan();
+};
+/* Round 138 (your rule: "show clear statuses … RECONNECTING" and "implement automatic WebSocket reconnection
+   with exponential backoff"): the banner used to be one fixed sentence written once when the socket closed, so
+   it could not say whether a line was being dialled, how long until the next attempt, or what had actually
+   gone wrong. It now reads the socket's own schedule — and it is repainted every second while the line is
+   down, so the countdown is real and not a number frozen at the moment of the drop. */
+function connBanText(){
+  if (api.otpProvider) return "⚠ Account session lost — obtaining a fresh Deriv session and reconnecting…";
+  const host = api.host || WS_ENDPOINTS[0].label;
+  const left = api.conn.nextAt - Date.now();
+  const head = left > 0
+    ? "⚠ RECONNECTING to Deriv (" + host + ") — next attempt in " + Math.ceil(left / 1000) + "s, attempt " +
+      Math.max(1, api.conn.attempts) + ", the wait doubles each time up to 30s"
+    : "⚠ CONNECTING to Deriv (" + host + ") — opening the line…";
+  return head + (api.conn.lastErr ? " · " + api.conn.lastErr : "") +
+    (api.conn.silentDrops ? " · " + api.conn.silentDrops + " silent line(s) retired" : "") +
+    (apiFaults() ? " · " + apiFaults() : "") +
+    ". Running bots HOLD rather than stop — no order goes out without a live price, and the page stays usable.";
+}
+function paintConnBan(){
   const ban = $("#connBan");
-  if (api.otpProvider){
-    ban.textContent = "⚠ Account session lost — obtaining a fresh Deriv session and reconnecting…";
+  if (!ban || !ban.classList.contains("on")) return;
+  const t = connBanText();
+  if (ban.textContent !== t) ban.textContent = t;
+}
+api.onState = (s) => {
+  if (s === "live"){
+    setConn("live");
     return;
   }
-  const fc = api.failCount, host = api.host || WS_ENDPOINTS[0].label;
-  if (fc >= 2){
-    ban.textContent = "⚠ Deriv WS unreachable (trying " + host + ", attempt " + fc + ") — rotating endpoints and retrying automatically. You can keep the page open.";
-  } else {
-    ban.textContent = "⚠ Connection to Deriv lost — reconnecting…";
-  }
+  if (s === "idle") return;                 // the trader pressed the manual switch — leave the old state alone
+  setConn("down");
+  paintConnBan();
 };
+setInterval(() => { if (api.state === "connecting" || api.state === "reconnecting") paintConnBan(); }, 1000);
 
 function buildDist(){
   const wrap = $("#distCircles");
