@@ -472,6 +472,10 @@ input[type=checkbox]{width:auto;accent-color:var(--dv)}
 #runPop .rpop-context select{width:auto;min-width:0;max-width:75%;flex:1;padding:6px 8px;background:#fff;border:1px solid #e6e6e6;border-radius:4px;color:#333;font:500 12px var(--font)}
 #runPop .rpop-context .btn{margin-left:auto}
 #runPop .rpop-sub{padding:6px 20px 10px;font:11px var(--font);color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
+#runPop .rpop-bal{display:flex;align-items:center;gap:10px;padding:10px 20px 8px;background:var(--panel,#fff);flex-shrink:0}
+#runPop .rpop-bal .acct{flex:1 1 auto;min-width:0;order:0}
+#runPop .rpop-bal .acct .bal{margin:0}
+#runPop .rpop-bal .btn{margin-left:auto;flex:0 0 auto}
 #runPop .rpop-tabs{display:flex;border-block:1px solid #ededed;flex-shrink:0}
 #runPop .rpop-tabs button{flex:1;border:0;border-bottom:2px solid transparent;background:#fff;padding:13px 4px;color:#666;font:500 13px var(--font);cursor:pointer}
 #runPop .rpop-tabs button[aria-selected="true"]{border-bottom-color:#ff444f;color:#222;font-weight:600}
@@ -3445,6 +3449,18 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
 <div class="modal hidden" id="runPop" role="dialog" aria-modal="true" aria-label="Trade monitor">
   <div class="mcard rpop">
     <div class="rpop-context"><label for="runPopBot">Bot</label><select id="runPopBot"></select><button class="btn btn-xs btn-ghost" id="runPopReset" type="button">Reset</button><button class="rpop-x" id="runPopClose" type="button" aria-label="Minimize trade monitor" title="Minimize — this does not stop the bot">&#8964;</button></div>
+    <!-- Round 139: the monitor covers the header on a phone, so the money used to disappear behind it.
+         The sheet now carries its own balance row — live dot, wallet, balance, account switch, sign-out —
+         painted from the same state as the header chip, exactly like the wallet bar the trader sent. -->
+    <div class="rpop-bal">
+      <div class="acct" id="rpopChip">
+        <span class="dot connecting" id="rpopDot" title="Connection to Deriv"></span>
+        <svg class="bswallet" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 9h19a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3h16v4"/><path d="M20 14h9v7h-9a3.5 3.5 0 0 1 0-7z"/><circle cx="21" cy="17.5" r="1"/></svg>
+        <span class="bal" id="rpopBal">&mdash;</span>
+        <select id="rpopAcctSelect" class="bschev" title="Switch the trading session between your demo and real accounts"></select>
+      </div>
+      <button class="btn btn-blue" id="rpopAuth">LOGIN</button>
+    </div>
     <div class="rpop-sub" id="runPopSub">—</div>
     <div class="rpop-tabs" role="tablist" aria-label="Trade monitor views">
       <button type="button" id="runPopTab_summary" role="tab" aria-controls="runPopPane_summary" aria-selected="false" tabindex="-1" data-run-pane="summary">Summary</button>
@@ -4355,8 +4371,9 @@ function actReset(){
 function setConn(st){
   /* Round 130: the top bar keeps only the dot — the words it used to carry are the same three states the
      connection banner and the desk strip already report, so nothing is lost by dropping the label. */
-  const d = $("#connDot");
+  const d = $("#connDot"), rd = $("#rpopDot");
   if (d) d.className = "dot " + st;
+  if (rd) rd.className = "dot " + st;
   $("#connBan").classList.toggle("on", st === "down");
 }
 function digitOfQ(q, pip){
@@ -14758,9 +14775,14 @@ function renderAccount(){
   renderGreeting();   // Round 98: every account repaint — sign-in, switch, balance, logout — re-decides the greeting
   if (a) landingHide();   // Round 101: a live session is the whole point of the preview — get out of the way
   $("#acctChip").classList.toggle("on", !!a);
+  $("#rpopChip").classList.toggle("on", !!a);
   $("#authBtn").textContent = a ? "LOGOUT" : "LOGIN";
+  $("#rpopAuth").textContent = a ? "LOGOUT" : "LOGIN";
   renderAcctSelect();
-  if (a) $("#acctBal").textContent = fmt(a.balance) + " " + a.currency;
+  if (a){
+    $("#acctBal").textContent = fmt(a.balance) + " " + a.currency;
+    $("#rpopBal").textContent = fmt(a.balance) + " " + a.currency;
+  }
   renderDeskBal();   // Round 130: the desk strip reads the same balance
   /* Round 74: RESET DEMO rides next to the balance. Deriv only lets a DEMO balance be reset, so the
      button is hidden while signed out and hidden on a real-money account — it never tempts a click
@@ -14833,8 +14855,7 @@ async function resetDemoBalance(){
    login id — and the value is the index into acctOptions, so the id does not sit in the markup
    either. acctOptions is what the change listener resolves back to a real account. */
 let acctOptions = [];
-function renderAcctSelect(){
-  const sel = $("#acctSelect");
+function fillAcctSelect(sel){
   const a = state.account;
   const list = (state.acctList && state.acctList.length) ? state.acctList.slice()
     : (a ? [{ id: a.loginid, currency: a.currency, isVirtual: a.isVirtual }] : []);
@@ -14864,6 +14885,12 @@ function renderAcctSelect(){
     : list.length < 2 ? "This sign-in reaches one account — there is nothing else to switch to"
     : switchable ? "Switch the trading session between your demo and real accounts"
     : "Session is busy — wait for the current switch to finish";
+}
+/* Round 139: the trade monitor's balance row carries its own copy of the account menu, so one
+   painter feeds both selects and the two can never disagree about what the session is trading. */
+function renderAcctSelect(){
+  fillAcctSelect($("#acctSelect"));
+  fillAcctSelect($("#rpopAcctSelect"));
 }
 /* the tab bar sticks directly under the header, whose height changes as it wraps —
    keep the sticky offset in sync so the tabs never slide out of view */
@@ -15142,12 +15169,16 @@ function init(){
   // symbol
   $("#symbolSelect").addEventListener("change", e => changeSymbol(e.target.value, { byUser: true }));
   // auth
-  $("#authBtn").addEventListener("click", () => { if (state.account) logout(); else openAuth(); });
-  $("#acctSelect").addEventListener("change", e => {
+  const authClick = () => { if (state.account) logout(); else openAuth(); };
+  $("#authBtn").addEventListener("click", authClick);
+  $("#rpopAuth").addEventListener("click", authClick);
+  const acctChange = e => {
     const t = acctOptions[+e.target.value];
     if (t && state.account && t.id !== state.account.loginid) switchAccountTo(t);
     renderAcctSelect();               // snap the menu back to the session that is actually live
-  });
+  };
+  $("#acctSelect").addEventListener("change", acctChange);
+  $("#rpopAcctSelect").addEventListener("change", acctChange);
   window.addEventListener("resize", syncHdrOffset);
   $("#authClose").addEventListener("click", closeAuth);
   $("#authModal").addEventListener("click", e => { if (e.target === $("#authModal")) closeAuth(); });
