@@ -1497,9 +1497,9 @@ input,select,textarea{font-weight:700}
 #b11_sect>div:first-child{display:flex!important;gap:8px 14px!important;margin:0!important;padding:15px 20px;border:1px solid #5dc6ff;border-radius:17px 17px 0 0;background:linear-gradient(110deg,#073a97,#0b77df);box-shadow:inset 0 1px 0 rgba(255,255,255,.24)}
 #b11_sect>div:first-child span{color:#fff!important;font:900 15px var(--font)!important;letter-spacing:.035em!important}
 #b11_sect>div:first-child span+span{align-self:center;color:#d6ebff!important;font:700 10px/1.45 var(--font)!important}
-#card_b11 #b11_sect>.cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 24px;margin:0!important;padding:20px 22px 22px!important;border:1px solid #8fc8f5;border-top:0;border-radius:0 0 17px 17px;background:linear-gradient(180deg,#f8fbff,#eaf4ff)!important}
-#card_b11 #b11_sect>.cfg>label{display:flex;flex-direction:column;gap:7px;margin:0;color:#102d59;font:800 13px var(--font);letter-spacing:0;text-transform:none}
-#card_b11 #b11_sect>.cfg input,#card_b11 #b11_sect>.cfg select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #b5c9df;border-radius:9px;background:#fff;color:#10264c;box-shadow:inset 0 1px 2px rgba(15,54,104,.05);font:700 15px var(--font)}
+#card_b11 #b11_sect>.cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0!important;padding:14px 20px 16px!important;border:1px solid #8fc8f5;border-top:0;border-radius:0 0 17px 17px;background:linear-gradient(180deg,#f8fbff,#eaf4ff)!important}
+#card_b11 #b11_sect>.cfg>label{display:flex;flex-direction:column;gap:5px;margin:0;color:#102d59;font:800 13px var(--font);letter-spacing:0;text-transform:none}
+#card_b11 #b11_sect>.cfg input,#card_b11 #b11_sect>.cfg select{width:100%;max-width:190px;min-height:34px;padding:6px 10px;border:1px solid #b5c9df;border-radius:8px;background:#fff;color:#10264c;box-shadow:inset 0 1px 2px rgba(15,54,104,.05);font:700 14px var(--font)}
 #card_b11 #b11_sect>.cfg input:focus,#card_b11 #b11_sect>.cfg select:focus{border-color:#137ce6;box-shadow:0 0 0 3px rgba(19,124,230,.14)}
 #card_b11 #b11_sect>.cfg>label:has(#b11_followvol){grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;padding-top:3px;font-size:14px}
 #card_b11 #b11_sect>.cfg>label:has(#b11_followvol) input{width:20px!important;min-height:0;height:20px!important;margin:0;accent-color:#07964c!important}
@@ -1904,10 +1904,10 @@ nav.tabs,html[data-theme="light"] nav.tabs{background:#fff;border:0;box-shadow:n
   #b11_sect>div:first-child{padding:12px 14px!important;gap:4px 10px!important}
   #b11_sect>div:first-child span{font-size:14px!important}
   #b11_sect>div:first-child span+span{font-size:9px!important}
-  #card_b11 #b11_sect>.cfg{gap:12px 10px;padding:14px!important}
-  #card_b11 #b11_sect>.cfg>label{justify-content:flex-end;gap:6px;font-size:12.5px}
+  #card_b11 #b11_sect>.cfg{gap:10px 8px;padding:12px!important}
+  #card_b11 #b11_sect>.cfg>label{justify-content:flex-end;gap:5px;font-size:12.5px}
   #card_b11 #b11_sect>.cfg>label:has(#b11_followvol){justify-content:flex-start;flex-wrap:wrap;font-size:13px}
-  #card_b11 #b11_sect>.cfg input,#card_b11 #b11_sect>.cfg select{min-height:44px;padding:9px 8px;font-size:16px;text-overflow:ellipsis}
+  #card_b11 #b11_sect>.cfg input,#card_b11 #b11_sect>.cfg select{min-height:34px;padding:6px 8px;font-size:15px;text-overflow:ellipsis;max-width:none}
   #card_b11 #b11_wsPanel{margin:10px 10px 0!important;padding:12px!important;gap:10px}
   #card_b11 #b11_wsPanel>label{min-width:0!important;flex:1 1 100%}
   #card_b11 #b11_wsNote{flex-basis:100%!important;min-width:0!important;font-size:11.5px}
@@ -2226,10 +2226,10 @@ body{padding-bottom:calc(var(--runbar-h,112px) + 14px)}
     <div class="cfg" style="margin:10px 0 0;padding:0;background:transparent;border-top:0">
       <label>Trade type
         <select id="b11_trade" title="Which contract family this bot buys">
-          <option value="eo">Digits — Even / Odd</option>
+          <option value="eo">Even / Odd</option>
+          <option value="ou">Over / Under</option>
           <option value="rf">Rise / Fall</option>
-          <option value="ou">Digits — Over / Under</option>
-          <option value="match">Digit Matches</option>
+          <option value="md">Matches / Differs</option>
         </select>
       </label>
       <label>Contract type (from last ticks)
@@ -7666,6 +7666,10 @@ function loadSettings(){
     const el = $("#" + id); if (!el || !(id in saved)) return;
     if (el.type === "checkbox") el.checked = !!saved[id]; else el.value = saved[id];
   });
+  /* A remembered choice the card no longer offers leaves the select BLANK while cfg11() quietly falls back
+     to another family — the trade type has retired entries, so land it on a choice the card really shows. */
+  const b11TradeEl = $("#b11_trade");
+  if (b11TradeEl && b11TradeEl.selectedIndex < 0) b11TradeEl.selectedIndex = 0;
   if (saved.winSel) state.winSel = +saved.winSel;
   $$("#winBtns .wbtn").forEach(x => x.classList.toggle("active", +x.dataset.w === state.winSel));
   /* one-time migration: the old Even⇄Odd loss-switch bot saved mult 1.00, which would
@@ -10869,13 +10873,17 @@ class OverUnderStratBot extends BaseBot {
    (read off the last N ticks — that is what AUTO means here), the stake, the martingale, TP and SL; one
    press of RUN snapshots that into a run and starts trading it immediately, skipConfirm, no dialog.
    TP and SL both genuinely stop it (BaseBot's default stopKinds), which is what the SL/TP fields mean. */
+/* Round 141 (your rule of 4 Dec): every family's contract box carries the bare words only — the prose behind
+   each label is gone. Round 143 (your rule of 4 Dec): MATCHES and DIFFERS are ONE trade type, so the box names
+   its two sides — AUTO prices both off the heat ranking and buys the better one, MATCH and DIFFER buy the
+   digit typed in the box. */
 const B11_KINDS = {
-  eo:    [["AUTO", "AUTO — the busier side of the last ticks"], ["EVEN", "EVEN"], ["ODD", "ODD"]],
-  rf:    [["AUTO", "AUTO — the AI's call on every decision"], ["RISE", "RISE"], ["FALL", "FALL"]],
-  ou:    [["AUTO", "AUTO — the better-paying side of the last ticks"], ["OVER", "OVER the barrier"], ["UNDER", "UNDER the barrier"]],
-  match: [["AUTO", "AUTO — the hottest digit of the last ticks"], ["FIXED", "FIXED — my digit"]],
+  eo:    [["AUTO", "AUTO"], ["EVEN", "EVEN"], ["ODD", "ODD"]],
+  rf:    [["AUTO", "AUTO"], ["RISE", "RISE"], ["FALL", "FALL"]],
+  ou:    [["AUTO", "AUTO"], ["OVER", "OVER"], ["UNDER", "UNDER"]],
+  md:    [["AUTO", "AUTO"], ["MATCH", "MATCH"], ["DIFFER", "DIFFER"]],
 };
-const B11_USES_BARRIER = { ou: true, match: true, eo: false, rf: false };
+const B11_USES_BARRIER = { ou: true, md: true, eo: false, rf: false };
 /* ================= Round 124 — the RECOVERY TYPE section (your rule of 24 Nov) =================
    "delete all recovery bot 11 section and create a RECOVERY TYPE inside custom bot 11 where i can choose
    recovery type EVEN ODD, OVER UNDER and RISE AND FALL then if its over under type, i choose which digit
@@ -11035,17 +11043,33 @@ function b11Read(c){
     o.why = fmt(o.p, 1) + "% of the last " + o.n + " ticks paid " + o.lab;
     return o;
   }
-  let digit = c.barrier;
+  /* MATCHES / DIFFERS is one family holding its two mirror sides: MATCH pays ≈6.66× for a digit to appear,
+     DIFFER ≈1.03× for it not to. AUTO prices both off the heat ranking — hottest digit for the match, coldest
+     for the differ — and buys whichever carries the better expectancy; picking a side by hand buys it on the
+     digit typed in the box. */
+  const payM = B7_PAY, payD = b12Pay(sym, c.dur, "DIFF");
+  let mD = c.barrier, dD = c.barrier, side = c.kind;
   if (c.kind === "AUTO"){
     const h = digitHeatConsensus(state.digits, 1);
     if (!h){ o.why = "the digit window needs 30+ ticks on " + sym + " (has " + o.n + ")"; return o; }
-    digit = h.rank[0].d;
+    mD = h.rank[0].d; dD = h.rank[h.rank.length - 1].d;
+    side = payD * (b11Count(digs, d => d !== dD) / o.n) - 1 >
+           payM * (b11Count(digs, d => d === mD) / o.n) - 1 ? "DIFFER" : "MATCH";
   }
-  const cnt = b11Count(digs, d => d === digit);
-  o.type = "DIGITMATCH"; o.key = "MATCH " + digit; o.lab = "MATCH " + digit; o.barrier = digit;
-  o.p = cnt / o.n * 100; o.pay = B7_PAY; o.be = 100 / o.pay; o.ev = o.pay * o.p / 100 - 1;
-  if (cnt === 0){ o.why = "digit " + digit + " did not appear in the last " + o.n + " ticks"; return o; }
-  o.ok = true; o.why = fmt(o.p, 1) + "% of the last " + o.n + " ticks landed on " + digit;
+  const diff = side === "DIFFER";
+  const digit = diff ? dD : mD;
+  const on = b11Count(digs, d => d === digit);
+  const cnt = diff ? o.n - on : on;
+  o.type = diff ? "DIGITDIFF" : "DIGITMATCH";
+  o.key = side + " " + digit; o.lab = o.key; o.barrier = digit;
+  o.p = cnt / o.n * 100; o.pay = diff ? payD : payM;
+  o.be = 100 / o.pay; o.ev = o.pay * o.p / 100 - 1;
+  if (cnt === 0){
+    o.why = diff ? "every one of the last " + o.n + " ticks landed on " + digit
+                 : "digit " + digit + " did not appear in the last " + o.n + " ticks";
+    return o;
+  }
+  o.ok = true; o.why = fmt(o.p, 1) + "% of the last " + o.n + " ticks " + (diff ? "did not land on " : "landed on ") + digit;
   return o;
 }
 class CustomRunBot extends BaseBot {
@@ -11230,7 +11254,7 @@ class CustomRunBot extends BaseBot {
       ((state.account && state.account.loginid) || "—") + "</b> (" + (state.account && state.account.isVirtual ? "DEMO" : "LIVE") + ").</div></div>";
   }
 }
-const B11_LAB_TXT = { eo: "Even/Odd digits", rf: "Rise/Fall", ou: "Over/Under digits", match: "Digit Matches" };
+const B11_LAB_TXT = { eo: "Even/Odd", rf: "Rise/Fall", ou: "Over/Under", md: "Matches/Differs" };
 /* the contract list is rebuilt when the family changes, so this select is deliberately OUT of CFG_IDS
    (a restored stale value would leave an empty select) and keeps its own per-family map instead:
    OVER/UNDER stays UNDER when you look at Even/Odd and come back. */
@@ -11247,7 +11271,7 @@ function b11FillContracts(){
   const bEl = $("#b11_barrier");
   if (bEl){ bEl.disabled = !B11_USES_BARRIER[trade]; bEl.parentElement.style.opacity = bEl.disabled ? ".45" : ""; }
   const lab = bEl ? bEl.parentElement.firstChild : null;
-  if (lab && lab.nodeType === 3) lab.textContent = trade === "match" ? "Digit to match" : trade === "ou" ? "Barrier / digit" : "Barrier (unused)";
+  if (lab && lab.nodeType === 3) lab.textContent = trade === "md" ? "Digit to match / differ" : trade === "ou" ? "Barrier / digit" : "Barrier (unused)";
   /* Round 95 (your rule of 2 Nov): the AI confidence field is a direction gauge, so on the three digit
      families it is taken off the card entirely — and cfg11().confOn switches the gate off with it, so a
      hidden field never silently keeps holding trades. It comes back the moment RISE/FALL is selected. */
@@ -11428,7 +11452,7 @@ function renderB11Panels(b){
     ["AI GATE", rc.confOn ? rc.minConf + "%" + (r.conf == null ? " · no gauge read" : " · now " + r.conf + "%") : "off · RISE/FALL only",
       rc.confOn && r.ok && (r.conf == null || r.conf < rc.minConf) ? "down" : ""],
     ["WINDOW", rc.win + " ticks", ""],
-    [rc.trade === "match" ? "DIGIT" : "BARRIER", B11_USES_BARRIER[rc.trade] ? rc.barrier : "n/a", ""],
+    [rc.trade === "md" ? "DIGIT" : "BARRIER", B11_USES_BARRIER[rc.trade] ? rc.barrier : "n/a", ""],
     ["DURATION", rc.dur + " tick" + (rc.dur > 1 ? "s" : ""), ""],
     ["STAKE", fmt(rc.stake), ""],
     /* Round 124: the RECOVERY row names the type you chose, and LADDER NOW says which leg is next. */
