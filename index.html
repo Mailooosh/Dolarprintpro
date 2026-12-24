@@ -750,7 +750,9 @@ details.gear details.adv{margin-top:8px}
 #oauthStatus{min-height:0}
 #oauthStatus.bad{border-color:rgba(255,68,79,.55);color:var(--red-text)}
 #oauthStatus.good{border-color:rgba(37,255,154,.45);color:var(--green)}
-#toasts{position:fixed;right:16px;top:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:340px}
+/* Round 153: the tab strip is pinned to the top edge now, so the toast stack starts below it — a notice must
+   never cover the navigation the trader just used. --tabsH is published by syncHdrOffset(). */
+#toasts{position:fixed;right:16px;top:calc(var(--tabsH,64px) + 12px);z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:340px}
 /* Round 137: a banner must never paint on a dialog's own text (the hold notice covered the trade
    monitor's newest Journal line on a phone). The four .modal elements all precede #toasts in <body>,
    so while any dialog is open the whole stack is held back — toast() queues new ones the same way. */
@@ -995,7 +997,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   /* dialog buttons stretch and grow to a thumb-sized target */
   .mfoot .btn{flex:1 1 auto;padding:11px 14px;font-size:13px}
   /* toasts stay at the top as the trader asked, but under the sticky header + tabs, full width */
-  #toasts{left:8px;right:8px;top:calc(var(--hdrH,53px) + 44px);max-width:none}
+  #toasts{left:8px;right:8px;top:calc(var(--tabsH,64px) + 10px);max-width:none}
   .toast{font-size:12px;padding:9px 11px}
   /* ---------- sync desk / rise-fall desk / signal tables ---------- */
   .spreads{grid-template-columns:1fr 1fr;gap:2px 10px}
@@ -1744,7 +1746,11 @@ header,html[data-theme="light"] header{background:#fff!important;background-imag
 .hutils{grid-area:utils;justify-self:end}
 .hreset{grid-area:conn;justify-self:end}
 header,html[data-theme="light"] header{position:static;top:auto}
-nav.tabs,html[data-theme="light"] nav.tabs{position:static;top:auto}
+/* Round 153 (your rule of 24 Dec: "make those tab headers not movable when scrolling down"): the tab strip is
+   how the trader moves between desks, so it stays pinned to the top edge of the screen while the page scrolls
+   under it. The header above it still scrolls away — on a phone both pinned would eat a third of the screen —
+   so the tabs take top:0 rather than the old offset under the header. */
+nav.tabs,html[data-theme="light"] nav.tabs{position:sticky;top:0}
 .logo{font:800 0px/1 var(--font);color:#0b1f3f;gap:11px;letter-spacing:-.02em}
 .ailogo{width:52px;height:52px;filter:drop-shadow(0 5px 10px rgba(7,84,214,.28))}
 .ailogo .ring{background:conic-gradient(from 0deg,#e8443c,#2f7ff0,#e8443c,#16305c,#e8443c)}
@@ -1771,7 +1777,7 @@ nav.tabs,html[data-theme="light"] nav.tabs{position:static;top:auto}
 #resetDemoBtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:auto;padding:0 24px;max-width:360px;min-height:50px;border:1px solid #ff9098;border-radius:999px;background:linear-gradient(180deg,#ff4d57,#e11d2e 58%,#b3111f);color:#fff;font:900 17px var(--font);letter-spacing:.06em;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 10px 22px rgba(200,20,35,.24)}
 #resetDemoBtn::before{content:"\23FB";font:900 24px/1 var(--font);margin:0;display:inline-block}
 .hutils #authBtn{border:1px solid #7cc3ff;border-radius:999px;background:linear-gradient(180deg,#2b91ff,#0a57d6);min-height:48px;padding:0 22px;font:800 13px var(--font);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px rgba(10,85,216,.22)}
-nav.tabs,html[data-theme="light"] nav.tabs{background:#fff;border:0;box-shadow:none;padding:2px 6px 10px;gap:8px}
+nav.tabs,html[data-theme="light"] nav.tabs{background:#fff;border:0;box-shadow:0 8px 14px -10px rgba(13,60,130,.28);padding:2px 6px 10px;gap:8px}
 .tabbtn,html[data-theme="light"] .tabbtn{margin:6px 0;padding:11px 18px;border:1px solid #ffd2d6;border-radius:999px;background:linear-gradient(180deg,#fff,#fff4f4);color:#c01220;font:800 13px var(--font);box-shadow:var(--gloss-s);display:inline-flex;align-items:center;gap:8px}
 .tabbtn .tico{display:inline-flex;width:18px;height:18px;flex:0 0 auto;color:#e11d2e}
 .tabbtn .tico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -4138,7 +4144,13 @@ const PACE_COOL_MS = 1500;   // a refusal costs this long before the next propos
 const PACE_COOL_MAX = 12000;
 const PACE_RECOVER = 20;     // this many accepted proposals earn a capacity slot back
 const PACE_MIN_BUDGET = 300;    // of Deriv's 360 counted calls a minute — 60 left for whatever else asks
-const PACE_MIN_FLOOR = 60;      // Round 113: a session Deriv keeps refusing settles no lower than this
+/* Round 113: a session Deriv keeps refusing settles no lower than this. Round 153 raised it from 60: one bot at
+   a one-second cadence spends 120–180 counted calls a minute on its own, so a 60 floor put the ORDER path behind
+   its own minute window — paceBudgetLine then pushed every entry up to a full minute out and the run read as
+   stopped. 150 still leaves Deriv 210 calls of headroom under its published 360. */
+const PACE_MIN_FLOOR = 150;
+const PACE_REEARN_MS = 20000;   // Round 153: quiet for this long ⇒ the learned budget steps back up
+const PACE_REEARN_STEP = 45;    // …by this much per step, up to PACE_MIN_BUDGET
 /* Round 118 (your rule of 17 Nov: "my custom bot is still holding the price … if its ticks that is cause
    reduce the ticks"): the HOLDING badge is a wait for a request slot, and the traffic spending the minute
    budget ahead of the orders is our OWN background pre-quoting (up to 8 shapes re-pricing on timers). A run
@@ -4156,7 +4168,7 @@ function paceCounted(r){
 }
 function paceMake(label){
   return { label, cap: PACE_CAP, q: [], pump: null, pumpAt: 0, next: 0, nextBg: 0, coolUntil: 0,
-    strikes: 0, clean: 0, sent: 0, held: 0, drops: 0, limits: 0, log: [], iMin: 0, iHour: 0,
+    strikes: 0, clean: 0, sent: 0, held: 0, drops: 0, limits: 0, log: [], iMin: 0, iHour: 0, lastRefused: 0,
     budget: PACE_MIN_BUDGET, cancelTimer: null };
 }
 function paceReset(p){
@@ -4169,7 +4181,7 @@ function paceReset(p){
   stranded.forEach(it => it.reject(Object.assign(new Error("connection reset while this request waited for Deriv's request budget"), { code: "Disconnected" })));
   p.cap = PACE_CAP; p.next = 0; p.nextBg = 0; p.coolUntil = 0; p.strikes = 0; p.clean = 0;
   p.sent = 0; p.held = 0; p.drops = 0; p.limits = 0; p.log.length = 0; p.iMin = 0; p.iHour = 0;
-  p.budget = PACE_MIN_BUDGET;
+  p.budget = PACE_MIN_BUDGET; p.lastRefused = 0;
 }
 /* Round 138 (your rule of 29 Nov: "never leave the bot stuck in HOLDING indefinitely"): paceReset() has
    existed since Round 103 and NOTHING ever called it. Deriv counts the proposal limit PER CONNECTION, so a
@@ -4186,6 +4198,7 @@ function paceRebind(p, reason){
   if (p.pump){ clearTimeout(p.pump); p.pump = null; p.pumpAt = 0; }
   p.coolUntil = 0; p.strikes = 0; p.clean = 0; p.cap = PACE_CAP;
   p.budget = Math.max(p.budget, Math.min(PACE_MIN_BUDGET, PACE_REBIND_BUDGET));
+  p.lastRefused = 0;   // Round 153: a fresh line starts earning its budget back at once, not 20 s from the last refusal
   p.next = 0; p.nextBg = 0;
   if (p.q.length) paceFlush(p, Date.now());
   return was;
@@ -4343,15 +4356,18 @@ function paceAsk(p, tier, maxWait, cancel, onHold){
 }
 function paceRefused(p){
   const now = Date.now();
-  p.limits++; p.strikes++; p.clean = 0;
+  p.limits++; p.strikes++; p.clean = 0; p.lastRefused = now;
   const cool = Math.min(PACE_COOL_MAX, PACE_COOL_MS * Math.pow(2, Math.min(p.strikes - 1, 3)));
   /* The cool-down belongs ONLY to coolUntil, which paceLineFor already folds into both tiers. Stamping it
      into the send-spacing too made the line monotonic, so an old long refusal kept holding the queue after
      a newer short one — a 1.5s pause measured as 6s. Never shorten a cool-down already in force. */
   p.coolUntil = Math.max(p.coolUntil, now + cool);
   /* Round 113: a refusal also means this session's real allowance is below what we asked for, so spend less
-     next minute instead of re-asking at the same rate until the run looks stopped. */
-  p.budget = Math.max(PACE_MIN_FLOOR, Math.round(p.budget * 0.6));
+     next minute instead of re-asking at the same rate until the run looks stopped. Round 153 softened the cut
+     from ×0.6 to ×0.8 — the steep version reached the floor in three refusals, and a 60-a-minute floor parked
+     every entry behind the window for a whole minute. The cool-down and the cap still take the full weight of
+     a repeat refusal; only the minute allowance moved. */
+  p.budget = Math.max(PACE_MIN_FLOOR, Math.round(p.budget * 0.8));
   /* Three refusals inside one cool-down means the cap itself is above what this account is being allowed,
      not that we were one millisecond early — so give Deriv a whole slot rather than waiting again. */
   if (p.strikes >= 3 && p.cap > 1){ p.cap--; p.strikes = 0; }
@@ -4360,11 +4376,20 @@ function paceRefused(p){
   return cool;
 }
 function paceAccepted(p){
-  if (p.strikes){ p.strikes = 0; return; }
-  if (++p.clean >= PACE_RECOVER){
+  const now = Date.now();
+  if (p.strikes){ p.strikes = 0; }
+  else if (++p.clean >= PACE_RECOVER){
     p.clean = 0;
     if (p.cap < PACE_CAP) p.cap++;
-    if (p.budget < PACE_MIN_BUDGET) p.budget = Math.min(PACE_MIN_BUDGET, p.budget + 20);   // Round 113: earn the budget back
+  }
+  /* Round 153: the minute budget used to climb only on 20 CONSECUTIVE accepted calls and a single refusal zeroed
+     that count — so a session pushed to the floor by three blips could not trade its way back, because at the
+     floor its own orders were refused again before 20 clean replies ever lined up. Self-locking. The climb is now
+     measured in time instead of a streak: PACE_REEARN_MS of accepted traffic earns PACE_REEARN_STEP back, and a
+     refusal only restarts the clock rather than erasing the progress. Still earned, never assumed. */
+  if (p.budget < PACE_MIN_BUDGET && now - (p.lastRefused || 0) >= PACE_REEARN_MS){
+    p.lastRefused = now;
+    p.budget = Math.min(PACE_MIN_BUDGET, p.budget + PACE_REEARN_STEP);
   }
 }
 function paceCoolMs(p){ return p ? Math.max(0, p.coolUntil - Date.now()) : 0; }
@@ -4381,7 +4406,13 @@ function paceGate(p, request, opts, go){
 /* Round 116: the order path's hold hook. A budget wait marks the owning bot HOLDING (the same flag the throttle
    episode uses) so every read-out — card run strip, lifted monitor, Bot 11 tag — says "Holding — Deriv price
    limit · still running" instead of a frozen "Buying contract". It clears when the request goes out, but never
-   steals an error-driven hold (paceFails > 0) that is still in force. */
+   steals an error-driven hold (paceFails > 0) that is still in force.
+   Round 153 (your report of 24 Dec: "why does my bot always stop, stuck on WAITING FOR PRICE · held 0s"): the
+   budget wait set the flag WITHOUT a start instant, so heldFor() reported 0 forever and — because holdWatchTick
+   only escalates a hold that has a clock — the 45 s connection swap and the 2-minute report were unreachable for
+   this kind of hold. A run parked on a spent minute budget had nothing left to break it: Deriv counts the limit
+   per connection and paceRebind restores the learned budget on a fresh line, so the swap IS the cure. Now the
+   wait is timed, watched and cured like any other. */
 function paceHoldHook(bot){
   if (!bot) return null;
   return on => {
@@ -4389,13 +4420,22 @@ function paceHoldHook(bot){
       if (!bot.running) return;
       bot._gateHeld = true;
       if (!bot.paceHeld){ bot.paceHeld = true; renderBot(bot); }
+      if (!bot.holdSince) bot.holdSince = Date.now();
+      armHoldWatch(bot);
       if (!bot._gateSaid || Date.now() - bot._gateSaid > 60000){
         bot._gateSaid = Date.now();
         bot.sys("Holding — Deriv price limit · the next order is waiting for a request slot inside Deriv's budget. The SAME run continues automatically; run P/L is unchanged at " + fmtS(bot.limitPl()) + ".");
       }
     } else {
       bot._gateHeld = false;
-      if (bot.paceFails === 0 && bot.paceHeld){ bot.paceHeld = false; renderBot(bot); }
+      if (bot.paceFails === 0 && bot.paceHeld){
+        bot.paceHeld = false;
+        /* The slot arrived on its own: the episode is over, so its clock, its swap count and its watchdog go
+           with it — otherwise the next one-second hold reads as a two-minute one and the run has spent its
+           three swaps before it ever needed them. */
+        bot.holdSince = 0; bot.holdSwaps = 0; bot._holdLoud = 0; bot.holdKinds = { rate: 0, conn: 0 };
+        renderBot(bot);   // the watchdog disarms itself on its next tick; killing it here would also kill the dead-socket dialler
+      }
     }
   };
 }
@@ -7724,7 +7764,14 @@ function watchContract(contractId, cancel){
            HOLDING meanwhile, and only a genuine API error (bad id, permissions) surfaces to the loop. */
         if (paceIsThrottle(err)){
           const tracked = OPEN_CONTRACTS.get(String(contractId));
-          if (tracked && tracked.bot && !tracked.bot.paceHeld){ tracked.bot.paceHeld = true; renderBot(tracked.bot); }
+          /* Round 153: this was the third place that painted HOLDING, and it also set the flag without a clock —
+             a settlement watch refused for minutes read as "held 0s" with no watchdog, no swap and no cure. */
+          if (tracked && tracked.bot && !tracked.bot.paceHeld){
+            tracked.bot.paceHeld = true;
+            if (!tracked.bot.holdSince) tracked.bot.holdSince = Date.now();
+            armHoldWatch(tracked.bot);
+            renderBot(tracked.bot);
+          }
           retryIn(paceIsRate(err) ? Math.min(20000, Math.max(4000, paceCoolMs(api.prop) + 1000)) : 4000);
         } else give(err);
       });
@@ -8712,7 +8759,10 @@ function holdWatchTick(b){
     renderBot(b);
     return;
   }
-  if (b.paceHeld && b.holdSince){
+  if (b.paceHeld){
+    /* Round 153: the clock is stamped where each hold begins now, but the watchdog never trusts it — a hold
+       that somehow arrives without one gets a start instant here rather than sitting unescalated forever. */
+    if (!b.holdSince) b.holdSince = now;
     const s = heldFor(b);
     if (s * 1000 >= HOLD_SWAP_MS && b.holdSwaps < HOLD_SWAP_MAX && !b._swapBusy){
       b.holdSwaps++; b._swapBusy = true;
@@ -15312,10 +15362,15 @@ function renderAcctSelect(){
 function syncHdrOffset(){
   const h = document.querySelector("header");
   if (h) document.documentElement.style.setProperty("--hdrH", h.offsetHeight + "px");
+  /* Round 153: the tabs themselves are the pinned edge now, so anything that must clear them reads --tabsH. */
+  const n = document.querySelector("nav.tabs");
+  if (n) document.documentElement.style.setProperty("--tabsH", n.offsetHeight + "px");
 }
 if (window.ResizeObserver){
   const hb = document.querySelector("header");
   if (hb) new ResizeObserver(syncHdrOffset).observe(hb);
+  const nb = document.querySelector("nav.tabs");
+  if (nb) new ResizeObserver(syncHdrOffset).observe(nb);
 }
 /* Keep the displayed balance exact after a real trade settles. The broker returns
    balance_after on the sold contract — trust it over the (sometimes lagging) balance
