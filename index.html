@@ -8,7 +8,7 @@
      straight back to the system stack below — nothing depends on the network for layout. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap">
 <style>
 /* Round 75: Deriv's own design language. Their chrome blue is the accent for everything
    interactive (tabs, buttons, headers, focus), while RED and GREEN stay reserved for money —
@@ -2048,6 +2048,285 @@ header,html[data-theme="light"] header{padding:6px 14px 3px;background:#f1fbf4!i
 #botRunBar{position:fixed;left:0;right:0;bottom:0;z-index:55;max-width:1180px;margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line2);box-shadow:0 -8px 22px rgba(15,23,42,.10)}
 #botRunBar .brrun{margin-top:0}
 body{padding-bottom:calc(var(--runbar-h,112px) + 14px)}
+/* ============ ROUND 144 · MANUAL TRADER ============
+   The header the trader asked for beside OVER UNDER STRATEGY, laid out like Deriv DTrader's manual trade
+   screen: market strip, the ten digit rings, the trade-type carousel, the duration/stake strip and the two
+   big payout buttons. Nothing is hard-coded to one theme — every surface and money colour is a token, so
+   white mode and dark mode both stay readable. */
+/* Round 151 (user, 12 Dec: "design manual trader like an old deriv api not new one"). Restyled onto the
+   pre-2021 binary.com screen: the tokens come from binary-com/binary-bot's own static/css/_color.scss
+   ($brand-blue #2a3052, $brand-orange #e98024, $brand-btn #2e8836 / $brand-btn-active #14602b, $brand-red
+   #ff444f, $brand-gray #f2f2f2, $brand-dark-gray #dedede, $BORDER_RADIUS 3px) and from binary-style's
+   button.scss / form.scss / tabs.scss ($fillColor inactive tab + $primaryBrandColor active one, white inputs
+   with a 1px hairline that turns to the brand colour on focus, 11px table cells with collapsing #f2f2f2
+   borders). Presentation only: no id, handler, quote or order rule below changes. */
+/* The desk's own card is #mtCard (the .mtcard rule it used to sit on is a dead selector: the markup carries
+   the id, not the class), so the old-palette tokens are hung on the id and every descendant reads them. */
+#mtCard{--odb:#2a3052;--odb-lo:#15212d;--odo:#e98024;--odg:#2e8836;--odg-lo:#14602b;--odr:#c03;
+  --odr-soft:#ff444f;--odl:#dedede;--odl-soft:#f2f2f2;--odtxt:#44484c;--odrad:3px;
+  border-radius:4px;border:1px solid var(--odl);box-shadow:0 0 1em 0 rgba(0,0,0,.1)}
+#mtCard .note{border-radius:var(--odrad)}
+/* This app's DARK toggle (html[data-theme="dark"] above) keeps the white palette but never re-declares
+   --well/--hair/--dv-hi, so the desk would inherit the navy wash from :root and paint dark chips on a white
+   page. binary.com's old screen had a single theme, so the desk pins those surfaces to their light values. */
+html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:rgba(19,26,35,.14);--dv-hi:#0759b9}
+/* webtrader's .trade-dialog ran at font-size:14px / line-height:1em on binary-style's $FONT-STACK (roboto),
+   every row a flex ul with 2px padding and 28px controls — the density that makes the old screen look old. */
+.mtinner{padding:14px 15px 16px;letter-spacing:normal;font:400 14px/1.35 Roboto,"IBM Plex Sans","Segoe UI",Arial,sans-serif}
+.mtinner select,.mtinner input,.mtunit button{border-radius:var(--odrad)}
+.mtinner select:focus,.mtinner input:focus{outline:none;border-color:var(--odb)}
+.mtinner select,.mtinner input[type=text],.mtinner input[type=number]{min-height:28px}
+.mthead{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin:0 0 13px;padding:0 0 11px;
+  border-bottom:1px solid var(--odl-soft)}
+.mthead .mth-k{position:relative;padding-left:11px;font:600 17px var(--font);color:var(--odb);text-transform:none}
+.mthead .mth-k::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:3px;background:var(--odo)}
+[data-theme=dark] .mthead .mth-k{color:var(--text)}
+.mthead .mth-sub{flex:1 1 200px;color:var(--odtxt);font:400 12px/1.5 var(--font)}
+.mthead .mth-badge{flex:0 0 auto;padding:3px 9px;border-radius:var(--odrad);background:var(--odl-soft);
+  border:1px solid var(--odl);color:var(--odtxt);font:600 11px var(--font);text-transform:none;white-space:nowrap}
+/* Round 148: the desk spends money, so the badge names the account before the button is reachable. Old
+   binary.com marked a live account in its own red rather than a neutral tag, hence the flat fills here. */
+.mthead .mth-badge.real{color:#fff;background:var(--odr-soft);border-color:var(--odr-soft)}
+.mthead .mth-badge.demo{color:var(--odtxt);background:#fff;border-color:var(--odl)}
+[data-theme=dark] .mthead .mth-badge.demo{color:var(--text);background:var(--well)}
+.mthead .mth-badge.off{color:var(--muted);background:transparent}
+/* The symbol bar is a plain bordered strip in the old screen: name, then the quote under it, picker right. */
+.mtmarket{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:var(--odrad);
+  background:var(--card);border:1px solid var(--odl)}
+.mtmarket .mtmk-ico{flex:0 0 auto;width:34px;height:30px;display:grid;place-items:center;border-radius:var(--odrad);
+  background:transparent;border:1px solid var(--odl-soft)}
+.mtmarket .mtmk-ico svg{width:22px;height:18px;fill:none;stroke:var(--odb);stroke-width:1.6;stroke-linecap:round}
+[data-theme=dark] .mtmarket .mtmk-ico svg{stroke:var(--odo)}
+.mtmarket .mtmk-body{flex:1 1 auto;min-width:0}
+.mtmarket .mtmk-name{font:600 15px/1.3 var(--font);color:var(--odb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-theme=dark] .mtmarket .mtmk-name{color:var(--text)}
+/* The old spot read was li.tick-quote span: #29ABE2 (or #c03 on a down tick), 5px corners, white text. */
+.mtmarket .mtmk-quote{display:flex;align-items:center;gap:6px;margin-top:3px;font:400 12.5px var(--mono);color:var(--odtxt)}
+.mtmarket .mtmk-price{min-width:62px;text-align:center;padding:2px 7px;border-radius:5px;background:#29abe2;color:#fff;font-weight:500}
+.mtmarket .mtmk-quote:has(.up) .mtmk-price{background:#29abe2}
+.mtmarket .mtmk-quote:has(.down) .mtmk-price{background:#c03}
+.mtmarket .mtmk-delta.up,.mtmarket .mtmk-dir.up{color:#29abe2}
+.mtmarket .mtmk-delta.down,.mtmarket .mtmk-dir.down{color:#c03}
+.mtmarket .mtmk-dir{font-size:11px;line-height:1}
+.mtmarket select{flex:0 0 auto;width:auto;min-width:120px;background:var(--card);border:1px solid var(--odl);
+  padding:5px 8px;font:400 13px var(--font);color:var(--text)}
+.mtmarket select:hover{border-color:var(--odb)}
+/* Old DBot laid the digit read out five to a row with flat, hairline-thin rings — the row width and the
+   count stay as they were, only the stroke and the palette change. */
+.mtdigits{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px 4px;max-width:540px;margin:14px auto 6px}
+.mtdigits[hidden]{display:none}   /* display:grid here would otherwise out-rank the global [hidden] rule */
+.mtd{position:relative;width:100%;max-width:82px;aspect-ratio:1/1;margin:0 auto;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px}
+.mtd svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mtd .trk{fill:none;stroke:var(--odl);stroke-width:3;opacity:1}
+.mtd .prg{fill:none;stroke:var(--odl);stroke-width:3;stroke-linecap:butt;transition:stroke-dasharray .3s ease,stroke .3s ease}
+.mtd b{font:600 clamp(15px,1.7vw,20px)/1 var(--mono);color:var(--text)}
+.mtd span{font:400 clamp(9px,1.05vw,12px)/1 var(--mono);color:var(--odtxt)}
+.mtd.hot .prg{stroke:var(--odg)}
+.mtd.cold .prg{stroke:var(--odr)}
+.mtd .mtcaret{position:absolute;left:50%;bottom:-12px;display:none;width:0;height:0;transform:translateX(-50%);
+  border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid var(--odo)}
+.mtd.cur .mtcaret{display:block}
+.mtd.cur::before{content:"";position:absolute;inset:2px;border-radius:50%;box-shadow:0 0 0 1px var(--odo);opacity:.75}
+.mtwinrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:center;margin:2px 0 4px;
+  color:var(--odtxt);font:400 12px var(--font)}
+.mtwinrow select{width:auto;min-width:96px;padding:4px 7px;font:400 12.5px var(--mono)}
+.mtticket{margin-top:14px;padding:13px 14px;border-radius:var(--odrad);background:var(--panel2);border:1px solid var(--odl)}
+.mtlearn{display:block;padding:0 1px 9px;background:none;border:0;color:var(--odb);font:600 12.5px var(--font);
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.mtlearn:hover{color:var(--odo)}
+[data-theme=dark] .mtlearn{color:var(--dv-hi)}
+.mtlearntext{margin:0 0 11px;padding:9px 11px;border-radius:var(--odrad);background:var(--odl-soft);
+  border:1px solid var(--odl);color:var(--odtxt);font:400 12px/1.65 var(--font)}
+[data-theme=dark] .mtlearntext{background:var(--well);color:var(--muted)}
+.mtlearntext[hidden]{display:none}
+.mtlearntext b{color:var(--text)}
+/* Contract type was a select-looking bar in the old screen: label left, caret buttons right, square. */
+.mttype{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:var(--odrad);
+  background:var(--card);border:1px solid var(--odl)}
+.mttype .mttype-name{flex:1 1 auto;min-width:0;font:600 15px var(--font);color:var(--text)}
+.mttype .mttype-ico{flex:0 0 auto;display:flex;gap:5px;color:var(--odb)}
+[data-theme=dark] .mttype .mttype-ico{color:var(--odo)}
+.mttype .mttype-ico svg{width:21px;height:21px}
+.mtarrow{flex:0 0 auto;width:28px;height:28px;display:grid;place-items:center;border-radius:var(--odrad);
+  background:var(--odl-soft);border:1px solid var(--odl);color:var(--odtxt);font:600 14px/1 var(--font);cursor:pointer;padding:0}
+.mtarrow:hover{background:var(--odl);color:var(--text)}
+/* Chips: the old digit/duration pickers were small white squares with a hairline; the chosen one took the
+   brand fill, the same way an active ui-tab took $primaryBrandColor. */
+.mtbarrier{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.mtbarrier[hidden]{display:none}
+.mtbarrier .mtblab{flex:1 0 100%;color:var(--odtxt);font:500 12px var(--font);text-transform:none}
+.mtchip{min-width:34px;padding:5px 0;border-radius:var(--odrad);background:var(--card);border:1px solid var(--odl);
+  color:var(--odtxt);font:500 13px var(--mono);cursor:pointer;transition:background .12s,color .12s}
+.mtchip:hover{border-color:var(--odb);color:var(--text)}
+.mtchip.on{background:var(--odb);border-color:var(--odb);color:#fff}
+/* Correction the research turned up: in webtrader the direction was NOT a pair of green/red rectangles —
+   ul.contract-displays li were plain text tabs (opacity .5, active bold, separated by a " | ") and the only
+   solid #2e8836 on the screen was the Purchase button. The desk now reads the same way, with the payout as
+   quiet text under each side and the arrow icons carrying the up/down meaning. */
+.mtbuy{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:var(--odrad);
+  cursor:pointer;padding:6px 10px;background:transparent;transition:opacity .12s,background .12s}
+.mtbuy .mtb-top{display:flex;align-items:center;justify-content:center;gap:6px;font:400 15px var(--font)}
+.mtbuy .mtb-top svg{width:15px;height:15px;flex:0 0 auto}
+.mtbuy .mtb-pay{display:flex;align-items:baseline;gap:5px;font:400 11.5px var(--font);opacity:.8}
+.mtbuy .mtb-pay span{text-transform:lowercase}
+.mtbuy .mtb-pay b{font:500 12.5px var(--mono)}
+.mtbuy.mta{color:var(--odg)}
+.mtbuy.mtb{color:var(--odr)}
+.mtbuy:hover:not(:disabled){background:var(--odl-soft);opacity:1}
+[data-theme=dark] .mtbuy:hover:not(:disabled){background:var(--well)}
+.mtbuy.on{background:var(--odl-soft);box-shadow:inset 0 -2px 0 currentColor}
+[data-theme=dark] .mtbuy.on{background:var(--well)}
+.mtbuy:disabled{opacity:.4;cursor:not-allowed}
+.mtread{margin-top:10px;color:var(--odtxt);font:400 12px/1.65 var(--font)}
+.mtread b{color:var(--text);font-weight:600}
+.mtread .up{color:var(--odg)}
+.mtread .down{color:var(--odr)}
+/* Round 145 (user, 4 Dec: "when i changed to rise and fall turn the digits to chart and add where i can set
+   the duration and tick is to chart and min is to candlestick chart form"). The rings are a digit read, so a
+   direction contract swaps them for this chart; the ticks/minutes switch picks its form. */
+.mtchart{--mtchH:198px;max-width:1000px;margin:14px auto 5px}
+.mtchart[hidden]{display:none}
+.mtchart-head{display:flex;align-items:baseline;gap:10px;padding:0 1px 7px}
+.mtchart-head .mtch-k{font:600 13px var(--font);color:var(--odo);text-transform:none}
+.mtchart-head .mtch-meta{flex:1 1 auto;min-width:0;text-align:right;color:var(--odtxt);font:400 12px var(--mono);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Round 147 (user, 9 Dec: "it isn't resizable"). The strip under the chart can end up behind the pinned run bar
+   on a short window, so the height also has buttons in the chart's own head — the one row that is always on
+   screen while the chart is. */
+.mtch-tools{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px}
+.mtch-tools button{width:22px;height:20px;padding:0;border:1px solid var(--odl);border-radius:var(--odrad);
+  background:var(--odl-soft);color:var(--odtxt);font:600 13px/1 var(--font);cursor:pointer}
+.mtch-tools button:hover{background:var(--odl);color:var(--text)}
+.mtch-tools button:disabled{opacity:.45;cursor:default}
+.mtch-tools #mtChReset{width:auto;padding:0 7px;font:500 11px var(--font);color:var(--odtxt)}
+.mtch-tools #mtChPx{min-width:52px;text-align:center;color:var(--odtxt);font:400 11.5px var(--mono)}
+.mtchart canvas{width:100%;height:var(--mtchH);display:block;background:var(--field);border:1px solid var(--odl);border-radius:var(--odrad)}
+/* Round 145d (user, 4 Dec: "make the chart to be resizable"). The strip is the handle: it spans the whole
+   chart width so a finger or a mouse can catch it anywhere, and it drives --mtchH — the canvas height — so
+   cvBox()'s ResizeObserver repaints the chart for free. */
+.mtgrip{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:8px 0 4px;margin:-2px 0 0;
+  cursor:ns-resize;touch-action:none;user-select:none;outline:none;background:transparent;border:0}
+.mtgrip-bar{display:flex;flex-direction:column;gap:3px}
+.mtgrip-bar i{display:block;width:52px;height:3px;border-radius:2px;background:var(--odl);transition:background .15s}
+.mtgrip-txt{color:var(--odtxt);font:500 11px var(--font);text-transform:none;transition:color .15s}
+.mtgrip:hover .mtgrip-txt,.mtgrip:focus-visible .mtgrip-txt,.mtgrip.busy .mtgrip-txt{color:var(--odo)}
+.mtgrip:hover i,.mtgrip:focus-visible i,.mtgrip.busy i{background:var(--odo)}
+.mtgrip:focus-visible{outline:1px solid var(--odb);outline-offset:2px;border-radius:3px}
+.mtgrip[hidden]{display:none}
+.mtchart canvas.edge{cursor:ns-resize}
+.mtchart-foot{margin-top:7px;text-align:center;color:var(--odtxt);font:400 11.5px/1.5 var(--font)}
+.mtchart-foot b{color:var(--text);font-weight:600}
+/* Unit choosers (Absolute/Offset, ticks/minutes) are the old tab strip: grey inactive, brand active. */
+.mtunit{flex:0 0 auto;display:inline-flex;border:1px solid var(--odl);border-radius:var(--odrad);
+  background:var(--odl-soft);overflow:hidden}
+.mtunit[hidden]{display:none}
+.mtunit button{padding:5px 11px;background:transparent;border:0;cursor:pointer;color:var(--odtxt);
+  font:500 12px var(--font);text-transform:none}
+.mtunit button + button{border-left:1px solid var(--odl)}
+.mtunit button:hover:not(.on){color:var(--text);background:var(--odl)}
+.mtunit button.on{background:var(--odb);color:#fff}
+/* Round 148 (user, 11 Dec: "implement and deign manual trader as per deriv documentation"). DTrader's trade
+   panel is a single column of sections — contract tabs, duration, barrier, stake, payout summary, purchase —
+   with the chart beside it, so the desk is split that way instead of stacking the whole ticket under the
+   rings. Every section keeps the Deriv panel's own order. */
+.mtgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:15px;align-items:start;margin-top:14px}
+.mtgrid .mtleft{min-width:0}
+.mtgrid .mtticket{margin-top:0}
+.mtsec{margin-top:13px}
+.mtsec-lab{display:block;color:var(--odtxt);font:500 13px var(--font);text-transform:none;margin-bottom:5px}
+.mtdirtabs{display:flex;align-items:stretch;justify-content:center;gap:2px;padding:4px 0 2px;
+  border-bottom:1px solid var(--odl-soft)}
+.mtdirtabs .mtbuy{position:relative;flex:0 1 auto;min-width:0;padding:5px 14px}
+.mtdirtabs .mtbuy .mtb-top{font-size:15px}
+.mtdirtabs .mtbuy:not(.on){opacity:.5}
+.mtdirtabs .mtbuy:not(.on):hover{opacity:.85}
+.mtdirtabs .mtbuy.on{font-weight:700}
+.mtdirtabs .mtbuy + .mtbuy::before{content:"|";position:absolute;left:-2px;top:50%;transform:translateY(-50%);
+  color:var(--odl);font-weight:400;font-size:14px}
+.mtdu{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mtdu .mtunit button{padding:5px 9px;font-size:12px}
+.mtdu input{width:74px;padding:5px 7px;text-align:center;background:var(--card);border:1px solid var(--odl);
+  border-radius:var(--odrad);color:var(--text);font:500 14px var(--mono)}
+.mtdu-lim{color:var(--odtxt);font:400 11.5px var(--mono)}
+.mtbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:8px}
+.mtbar[hidden]{display:none}
+.mtbar input{width:104px;padding:5px 7px;background:var(--card);border:1px solid var(--odl);border-radius:var(--odrad);
+  color:var(--text);font:500 14px var(--mono)}
+.mtbar #mtBarVal{width:126px}
+.mtbar.mterr{color:#7a5a00;background:#fef1cf;border:1px solid #f3e2b6;border-radius:var(--odrad);
+  padding:5px 8px;font:400 12.5px var(--font);margin-top:7px}
+.mtstk{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mtstk input{width:92px;padding:5px 7px;background:var(--card);border:1px solid var(--odl);border-radius:var(--odrad);
+  color:var(--text);font:500 14px var(--mono);text-align:center}
+.mtstk .mt-cur{font:500 13px var(--font);color:var(--odtxt)}
+.mtstk .mtchip{min-width:31px;padding:5px 0;font-size:12.5px}
+/* The payout summary is the old #summaryPanel: bordered white box, label/value rows split by a hairline. */
+.mtqt{padding:4px 11px;border-radius:var(--odrad);background:var(--card);border:1px solid var(--odl)}
+.mtqt-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0;
+  border-bottom:1px solid var(--odl-soft);color:var(--odtxt);font:400 12.5px var(--font)}
+.mtqt-row:last-child{border-bottom:0}
+.mtqt-row b{color:var(--text);font:600 13px var(--mono)}
+.mtqt-row.big b{font-size:17px;color:var(--odb)}
+.mtqt-row .up{color:var(--odg)}
+.mtqt-row .down{color:var(--odr)}
+/* Purchase: $brand-btn flat rectangle, the darker $brand-btn-active on hover, and the old disabled pair
+   (#f2f2f2 on #dedede) instead of a greyed-out pill. */
+.mtpur{display:block;width:100%;margin-top:12px;padding:11px 14px;border:0;border-radius:var(--odrad);cursor:pointer;
+  background:var(--odg);color:#fff;font:700 18px var(--font);text-transform:none;transition:background .12s}
+.mtpur:hover:not(:disabled){background:var(--odg-lo)}
+.mtpur:disabled{background:var(--odl-soft);color:var(--odl);cursor:not-allowed;border:1px solid var(--odl)}
+[data-theme=dark] .mtpur:disabled{background:var(--well);color:var(--dim)}
+.mtpur-sub{display:block;margin-top:2px;font:400 11.5px var(--font);opacity:.85;letter-spacing:normal;text-transform:none}
+.mtop{margin-top:10px;padding:10px 12px;border-radius:var(--odrad);background:var(--card);border:1px solid var(--odl)}
+/* Settled rows wear tradeConf.scss's own chips verbatim: .won{background:rgba(46,136,54,.196)} and
+   .lost{background:rgba(204,0,0,.098)}; the open row takes the .info tint from binary-bot's _panel.scss. */
+.mtop.live{border-color:rgba(42,48,82,.4);box-shadow:inset 3px 0 0 var(--odb);background:rgba(217,237,247,.22)}
+.mtop.won{border-color:rgba(46,136,54,.45);box-shadow:inset 3px 0 0 var(--odg);background:rgba(46,136,54,.196)}
+.mtop.lost{border-color:rgba(204,0,0,.35);box-shadow:inset 3px 0 0 #c03;background:rgba(204,0,0,.098)}
+.mtop-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.mtop-h b{flex:0 1 auto;min-width:0;font:600 14px var(--font);color:var(--text)}
+.mtop-h span{color:var(--odtxt);font:400 11.5px var(--mono)}
+.mtop-h .mtop-st{margin-left:auto;color:var(--odb);background:transparent;border:1px solid var(--odl);
+  border-radius:var(--odrad);padding:1px 8px;font:500 11px var(--font);text-transform:none}
+.mtop.won .mtop-st{color:var(--odg);border-color:rgba(46,136,54,.45)}
+.mtop.lost .mtop-st{color:var(--odr);border-color:rgba(255,68,79,.4)}
+.mtop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px 10px;margin:6px 0 8px}
+.mtop-grid div{min-width:0;color:var(--odtxt);font:400 11px var(--font);text-transform:none}
+.mtop-grid i{display:block;font-style:normal;color:var(--odtxt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtop-grid b{display:block;color:var(--text);font:600 13px var(--mono);letter-spacing:normal;text-transform:none}
+.mtop-grid b.up{color:var(--odg)}
+.mtop-grid b.down{color:var(--odr)}
+.mtop-sell{display:block;width:100%;padding:8px 12px;border:1px solid var(--odb);border-radius:var(--odrad);
+  background:transparent;color:var(--odb);font:600 12.5px var(--font);cursor:pointer}
+.mtop-sell:hover:not(:disabled){background:rgba(42,48,82,.08);color:var(--odb-lo)}
+.mtop-sell:disabled{opacity:.5;cursor:not-allowed;border-color:var(--odl);color:var(--odtxt)}
+.mtop-note{display:block;margin-top:2px;color:var(--odtxt);font:400 11.5px var(--font);text-align:left}
+/* The settled card's Close link is a button wearing the note's face, so it needs the form reset. */
+.mtop-note.link{border:0;padding:0;background:transparent;cursor:pointer;color:var(--odb);font-weight:600;text-decoration:underline}
+.mtsess{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;padding:8px 11px;border-radius:var(--odrad);
+  background:var(--odl-soft);border:1px solid var(--odl);color:var(--odtxt);font:500 12px var(--font)}
+[data-theme=dark] .mtsess{background:var(--well)}
+.mtsess b{color:var(--text);font:600 13px var(--mono)}
+.mtsess .up{color:var(--odg)}
+.mtsess .down{color:var(--odr)}
+@media (max-width:900px){ .mtgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:700px){
+  .mtchart{--mtchH:164px}
+  .mtchart-head .mtch-meta{font-size:11px}
+  .mtdigits{gap:10px 2px;max-width:none;margin-top:13px}
+  .mtbuy{padding:5px 9px}
+  .mtbuy .mtb-top{font-size:14.5px}
+  .mtbuy .mtb-pay{font-size:11px}
+  .mtmarket{gap:9px;padding:9px 10px;flex-wrap:wrap}
+  .mtmarket .mtmk-name{font-size:14px}
+  /* A select sizes to its longest option, so on a phone it pushed over the spot chip. The old app put the
+     market dropdown on its own full-width row above the trade panel, which is what this does now. */
+  .mtmarket select{flex:1 1 100%;width:100%;min-width:0;max-width:100%}
+  .mtdirtabs .mtbuy{padding:5px 10px}
+  .mtpur{padding:10px;font-size:16.5px}
+  .mtqt-row{font-size:12.5px}
+}
 </style>
 <script>
 /* Round 82: theme bootstrap. This runs before the first paint, so a trader who chose dark mode never
@@ -2172,6 +2451,10 @@ body{padding-bottom:calc(var(--runbar-h,112px) + 14px)}
   <button class="tabbtn active" data-tab="dashboard"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></span><span>Bot Builder</span></button>
   <button class="tabbtn" data-tab="dist"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20v-6M10.3 20V9M15.7 20v-8M21 20V5"/></svg></span><span>Digit Distribution</span></button>
   <button class="tabbtn" data-tab="eostrat"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><path d="M12 4v2.2M12 17.8V20M4 12h2.2M17.8 12H20"/></svg></span><span>OVER UNDER STRATEGY</span></button>
+  <!-- Round 144 (user, 4 Dec: "add a MANUAL TRADER header next to over under strategy and design it like a
+       deriv"): the new desk takes the slot directly after OVER UNDER STRATEGY, same tab mechanism as every
+       other header in the bar. -->
+  <button class="tabbtn" data-tab="manual"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 20V9.5"/><path d="M12 20V4.5"/><path d="M17 20v-7"/><circle cx="7" cy="6.6" r="2.1"/><circle cx="12" cy="2.4" r="1.9"/><circle cx="17" cy="10.6" r="2.1"/></svg></span><span>MANUAL TRADER</span></button>
   <!-- Round 97: the user asked for a header of its own between OVER UNDER STRATEGY and Bots for the new
        DIFFERS BOT — same slot in the bar, same tab mechanism as every other desk. -->
   <button class="tabbtn" data-tab="differs"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 5h7M6 19h7"/><path d="M17.5 6.5l-7 11"/><circle cx="16.6" cy="7.4" r="1.6"/><circle cx="16.6" cy="16.6" r="1.6"/></svg></span><span>DIFFERS BOT</span></button>
@@ -2748,6 +3031,124 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
       <div class="scrollx"><table class="tbl"><thead><tr><th>Time</th><th>Type</th><th>Buy price</th><th>Payout</th><th>Result</th><th>Exit</th><th>P/L</th></tr></thead><tbody id="b10_recent"></tbody></table></div>
       <div class="note" id="b10_expo"></div>
       <div class="note"><b>Strategy (your rules of 27 Oct — the AI Signal Center's signals, traded as a bot):</b> the Even/Odd bot is gone from this desk. It plays two <b>over/under campaigns</b> — <b>OVER 3, recovering at OVER 4</b>, and <b>UNDER 7, recovering at UNDER 6</b>. Your second rule of 27 Oct is on this card: <b>the side it buys comes from the AI Signal Center itself</b>, not from a second opinion computed here. Once a second the bot runs the center's own rule on the market in the header — over its <b>100 ticks</b> the <b>3 highest-percentage digits</b> must all be <b>RED bars (≥11.5%)</b> and all sit in one group — and takes the <b>OVER 3 / UNDER 6</b> row of that table, including a signal the center has already popped and is holding on its card. So: center says <b>OVER</b> → Bot 10 buys its OVER campaign; center says <b>UNDER</b> → it buys its UNDER campaign; center says <b>EVEN/ODD</b> or nothing → it <b>holds</b>. The center calls UNDER at <b>UNDER 6</b> (digits 0–5) while this card's campaign is <b>UNDER 7</b> (digits 0–6) — every digit 0–5 wins UNDER 7 as well, so a center UNDER signal always covers the buy. <b>Signal source</b> on this card switches back to the Round 77 behaviour (<b>this card's own RED-digit competition</b> over its own window and leaders) whenever you want the bot to read for itself.<br><b>The campaign numbers below are still scored on the card either way</b> — coverage, break-even, live payout and EV for both campaigns and both rungs — so you can see what the signalled side is actually worth before it buys.<br><b>ONE campaign per session:</b> the family of the <b>first entry</b> — OVER or UNDER — is LOCKED for the rest of the run. The bot does not hop to the other side because the hottest digit moved: it re-reads the same campaign every second and, with <b>Buy every tick after lock</b> on (your rule, on by default), keeps buying it <b>every tick</b> until TP or the wins target. Untick the box to gate every entry again.<br><b>The recovery rung is always the harder barrier:</b> a win stays on the main barrier at base stake; a loss moves to <b>OVER 4</b> (needs digits 5–9) or <b>UNDER 6</b> (needs 0–5) with the stake multiplied ×2.1 per consecutive loss, cut off by the recovery-step limit or the stake cap and then back to main at base. The recovery barrier is forced harder than the main one on the card for exactly that reason — its payout is bigger, so one win can cover the run. <b>Every tick means the ladder moves fast:</b> four straight losses reach the top step in four seconds.<br><b>How often it opens:</b> those numbers are the <b>own-read</b> rule — 20,000 random 100-tick windows through the campaign competition this card runs when "this card's own RED-digit read" is selected: OVER 3 clears on <b>8.7%</b>, UNDER 7 on <b>16.9%</b>, at least one of them on <b>25.2%</b> (both on 0.4%). On the <b>AI Signal Center</b> source the entry is the center's own call, which is <b>stricter</b> — it demands all 3 leaders in one group at its own 100-tick window, and its UNDER row is measured at <b>UNDER 6</b> rather than your UNDER 7 — so expect <b>fewer, not more</b> first entries; with <b>Buy every tick after lock</b> on, the ones it does take then run every tick until TP or the wins target. Real tick streams are lumpier than random ones, so read all of it as the order of magnitude.<br><b>Honesty:</b> this is a timing filter, not an edge. At this terminal's measured hold (a payout ≈ <b>0.93×</b> of the fair share) OVER 3 quotes ≈ <b>1.55×</b> and needs <b>64.5%</b> of ticks in 4–9, UNDER 7 ≈ <b>1.33×</b> and needs <b>75.2%</b> in 0–6, while their fair shares are 60% and 70% — so on a flat market all four barriers are worth about <b>−0.07 per 1.00</b> staked. The card quotes the <b>real payout for your market with read-only proposals</b> (nothing is bought to quote) and shows each barrier's measured share against its break-even; where a quote is missing it falls back to the theoretical number, which is labelled as such. No gate here lifts that −7% — they decide WHEN a contract is bought, not whether it wins.<br><b>Two limits stop it (your rules of 23 Oct, plus the wins target of 13 Nov):</b> take profit is measured on the <b>Net P/L of the whole session since you pressed START</b> (the number on this card); reaching it ends the session for good — the green win popup, the spoken amount, and <b>no auto-restart of any kind</b>: a new run needs a fresh START press. The <b>WINS-IN-A-ROW STOP</b> panel on the bot desk ends the session the same way: this many consecutive wins while the session is in profit bank it with the same popup and the same fresh-START rule. Nothing else halts this bot: the <b>stop-loss level</b> is an announcement only — the AI says the number once and the bot keeps buying the same campaign, so the recovery ladder can climb past your stop-loss level and <b>only you, the STOP button, a market switch (the header dropdown or TRADE AI NOW) or a logout end the run.</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MANUAL TRADER ============ -->
+<!-- Round 144 (user, 4 Dec: "add a MANUAL TRADER header next to over under strategy and design it like a
+     deriv"). The layout follows Deriv DTrader's manual trade screen — market strip, the ten digit rings,
+     the trade-type carousel with « », the duration/stake strip and the two big payout buttons — and it
+     reads the same live tick stream as the bots. Pressing a side only prices the ticket; the order goes out
+     on the single Purchase press, which buys on whichever account the header shows. -->
+<section class="tabpanel" id="tab_manual">
+  <div class="wrap">
+    <div class="panel botcard blkstyle" id="mtCard">
+      <div class="mtinner">
+        <div class="mthead">
+          <span class="mth-k">MANUAL TRADER</span>
+          <span class="mth-sub">Deriv's manual trade screen on your own live feed — pick the market, the trade type, the duration and the stake, then purchase.</span>
+          <span class="mth-badge" id="mtBadge">Sign in to trade</span>
+        </div>
+        <div class="mtmarket">
+          <span class="mtmk-ico" aria-hidden="true"><svg viewBox="0 0 24 22"><path d="M4 15.5V9M4 9l2.4 2.6L4 15.5z"/><path d="M9.2 18V6.5M9.2 6.5l2.4 2.7-2.4 2.8"/><path d="M14.4 13V4.5M14.4 4.5l2.4 2.7-2.4 2.8"/><path d="M19.6 19V10"/></svg></span>
+          <div class="mtmk-body">
+            <div class="mtmk-name" id="mtMarket">Not signed in</div>
+            <div class="mtmk-quote"><span class="mtmk-price" id="mtPrice">—</span><span class="mtmk-delta" id="mtDelta"></span><span class="mtmk-dir" id="mtDir"></span></div>
+          </div>
+          <select id="mtSymbol" title="The market this desk trades — the same choice as the dropdown in the header"></select>
+        </div>
+        <div class="mtgrid">
+          <div class="mtleft">
+            <div class="mtdigits" id="mtDigits"></div>
+            <div class="mtchart" id="mtChartBox" hidden>
+              <div class="mtchart-head">
+                <span class="mtch-k" id="mtChartKind">Price chart</span>
+                <span class="mtch-tools" id="mtChTools">
+                  <button type="button" id="mtChDown" title="Shorter chart">&#8722;</button>
+                  <span id="mtChPx">198 px</span>
+                  <button type="button" id="mtChUp" title="Taller chart">+</button>
+                  <button type="button" id="mtChReset" title="Back to the default height">reset</button>
+                </span>
+                <span class="mtch-meta" id="mtChartMeta">—</span>
+              </div>
+              <canvas id="mtChart"></canvas>
+              <div class="mtchart-foot" id="mtChartFoot"></div>
+              <div class="mtgrip" id="mtGrip" role="separator" aria-orientation="horizontal" tabindex="0"
+                   title="Drag to resize the chart · double-click to reset">
+                <span class="mtgrip-bar"><i></i><i></i></span>
+                <span class="mtgrip-txt" id="mtGripTxt">drag to resize</span>
+              </div>
+            </div>
+            <div class="mtwinrow">
+              <span id="mtWinText">Seeding ticks…</span>
+              <label for="mt_win" style="display:flex;align-items:center;gap:6px">Window
+                <select id="mt_win" title="How many of the most recent ticks the rings, the win share and the break-even are measured over"><option value="50">50 ticks</option><option value="100" selected>100 ticks</option><option value="250">250 ticks</option><option value="500">500 ticks</option><option value="1000">1000 ticks</option></select>
+              </label>
+            </div>
+            <div id="mtOpens"></div>
+          </div>
+          <div class="mtticket">
+            <button class="mtlearn" id="mtLearn" type="button">Learn about this trade type</button>
+            <div class="mtlearntext" id="mtLearnText" hidden></div>
+            <div class="mttype">
+              <button class="mtarrow" id="mtPrev" type="button" title="Previous trade type" aria-label="Previous trade type">&#171;</button>
+              <span class="mttype-ico" id="mtTypeIco" aria-hidden="true"></span>
+              <span class="mttype-name" id="mtTypeName">Even / Odd</span>
+              <button class="mtarrow" id="mtNext" type="button" title="Next trade type" aria-label="Next trade type">&#187;</button>
+            </div>
+            <div class="mtsec">
+              <span class="mtsec-lab" id="mtDirLab">Direction</span>
+              <div class="mtdirtabs">
+                <button class="mtbuy mta" id="mtBuyA" type="button">
+                  <span class="mtb-top"><span class="mtb-ico" id="mtIcoA" aria-hidden="true"></span><span id="mtNameA">Even</span></span>
+                  <span class="mtb-pay"><span>Payout</span><b id="mtPayA">—</b></span>
+                </button>
+                <button class="mtbuy mtb" id="mtBuyB" type="button">
+                  <span class="mtb-top"><span class="mtb-ico" id="mtIcoB" aria-hidden="true"></span><span id="mtNameB">Odd</span></span>
+                  <span class="mtb-pay"><span>Payout</span><b id="mtPayB">—</b></span>
+                </button>
+              </div>
+            </div>
+            <div class="mtsec" id="mtBarrierSec">
+              <span class="mtsec-lab" id="mtBarLab">Barrier</span>
+              <div class="mtbarrier" id="mtBarrier"></div>
+              <div class="mtbar" id="mtBarRow" hidden>
+                <span class="mtunit" id="mtBarType">
+                  <button type="button" class="on" data-b="abs" title="The barrier as a price on this market's scale">Absolute</button>
+                  <button type="button" data-b="rel" title="The barrier as ticks away from the current spot">Offset</button>
+                </span>
+                <input type="text" id="mtBarVal" inputmode="decimal" autocomplete="off" spellcheck="false"
+                       aria-labelledby="mtBarLab" title="Barrier price">
+                <span class="mtdu-lim" id="mtBarHint"></span>
+              </div>
+              <div class="mtbar" id="mtBarErr" hidden></div>
+            </div>
+            <div class="mtsec">
+              <span class="mtsec-lab">Duration</span>
+              <div class="mtdu">
+                <span class="mtunit" id="mtUnit"></span>
+                <input type="number" id="mt_dur" min="1" step="1" value="5" title="Contract length — the closing tick decides a digit contract">
+                <span class="mtdu-lim" id="mtDurLim"></span>
+              </div>
+              <div class="mtbarrier" id="mtDurChips"></div>
+            </div>
+            <div class="mtsec">
+              <span class="mtsec-lab">Stake</span>
+              <div class="mtstk">
+                <input type="number" id="mt_stake" value="10.00" min="0.35" step="0.05" title="Stake per contract">
+                <span class="mt-cur" id="mtCur">USD</span>
+                <span class="mtdu-lim" id="mtStkLim"></span>
+              </div>
+              <div class="mtbarrier" id="mtStkChips"></div>
+            </div>
+            <div class="mtqt" id="mtQuote"></div>
+            <button class="mtpur" id="mtPurchase" type="button" disabled>Purchase<span class="mtpur-sub" id="mtPurSub">pick a direction</span></button>
+            <div class="mtread" id="mtRead">—</div>
+          </div>
+        </div>
+        <div class="note">The desk is laid out the way Deriv's own DTrader panel is: the contract, the direction, the barrier, the duration and the stake, then <b>Buy price / Payout / Profit / Return</b> read straight off Deriv's proposal for that exact contract, then one <b>Purchase</b> press. <b>It places a real order on whichever account the header shows</b> — demo or live — exactly as DTrader does, and the contract appears below with its live exit price while it is on the market. Deriv sells a <b>digit</b> contract in ticks only, and only for the synthetic indices this desk is built around; the duration units and the barrier range the panel offers are read from Deriv's own <b>contracts_for</b> answer for the market you picked, so nothing here asks for a contract the exchange would refuse. Digit contracts cannot be sold early on Deriv at all — they settle at expiry — while <b>Rise / Fall</b>, <b>Higher / Lower</b> and <b>Touch / No Touch</b> carry a sell button whenever Deriv quotes one. The rings are the last digits of this market's live tick stream, the same ticks every bot reads; under the direction contracts they give their place to the price chart, which stays resizable by its grip, its bottom edge and the buttons in its head.</div>
+      </div>
     </div>
   </div>
 </section>
@@ -3624,7 +4025,7 @@ function themePaintCharts(){
   /* every painter returns early when its canvas is hidden or has no data, so repainting the lot is
      safe; anything off screen is simply drawn again when its tab opens or the next tick lands. */
   try {
-    drawSpark(); drawPriceChart(); drawPlChart();
+    drawSpark(); drawPriceChart(); drawPlChart(); drawMtChart();   // Round 145 added the MANUAL TRADER chart
     if (typeof BOTS !== "undefined" && BOTS.forEach) BOTS.forEach(b => drawBotChart(b));
   } catch (e){ /* never let a cosmetic repaint break the switch */ }
 }
@@ -4390,7 +4791,9 @@ function setPipSize(p){
   }
 }
 function pushQuote(q){
-  state.prices.push({ q });
+  /* Round 145: every quote now carries the clock minute it arrived on. Nothing else reads .t — it exists so
+     the MANUAL TRADER desk can group ticks into one-minute candles. */
+  state.prices.push({ q, t: Date.now() });
   state.digits.push(digitOf(q));
   if (state.prices.length > 1005){ state.prices.shift(); state.digits.shift(); }
 }
@@ -4511,6 +4914,10 @@ function onNewTick(){
      and a running bot already repaints itself through its own loop. */
   const dfp = $("#tab_differs");
   if (dfp && dfp.classList.contains("show") && !bot12.running) renderBot(bot12);
+  /* Round 144: the MANUAL TRADER desk follows the same tick — the rings and the win shares are a read of
+     this market's last digits, and it prices nothing unless the shape under it changed. */
+  const mtp = $("#tab_manual");
+  if (mtp && mtp.classList.contains("show")) renderManual();
   paintEntryNow();   // Round 95: the live digit beside each entry-point picker
 }
 
@@ -9485,12 +9892,12 @@ class SyncBot extends BaseBot {
       this.sys(line);
       toast("DANGER ZONE DETECTED — strict parity or entry gate failed, nothing bought", "warn", 8000);
       if (syncDesk.entered) syncSay("Danger zone detected. " + syncParityTxt(b && b.parity) + ". " + syncReadText(b), false);
-      speak("Danger zone detected. Nothing is bought until three or four of the four highest digits win one parity, all three lowest digits win the opposite parity, and an entry gate clears.",
+      speak("Danger zone detected",
         { force: true, interrupt: true, rate: 0.9, pitch: 0.9, key: "b8danger", gap: 45000 });
     } else if (was){
       this.sys("Entry clear — " + (b ? b.why + " · " + syncParityTxt(b.parity) + " · " + syncReadText(b) : "entry is clear"));
       if (syncDesk.entered) syncSay(b ? "Entry clear — " + b.label + " on the " + b.why.toLowerCase() + ". Trading." : "Entry clear. Trading.", false);
-      speak("Entry cleared. " + (b ? "Playing " + b.label + " on the " + (b.heatOk ? "red digit setup" : "coverage edge") + "." : ""),
+      speak("Market found",
         { force: true, key: "b8clear", gap: 20000 });
     }
   }
@@ -9676,13 +10083,12 @@ class SyncRecoveryBot extends BaseBot {
       toast("Bot 9 · no RED-digit setup and no edge on " + (b ? b.label : "that side") + " over the last " +
         win + " ticks — the ladder waits, nothing bought", "warn", 8000);
       if (syncDesk.entered) syncSay("Bad entry. " + syn9ReadText(b, d) + " The ladder waits.", false);
-      speak("Bad entry. " + (b ? b.label + " covers only " + fmt(b.p, 1) + " percent. " : "") +
-        "Nothing is bought until the highest digits are all red and all win the side it plays, with no red digit on the other side.",
+      speak("Danger zone detected",
         { force: true, interrupt: true, rate: 0.9, pitch: 0.9, key: "b9danger", gap: 45000 });
     } else if (was){
       this.sys("Entry clear — " + (b ? (d.why || "gate off") + " · " + syn9ReadText(b, d) : "gate off"));
       if (syncDesk.entered) syncSay("Entry cleared on the " + (d.why || "gate off").toLowerCase() + ". Trading.", false);
-      speak("Entry cleared. " + (b ? "Playing " + b.label + " on the " + (d.heatOk ? "red digit setup" : "coverage edge") + "." : "Trading."),
+      speak("Market found",
         { force: true, key: "b9clear", gap: 20000 });
     }
   }
@@ -12094,7 +12500,7 @@ async function runSyncAI(){
     const c = cfg8(), win = c.win, dur = c.dur, syms = scanSymbols();
     syncBarsBuild(syms);
     syncSay("Analysing the best market for you", true);
-    speak("Analysing the best market for you. One moment.", { force: true, interrupt: true, now: true });
+    speak("Analysing the market for you", { force: true, interrupt: true, now: true });
     bot8.sys("AI scan started — " + syms.length + " markets, EVEN against ODD over the last " + win + " ticks");
     sweepSync();   // open the feeds we don't already have; each seeds ~120 historical ticks
     const t0 = Date.now();
@@ -12140,7 +12546,7 @@ async function runSyncAI(){
         heatOk: false, why: top.why, at: Date.now(), markets: rows.length,
         quotes: quoted.length ? "live" : "default", dangerText: txt };
       syncSay("Danger zone detected. No market cleared the strict parity and entry rules.", false);
-      speak("Danger zone detected. No market has three or four matching digits in the four highest, all three lowest on the opposite parity, and a clear entry gate. Nothing is bought and your market has not been changed.",
+      speak("Danger zone detected",
         { force: true, interrupt: true, rate: 0.9, pitch: 0.9 });
       $("#syncVerdict").innerHTML = head1 +
         "<br><b style='color:var(--red)'>DANGER ZONE DETECTED</b> — " +
@@ -12162,12 +12568,9 @@ async function runSyncAI(){
       pct: best.pct, ev: best.ev, be: best.be, sigma: best.sigma, payout: best.payout, n: best.n, win, dur,
       heatOk: best.heatOk, why: best.why, at: Date.now(), markets: rows.length,
       rejected, quotes: quoted.length ? "live" : "default", dangerText: null };
-    const spoken = "Analysing the best market for you. Done. " +
-      (best.heatOk ? "The digit competition is won by " : "The coverage edge favours ") + best.label + " on " + symLabel(best.sym) +
-      ", " + fmt(best.pct, 1) + " percent of the last " + best.n + " ticks, against " + fmt(best.be, 1) + " percent needed. Trading now.";
     syncSay("Best of " + plural(rows.length, "market") + " — " + best.label + " on " + symLabel(best.sym) +
       " on the " + best.why.toLowerCase() + ". Trading now.", false);
-    speak(spoken, { force: true, interrupt: true });
+    speak("Market found", { force: true, interrupt: true });
     $("#syncVerdict").innerHTML = head1 +
       "<br>The AI takes <b>" + best.label + " on " + symLabel(best.sym) + "</b> on the <b>" + best.why + "</b>" +
       (best.heatOk ? ": " + heatSetupTxt(best.heat) : "") + ". <b>Strict parity passed:</b> " + syncParityTxt(best.parity) +
@@ -12412,7 +12815,7 @@ async function runRfAI(){
     const aiMode = c.entry !== "rev";
     rfBarsBuild(syms);
     rfSay("Analysing the best market for you", true);
-    speak("Analysing the best market for you. One moment.", { force: true, interrupt: true, now: true });
+    speak("Analysing the market for you", { force: true, interrupt: true, now: true });
     bot3.sys("AI scan started — " + syms.length + " markets, " + (aiMode
       ? "the 5-model ensemble naming RISE/FALL on the last 60 ticks of each · the bot buys that name on every tick"
       : "the reversal run over the last " + win + " ticks, entry point " + pat + (exact ? " exactly" : " or more")));
@@ -12465,7 +12868,7 @@ async function runRfAI(){
         buyPct: top.sidePct, payout: top.payout, be: top.be, ev: top.ev, win, pat, exact, dur, at: Date.now(),
         dangerText: txt };
       rfSay("Danger zone detected. No market sits on the entry point.", false);
-      speak("Danger zone detected. I read " + rows.length + " markets and in none of them is the current run of ticks exactly at your entry point, so the reversal rule has nothing to trade. Nothing is bought and your market has not been changed.",
+      speak("Danger zone detected",
         { force: true, interrupt: true, rate: 0.9, pitch: 0.9 });
       $("#rfVerdict").innerHTML = head1 +
         "<br><b style='color:var(--red)'>DANGER ZONE DETECTED</b> — " +
@@ -12514,10 +12917,7 @@ async function runRfAI(){
         : best.run + "× " + best.runSide + " → " + best.side + " · " + cleared.length + " markets were on the entry point") +
       " · " + fmt(best.sidePct, 1) + "% of " + best.n + " moves · payout " + fmt(best.payout) + "× (break-even " + fmt(best.be, 2) + "%, EV " + fmtS(best.ev) + ")" +
       (quoted.length ? " · quoted live on " + plural(quoted.length, "market") : " · measured default payout"));
-    speak(aiMode
-      ? "The strongest AI read is on " + symLabel(best.sym) + ". " + best.side + " at " + best.conf + " percent. Trading every tick."
-      : "The best reversal setup is on " + symLabel(best.sym) + ". " + best.run + " " + best.runSide +
-        " ticks in a row, so the rule buys " + best.side + ". Trading now.", { force: true, interrupt: true });
+    speak("Market found", { force: true, interrupt: true });
     rfReleaseFeeds();
     if (best.sym !== state.symbol) await changeSymbol(best.sym);   // changeSymbol stops every bot, so it must come BEFORE the start
     await bot3.start({ skipConfirm: true });
@@ -12733,7 +13133,7 @@ async function runAllInOneAI(){
     const c = cfg5(), win = c.win, dur = c.dur, syms = scanSymbols();
     aioBarsBuild(syms);
     aioSay("Analysing the best market for you", true);
-    speak("Analysing the best market for you. One moment.", { force: true, interrupt: true, now: true });
+    speak("Analysing the market for you", { force: true, interrupt: true, now: true });
     bot5.sys("AI scan started — " + syms.length + " markets × 4 families (EVEN/ODD, RISE/FALL, OVER 2, UNDER 6) over the last " + win + " ticks");
     sweepSync();   // open the feeds we don't already have; each seeds ~120 historical ticks
     const t0 = Date.now();
@@ -12775,7 +13175,7 @@ async function runAllInOneAI(){
     if (!cleared.length){
       const top = rows[0], txt = aioReadTxt(top);
       aioSay("Danger zone detected. No market had a family ready.", false);
-      speak("Danger zone detected. I read " + rows.length + " markets across all four families and none of them is ready right now. Nothing is bought and nothing was locked.",
+      speak("Danger zone detected",
         { force: true, interrupt: true, rate: 0.9, pitch: 0.9 });
       if (verdict) verdict.innerHTML = head1 +
         "<br><b style='color:var(--red)'>DANGER ZONE DETECTED</b> — not one of the " + rows.length +
@@ -12791,16 +13191,11 @@ async function runAllInOneAI(){
       return;
     }
     const best = cleared[0];
-    const moved = bot5.lockSym !== best.sym;
     bot5.lockSym = best.sym;
     paintEntryRow(bot5);   // Round 95: the entry gate now counts digits on the NEW locked market, so show that market's digit
-    const spoken = "Analysing the best market for you. Done. " +
-      "The strongest family is " + famOf(best) + " — " + best.label + " on " + symLabel(best.sym) +
-      ", " + fmt(best.pct, 1) + " percent over the last " + best.n + " ticks, against " + fmt(best.be, 1) + " percent needed. " +
-      (moved ? "Locking onto it now. " : "") + "Trading now.";
     aioSay("Best of " + plural(rows.length, "market") + " — " + best.label + " on " + symLabel(best.sym) +
       (best.why ? " on the " + best.why.toLowerCase() : "") + ". Trading now.", false);
-    speak(spoken, { force: true, interrupt: true });
+    speak("Market found", { force: true, interrupt: true });
     if (verdict) verdict.innerHTML = head1 +
       "<br>The AI locks <b>" + symLabel(best.sym) + "</b> and its strongest family <b>" + famOf(best) + "</b> leads with <b>" + best.label + "</b>" +
       (best.why ? " on the <b>" + best.why + "</b>" : "") +
@@ -12877,7 +13272,7 @@ async function runEoTradeAI(){
       if (box) box.appendChild(row);
       eoScan.bars.set(sym, row);
     }
-    speak("Analysing every volatility market for the Over Under Strategy.", { force: true, interrupt: true, now: true });
+    speak("Analysing the market for you", { force: true, interrupt: true, now: true });
     bot10.sys("AI scan started — " + syms.length + " markets, " + (c.src === "own"
       ? "this card's own RED-digit competition for OVER " + c.ovMain + " and UNDER " + c.unMain + " over the last " + win + " ticks"
       : "the AI SIGNAL CENTER's OVER/UNDER signal (its " + SIG_TOP_N + " highest RED digits across " + AI_STRATEGY_WINDOWS.join("/") + "-tick windows) for OVER " + c.ovMain + " and UNDER " + c.unMain));
@@ -12934,9 +13329,7 @@ async function runEoTradeAI(){
         lead.reasons.slice(0, 2).join(" + ") + ".<br><b>No symbol was changed and no contract was bought.</b>";
       bot10.sys("AI scan — DANGER ZONE DETECTED: all " + rows.length + " markets rejected (" + (sigSrc ? "no OVER/UNDER signal from the AI Signal Center" : "0 with a clean campaign") + ") · best read was " + symLabel(lead.sym) + " · " + lead.leaders.join(", "));
       toast("DANGER ZONE DETECTED — " + (sigSrc ? "the AI Signal Center has no OVER/UNDER signal anywhere" : "no market cleared the RED-digit rule") + ", nothing was bought", "warn", 9000);
-      speak("Danger zone detected. I read " + rows.length + " markets and in none of them " + (sigSrc
-        ? "did the AI Signal Center have an over or under signal for this bot. "
-        : "did the highest digits all win one over or under campaign. ") + "Nothing is bought and your market has not been changed.", { force: true, interrupt: true });
+      speak("Danger zone detected", { force: true, interrupt: true });
       return;
     }
     const best = cleared[0];
@@ -12958,9 +13351,7 @@ async function runEoTradeAI(){
       ", and this does not turn a " + fmtS(best.ev) + "-per-1.00 structure into a proven edge." +
       "<br><b style='color:var(--amber)'>Changing the market stops every other bot</b> — that is how the header symbol works, same as the sync desk.";
     bot10.sys("AI scan done — " + rows.length + " markets · " + cleared.length + (sigSrc ? " with an OVER/UNDER signal from the AI Signal Center" : " with a clean campaign") + " · chose " + symLabel(best.sym) + " · " + best.label + (sigSrc ? " on the center's " + best.sigLab + " signal at " + fmt(best.conf, 0) + "%" : "") + " (recovers " + best.rec + ") · " + fmt(best.main.p, 1) + "% vs " + fmt(best.main.be, 2) + "% break-even · EV " + fmtS(best.ev) + (quoted.length ? " · quoted live on " + plural(quoted.length, "market") : " · measured default payout"));
-    speak("Analysing every volatility market for the Over Under Strategy. Done. " + (sigSrc
-      ? "The AI Signal Center signals " + best.sigLab + " on " + symLabel(best.sym) + ", so this bot takes its " + best.label + " campaign."
-      : "The best setup is on " + symLabel(best.sym) + ": the highest red digits all win " + best.label + ".") + " Trading now.", { force: true, interrupt: true });
+    speak("Market found", { force: true, interrupt: true });
     if (best.sym !== state.symbol) await changeSymbol(best.sym);
     await bot10.start({ skipConfirm: true });
     if (bot10.running) showTab("eostrat");
@@ -15066,7 +15457,1158 @@ function readSignalCfg(){
   };
   if (signal.cfg.max < signal.cfg.min) signal.cfg.max = signal.cfg.min;
 }
+/* ================= ROUND 144 · MANUAL TRADER =================
+   The desk asked for beside OVER UNDER STRATEGY, laid out like Deriv DTrader's manual trade screen: the
+   market strip, the ten digit rings, the trade-type carousel, the duration/stake strip and the two big
+   payout buttons. It reads the same live tick stream every bot reads and prices each side with read-only
+   proposals (the same pattern ouQuoteSym and b12Quote already use). There is deliberately NO buy path in
+   this module — pressing a side arms the ticket and shows what that contract would cost and pay, and the
+   orders still go out from the bots. */
+const MT_QUOTE_MS = 60 * 1000;      // a quoted payout this old is re-asked
+const MT_KEY = "dt_manual";
+const MT_IC = {
+  sq: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.6"/><rect x="13" y="4" width="7" height="7" rx="1.6"/><rect x="4" y="13" width="7" height="7" rx="1.6"/><rect x="13" y="13" width="7" height="7" rx="1.6"/></svg>',
+  tri: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3.2 15.9 10.6H8.1z"/><path d="M6.4 12.4 10.3 19.8H2.5z"/><path d="M17.6 12.4 21.5 19.8h-7.8z"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19.5V5"/><path d="M5.5 11.5 12 5l6.5 6.5"/></svg>',
+  down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5V19"/><path d="M5.5 12.5 12 19l6.5-6.5"/></svg>',
+  rise: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16.5 9.5 11l3.5 3L20 6.5"/><path d="M20 11.5v-5h-5"/></svg>',
+  fall: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5 9.5 13l3.5-3L20 17.5"/><path d="M20 12.5v5h-5"/></svg>',
+  bull: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none"/></svg>',
+  split: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6 6 18"/></svg>'
+};
+/* Round 148 (user, 11 Dec: "implement and deign manual trader as per deriv documentation"). The six contract
+   families DTrader actually offers on a manual desk, in the order its Directional / Digit-based categories
+   list them, with the contract_type strings from Deriv's own API enums (developers.deriv.com/schemas).
+   `bar` says what the family needs: nothing, one of the ten digits, or a price barrier that can be quoted
+   absolutely or as an offset in ticks — the two barrier_type_selector choices DTrader exposes. */
+const MT_FAMS = [
+  { id: "rf", name: "Rise / Fall", cat: "Directional", ico: "rise", bar: null, units: "tsmhd",
+    sides: [{ n: "Rise", t: "CALL", i: "rise" }, { n: "Fall", t: "PUT", i: "fall" }],
+    learn: "A direction contract over the length you set: <b>RISE</b> pays when the closing price is above the entry price, <b>FALL</b> when it is below. Nothing to do with digits — it is the family whose win share is measured from the price moves, so the desk shows the price chart instead of the rings and offers every duration unit Deriv lists for the market. Entry is the first tick after the purchase, exactly as Deriv states it." },
+  { id: "hl", name: "Higher / Lower", cat: "Directional", ico: "up", bar: { kind: "price", d: 2 }, units: "tsmhd",
+    sides: [{ n: "Higher", t: "HIGHER", i: "up" }, { n: "Lower", t: "LOWER", i: "down" }],
+    learn: "Against a <b>price barrier</b> you set: <b>HIGHER</b> pays when the closing price is above the barrier, <b>LOWER</b> when it is below it. The barrier may be an absolute price on this market's scale or an offset a number of ticks away from the spot, which is what Deriv's +/- barrier means. HIGHER must sit above the current spot and LOWER below it — Deriv's own panel refuses the other way round." },
+  { id: "tn", name: "Touch / No Touch", cat: "Directional", ico: "bull", bar: { kind: "price", d: 2 }, units: "smhd",
+    sides: [{ n: "Touch", t: "ONETOUCH", i: "bull" }, { n: "No Touch", t: "NOTOUCH", i: "split" }],
+    learn: "Whether the price <b>reaches</b> your barrier at any point before the contract ends. <b>TOUCH</b> pays as soon as the barrier is met, even for one tick; <b>NO TOUCH</b> pays only if the whole contract stays away from it. TOUCH needs a barrier above the spot and NO TOUCH one below it, and the payout moves a lot with the distance you pick — that distance is the trade." },
+  { id: "eo", name: "Even / Odd", cat: "Digit-based", ico: "sq", bar: null, units: "t",
+    sides: [{ n: "Even", t: "DIGITEVEN", i: "sq" }, { n: "Odd", t: "DIGITODD", i: "tri" }],
+    learn: "The last digit of the <b>closing tick</b> decides it: EVEN pays when that digit is 0, 2, 4, 6 or 8, ODD when it is 1, 3, 5, 7 or 9. Five digits out of ten, so the fair share is <b>50%</b> and the fair payout 2.00&times; — at this terminal's measured hold a side quotes about <b>1.86×</b> and needs 53.8% to break even." },
+  { id: "ou", name: "Over / Under", cat: "Digit-based", ico: "up", bar: { kind: "digit", lo: 1, hi: 8, d: 3 }, units: "t",
+    sides: [{ n: "Over", t: "DIGITOVER", i: "up" }, { n: "Under", t: "DIGITUNDER", i: "down" }],
+    learn: "Against a barrier: <b>OVER b</b> wins when the closing digit is strictly above b (digits b+1 to 9), <b>UNDER b</b> when it is strictly below b (0 to b−1). The barrier is the whole trade — OVER 3 covers six digits and quotes ≈ 1.55×, OVER 7 covers two and quotes ≈ 4.6×. The rings above show which side the market has actually been landing on." },
+  { id: "md", name: "Matches / Differs", cat: "Digit-based", ico: "bull", bar: { kind: "digit", lo: 0, hi: 9, d: 5 }, units: "t",
+    sides: [{ n: "Matches", t: "DIGITMATCH", i: "bull" }, { n: "Differs", t: "DIGITDIFF", i: "split" }],
+    learn: "Against one digit: <b>MATCHES d</b> pays when the closing digit is exactly d — one digit in ten, so it is the rare contract and pays big (≈ 6.66× measured at 1 tick). <b>DIFFERS d</b> pays on the other nine, which is why it quotes only ≈ 1.03×. The coldest ring is where DIFFERS has been winning, the hottest where MATCHES has been landing." }
+];
+/* Deriv's own duration clamps for the manual panel (developers.deriv.com, DTrader's duration picker):
+   1-10 ticks, 15-59 seconds, 1-59 minutes, 1-365 days. contracts_for narrows these per market. */
+const MT_CAPS = { t: [1, 10], s: [15, 59], m: [1, 59], h: [1, 24], d: [1, 365] };
+const MT_CHIPS = { t: [1, 2, 3, 5, 7, 10], s: [15, 20, 30, 45, 50, 55], m: [1, 2, 3, 5, 10, 15, 30, 45],
+  h: [1, 2, 3, 4, 6, 8, 12, 24], d: [1, 2, 3, 5, 7, 14, 21, 30] };
+const MT_UNIT_LAB = { t: "ticks", s: "seconds", m: "minutes", h: "hours", d: "days" };
+const MT_UNIT_ONE = { t: "tick", s: "second", m: "minute", h: "hour", d: "day" };
+/* Stake chips DTrader offers per family, and the digit contracts' minimum one tick. */
+const MT_STK = { rf: [1, 5, 10, 20, 50, 100], hl: [1, 5, 10, 20, 50, 100], tn: [1, 5, 10, 25, 50, 100],
+  eo: [1, 2, 3, 5, 10, 25], ou: [1, 3, 5, 10, 15, 25], md: [1, 2, 3, 5, 10, 20] };
+const mt = { i: 0, bar: { ou: 3, md: 5 }, barP: {}, barO: {}, barT: {}, side: 0, win: 100, ch: 198,
+  unit: "t", len: 5, stake: 10, pays: new Map(), asking: "", wantShape: "",
+  learn: false, builtShape: "", cf: null, cfSym: "", cfAt: 0, cfBusy: false, err: "", placing: false, pur: null, note: "" };
+const MT_RING_C = 2 * Math.PI * 26;   // the digit ring's circumference, in viewBox units
+const MT_MIN_MS = 60 * 1000;           // one candle = one clock minute
+const MT_CH_DEF = 198, MT_CH_DEF_M = 164, MT_CH_MIN = 120;   // the chart's height, and the shortest the grip will allow
+const MT_DUR_T = [1, 2, 3, 5, 10];     // contract lengths offered in ticks
+function mtIsRf(){ return mtFam().id === "rf"; }
+/* Any time-based duration draws candles; only ticks draw the tick line. */
+function mtIsTime(){ return mt.unit !== "t"; }
+function mtLen(){ return mt.len; }
+function mtLenLab(n){ n = n === undefined ? mt.len : n;
+  return n + " " + (MT_UNIT_ONE[mt.unit] || "tick") + (n > 1 ? "s" : ""); }
+
+function mtFam(){ return MT_FAMS[mt.i]; }
+function mtBar(){ const f = mtFam(); if (!f.bar) return null; return f.bar.kind === "digit" ? mt.bar[f.id] : mtBarPrice(); }
+function mtSpot(){ const n = state.prices.length; return n ? state.prices[n - 1].q : null; }
+function mtPip(){ return Math.min(4, Math.max(1, state.pipSize || 2)); }
+/* The barrier as Deriv wants it: an absolute price for the absolute selector, and a signed tick offset
+   ("+5" / "-3", the pattern developers.deriv.com documents for HIGHER/LOWER/ONETOUCH/NOTOUCH barriers)
+   for the offset one. */
+function mtBarPrice(){
+  const f = mtFam(); if (!f.bar || f.bar.kind !== "price") return null;
+  if ((mt.barT[f.id] || "abs") === "abs"){
+    const v = num(mt.barP[f.id]); return v ? v : null;
+  }
+  const o = num(mt.barO[f.id]); return o ? o : null;   // signed ticks away
+}
+function mtBarReq(){
+  const f = mtFam(); if (!f.bar) return null;
+  /* A digit contract carries its barrier as the digit itself ("3" for OVER 3) — without it Deriv refuses the
+     proposal outright with "Barrier is a required field.", so the quote and the buy both need it on the wire. */
+  if (f.bar.kind === "digit"){ const d = num(mt.bar[f.id]); return Number.isFinite(d) && d >= 0 && d <= 9 ? String(Math.round(d)) : null; }
+  if ((mt.barT[f.id] || "abs") === "rel"){ const o = num(mt.barO[f.id]); return o ? (o > 0 ? "+" + o : String(o)) : null; }
+  const v = mtBarPrice(); return v === null ? null : v.toFixed(mtPip());
+}
+function mtBarSet(v){
+  const f = mtFam(); if (!f.bar || f.bar.kind !== "price") return;
+  if ((mt.barT[f.id] || "abs") === "rel") mt.barO[f.id] = Math.round(num(v) * 10) / 10;
+  else mt.barP[f.id] = round2(num(v));
+}
+/* The starting price Deriv's panel shows when you first open a barrier: the spot pushed one leg away from it,
+   so the ticket is valid on the very first render instead of asking for a number. */
+function mtBarrierFromSpot(famId){
+  const spot = mtSpot(); if (spot === null) return null;
+  const step = Math.pow(10, -mtPip()) * (famId === "tn" ? 20 : 3);
+  return round2(spot + step);
+}
+/* Deriv's own refusal copy, so the desk says what the platform says. */
+function mtBarErr(side){
+  const f = mtFam(); if (!f.bar || f.bar.kind !== "price") return "";
+  const spot = mtSpot(), rel = (mt.barT[f.id] || "abs") === "rel";
+  const raw = rel ? mt.barO[f.id] : mt.barP[f.id];
+  if (raw === undefined || raw === null || String(raw).trim() === "" || !Number.isFinite(num(raw)))
+    return "Barrier is a required field.";
+  const up = side.t === "HIGHER" || side.t === "ONETOUCH";
+  if (rel){
+    if (num(raw) === 0) return "Barrier cannot be zero.";
+    /* An offset has to point the right way: DTrader will not sell a HIGHER whose barrier sits below the spot. */
+    if (up && num(raw) < 0) return "This barrier must sit above the spot — use a + offset.";
+    if (!up && num(raw) > 0) return "This barrier must sit below the spot — use a − offset.";
+    return "";
+  }
+  const b = num(raw);
+  if (b === 0) return "Barrier cannot be zero.";
+  if (spot === null) return "";
+  if (up && !(b > spot)) return "Barrier must be higher than the current spot.";
+  if (!up && !(b < spot)) return "Barrier must be lower than the current spot.";
+  return "";
+}
+/* ================= contracts_for — what THIS market actually sells =================
+   Deriv never hard-codes a contract's limits: the contracts_for answer for a symbol carries
+   min_contract_duration / max_contract_duration ("1t", "25s", "2m", "12h", "1d"), the barrier rules and the
+   stake range per contract_type. The desk reads that so it cannot offer a duration the exchange refuses. */
+function cfUnit(row){
+  const grab = v => { const m = /^(\d+(?:\.\d+)?)([tshmd])$/.exec(String(v || "")); return m ? { n: +m[1], u: m[2] } : null; };
+  return { lo: grab(row.min_contract_duration), hi: grab(row.max_contract_duration) };
+}
+/* The row that describes this contract in this duration unit. Deriv lists the same contract_type several times
+   — CALL 1t-10t, CALL 1m-12h — each with its own stake range, so taking rows[0] once for all would clamp
+   minutes against a tick row's limits. */
+function mtCfRow(type, unit){
+  if (!mt.cf || mt.cfSym !== state.symbol) return null;
+  const rows = ((mt.cf.get ? mt.cf.get(type) : mt.cf[type]) || []).filter(r => String(r.expiry_type || "").toUpperCase() === "DURATION");
+  if (!rows.length) return null;
+  if (!unit) return rows[0];
+  return rows.filter(r => cfRowUnits(r).indexOf(unit) >= 0)[0] || null;
+}
+/* The units one row actually covers. Deriv states a RANGE, not a unit: 1m-12h is sold in minutes and in hours,
+   so a picker built from max_contract_duration alone would grey out a unit the market does offer. */
+const MT_UNIT_ORDER = "tshmd";
+function cfRowUnits(row){
+  const d = cfUnit(row);
+  const a = d.lo ? MT_UNIT_ORDER.indexOf(d.lo.u) : -1, b = d.hi ? MT_UNIT_ORDER.indexOf(d.hi.u) : -1;
+  if (a < 0 && b < 0) return [];
+  const i = a < 0 ? b : (b < 0 ? a : Math.min(a, b)), j = a < 0 ? b : (b < 0 ? a : Math.max(a, b));
+  return MT_UNIT_ORDER.slice(i, j + 1).split("");
+}
+/* The units Deriv lists for this contract on this market, in Deriv's own order. */
+function mtUnits(){
+  const f = mtFam(), out = [];
+  const syn = /^[0-9A-Z_]*(1HZ|1H|R_|JD|WX|STPRNG|BOOM|CRASH)/.test(state.symbol || "");
+  for (const u of (f.units || "t")){
+    if (u === "t" && !syn) continue;                 // ticks are a synthetic-index thing; forex has no ticks
+    let ok = true;
+    if (mt.cf && mt.cfSym === state.symbol){
+      ok = !!mtCfRow(f.sides[0].t, u);
+      if (ok){                                        // and the range must actually hold a length
+        const c = mtCap(u); ok = c.lo <= c.hi;
+      }
+    }
+    if (ok) out.push(u);
+  }
+  return out.length ? out : ["t"];
+}
+function mtCap(unit){
+  unit = unit || mt.unit;
+  const def = MT_CAPS[unit] || MT_CAPS.t;
+  const row = mtCfRow(mtFam().sides[0].t, unit);
+  if (!row || (mt.cfSym && mt.cfSym !== state.symbol)) return { lo: def[0], hi: def[1], u: unit };
+  const { lo, hi } = cfUnit(row);
+  /* Inside a row that spans units, the part of it that falls in THIS unit runs from the row's own end when
+     that end is in this unit, otherwise from (or to) the desk's documented clamp for the unit. */
+  const a = lo && lo.u === unit ? Math.max(lo.n, def[0]) : def[0];
+  const b = hi && hi.u === unit ? Math.min(hi.n, def[1]) : def[1];
+  return { lo: a, hi: Math.max(a, b), u: unit };
+}
+async function mtCf(){
+  if (!api.connected || !state.account || mt.cfBusy) return;
+  const sym = state.symbol;
+  /* renderManual runs on every tick, so the repeat guard has to cover the failure too: a market that answers
+     nothing gets retried on a 30 s clock, never one request per tick. */
+  if (mt.cfSym === sym && Date.now() - mt.cfAt < (mt.cf ? 5 * 60 * 1000 : 30 * 1000)) return;
+  mt.cfBusy = true;
+  try {
+    const r = await api.send({ contracts_for: sym, currency: (state.account && state.account.currency) || "USD" });
+    const map = new Map();
+    ((r && r.contracts_for && r.contracts_for.available) || []).forEach(row => {
+      const t = String(row.contract_type || "").toUpperCase();
+      if (!t) return;
+      if (!map.has(t)) map.set(t, []);
+      map.get(t).push(row);
+    });
+    mt.cf = map; mt.cfSym = sym; mt.cfAt = Date.now();
+  } catch(e){ mt.cf = null; mt.cfSym = sym; mt.cfAt = Date.now(); }   // the documented clamps stand until Deriv answers
+  mt.cfBusy = false;
+  mtFit();
+  renderManual();
+}
+/* Keep the chosen unit and length inside what Deriv offers for this family right now. */
+function mtFit(){
+  const f = mtFam(), us = mtUnits();
+  if (us.indexOf(mt.unit) < 0) mt.unit = f.bar && f.bar.kind === "digit" ? "t" : us[0];
+  const c = mtCap();
+  if (mt.len < c.lo || mt.len > c.hi) mt.len = Math.min(c.hi, Math.max(c.lo, c.lo > 10 ? c.lo : 5));
+  const chips = MT_STK[f.id] || MT_STK.rf;
+  const lim = mtStkCap();
+  if (mt.stake < lim.lo || mt.stake > lim.hi) mt.stake = round2(Math.min(lim.hi, Math.max(lim.lo, lim.dft || lim.lo)));
+  return chips;
+}
+function mtStkCap(){
+  const row = mtCfRow(mtFam().sides[0].t, mt.unit);   // Deriv's min/max stake is per duration row, not per contract
+  const lo = row && num(row.min_stake) > 0 ? num(row.min_stake) : 0.35;
+  const hi = row && num(row.max_stake) > 0 ? num(row.max_stake) : 100000;
+  return { lo: lo, hi: hi, dft: row && num(row.default_stake) > 0 ? num(row.default_stake) : Math.max(lo, 10) };
+}
+function mtFair(type, bar){
+  if (type === "DIGITOVER") return (9 - bar) / 10;
+  if (type === "DIGITUNDER") return bar / 10;
+  if (type === "DIGITMATCH") return 0.1;
+  if (type === "DIGITDIFF") return 0.9;
+  return 0.5;                       // EVEN/ODD, RISE/FALL, HIGHER/LOWER and TOUCH/NO TOUCH all price off the barrier
+}
+function mtWins(type, d, bar){
+  if (type === "DIGITEVEN") return d % 2 === 0;
+  if (type === "DIGITODD") return d % 2 === 1;
+  if (type === "DIGITOVER") return d > bar;
+  if (type === "DIGITUNDER") return d < bar;
+  if (type === "DIGITMATCH") return d === bar;
+  if (type === "DIGITDIFF") return d !== bar;
+  return false;
+}
+function mtPayKey(side, bar){
+  const f = mtFam();
+  const kind = f.bar && f.bar.kind === "price" ? (mt.barT[f.id] || "abs") + ":" : "";
+  return state.symbol + "|" + mt.unit + mtLen() + "|" + side.t + "|" + kind + (bar === null ? "-" : bar);
+}
+function mtPayOf(side, bar){
+  const q = mt.pays.get(mtPayKey(side, bar));
+  if (q && Date.now() - q.at < MT_QUOTE_MS) return { pay: q.pay, live: true };
+  /* Matches is the one shape where the fair-share model lies: 1/10 would pay 9.30× but the market's own
+     quote is the measured B7_PAY, so that is the figure shown until a live proposal replaces it. */
+  if (side.t === "DIGITMATCH") return { pay: B7_PAY, live: false };
+  return { pay: round2(0.93 / mtFair(side.t, bar)), live: false };
+}
+/* Rise / Fall is the one family the digit rings cannot score — measured from the price moves instead. */
+function mtRfShare(dir, n){
+  const arr = state.prices.slice(-(n + 1));
+  if (arr.length < 2) return null;
+  let w = 0, t = 0;
+  for (let i = 1; i < arr.length; i++){
+    const d = arr[i].q - arr[i - 1].q;
+    if (!d) continue;
+    t++; if ((d > 0) === (dir > 0)) w++;
+  }
+  return t ? { share: w / t, n: t } : null;
+}
+/* Rise / Fall over a time duration: each run of candles is one sample — the close of the last against the open
+   of the first, which is exactly what a minute-duration Rise/Fall contract compares. A candles run needs
+   mtRun() minutes, so hours and days simply never have enough buffer and the read-out says so. */
+function mtRun(){
+  if (mt.unit === "m") return Math.max(1, Math.round(mt.len));
+  if (mt.unit === "h") return Math.round(mt.len) * 60;
+  if (mt.unit === "d") return Math.round(mt.len) * 1440;
+  return 1;                                   // ticks and seconds are measured on one-minute candles
+}
+/* Round 145: group the window's ticks onto clock minutes. null when the buffer carries no tick times or
+   does not span two minutes yet — the desk then stays on the tick line and says so in its own words. */
+function mtMinutes(raw){
+  const cds = [];
+  for (let i = 0; i < raw.length; i++){
+    const p = raw[i];
+    if (!Number.isFinite(p.t)) return null;
+    const b = Math.floor(p.t / MT_MIN_MS), last = cds[cds.length - 1];
+    if (last && last.b === b){
+      last.c = p.q; if (p.q > last.h) last.h = p.q; if (p.q < last.l) last.l = p.q; last.n++;
+    } else cds.push({ b: b, o: p.q, h: p.q, l: p.q, c: p.q, n: 1 });
+  }
+  return cds.length > 1 ? cds : null;
+}
+function mtCandles(){ return mtMinutes(state.prices.slice(-mt.win)); }
+/* Would a contract this long have won? Each run of mt.len candles is one sample: the close of the last one
+   against the open of the first, which is exactly what a minute-duration Rise/Fall contract compares. */
+function mtRfShareMin(dir){
+  const cds = mtCandles(), m = mtRun();
+  if (!cds || cds.length < m + 1) return null;
+  let w = 0, t = 0;
+  for (let i = m; i < cds.length; i++){
+    const d = cds[i].c - cds[i - m].o;
+    if (!d) continue;
+    t++; if ((d > 0) === (dir > 0)) w++;
+  }
+  return t ? { share: w / t, n: t } : null;
+}
+/* The barrier as a price on this market's scale, which is what both barrier_type_selector choices mean:
+   absolute is the number typed, offset is that many ticks (10^-pipSize each) away from the current spot. */
+function mtBarrierPrice(){
+  const f = mtFam(); if (!f.bar || f.bar.kind !== "price") return null;
+  const spot = mtSpot(); if (spot === null) return null;
+  if ((mt.barT[f.id] || "abs") === "rel"){
+    const off = num(mt.barO[f.id]); return off ? spot + off * Math.pow(10, -mtPip()) : null;
+  }
+  return num(mt.barP[f.id]) || null;
+}
+/* How this family's contract would have fared over the ticks already in the buffer. Only the tick and minute
+   resolutions are measurable here — a seconds-, hour- or day-long contract needs a feed this desk does not
+   keep, and the read-out says so instead of inventing a share. */
+function mtDirShare(side){
+  const t = side.t, bar = mtBarrierPrice();
+  const dir = (t === "CALL" || t === "HIGHER" || t === "ONETOUCH") ? 1 : -1;
+  const needsBar = t !== "CALL" && t !== "PUT";
+  const lag = mt.unit === "t" || mt.unit === "m" ? Math.max(1, mt.len) : 0;
+  if (!lag) return null;
+  if (needsBar && bar === null) return null;
+  const tick = mt.unit === "t";
+  const seq = tick ? state.prices.slice(-mt.win).map(p => p.q) : (mtCandles() || []);
+  if (seq.length <= lag) return null;
+  const close = i => (tick ? seq[i] : seq[i].c);
+  const open = i => (tick ? seq[i] : seq[i].o);
+  /* did the price reach the barrier anywhere inside this run? */
+  const touched = (i, b) => {
+    for (let k = i - lag + 1; k <= i; k++){
+      const v = tick ? seq[k] : (b > open(i) ? seq[k].h : seq[k].l);
+      if (b > open(i) ? v >= b : v <= b) return true;
+    }
+    return false;
+  };
+  let w = 0, n = 0;
+  for (let i = lag; i < seq.length; i++){
+    const b = needsBar ? bar : open(i - lag);
+    if (!Number.isFinite(b)) return null;
+    if (t === "ONETOUCH"){ n++; if (touched(i, b)) w++; continue; }
+    if (t === "NOTOUCH"){ n++; if (!touched(i, b)) w++; continue; }
+    const d = close(i) - b;
+    if (!d) continue;
+    n++; if ((d > 0) === (dir > 0)) w++;
+  }
+  return n ? { share: w / n, n: n } : null;
+}
+/* The chart that takes the rings' place under Rise / Fall: the tick line while the duration is in ticks,
+   one-minute candles while it is in minutes. */
+function drawMtChart(){
+  const cv = $("#mtChart"), box = $("#mtChartBox");
+  if (!cv || !box || box.hidden) return;
+  const bx = cvBox(cv, drawMtChart);
+  /* The grip changes only the height and the observer reports a frame late, so measure the element and keep the
+     cache in step; otherwise the drawing buffer holds the old height and the chart reads as stretched. */
+  if (bx.h !== cv.clientHeight) bx.h = cv.clientHeight;
+  const w = bx.w, h = bx.h || 198, dpr = window.devicePixelRatio || 1;
+  if (!w) return;
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  }
+  const ctx = cv.getContext("2d"); inkSet(cv);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  const raw = state.prices.slice(-mt.win);
+  const kind = $("#mtChartKind"), meta = $("#mtChartMeta"), foot = $("#mtChartFoot");
+  if (raw.length < 2){
+    kind.textContent = "Price chart"; meta.textContent = "—";
+    foot.textContent = "Waiting for ticks on this market."; return;
+  }
+  const cds = mtIsTime() ? mtMinutes(raw) : null;
+  const candles = !!cds;
+  let hi = -Infinity, lo = Infinity;
+  if (candles) cds.forEach(c => { if (c.h > hi) hi = c.h; if (c.l < lo) lo = c.l; });
+  else raw.forEach(p => { if (p.q > hi) hi = p.q; if (p.q < lo) lo = p.q; });
+  const pad = 12, span = (hi - lo) || Math.max(Math.abs(hi) * 1e-5, 1e-5);
+  const Y = q => h - pad - (h - 2 * pad) * (q - lo) / span;
+  const n = candles ? cds.length : raw.length;
+  const X = i => candles ? pad + (w - 2 * pad) * (i + 0.5) / n : pad + (w - 2 * pad) * i / Math.max(n - 1, 1);
+  ctx.strokeStyle = ink("grid"); ctx.lineWidth = 1;
+  ctx.strokeRect(pad, pad, w - 2 * pad, h - 2 * pad);
+  const guide = (q, lbl, col) => {
+    ctx.strokeStyle = col || ink("axis"); ctx.setLineDash([5, 4]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, Y(q)); ctx.lineTo(w - pad, Y(q)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.font = "9px Consolas, monospace";
+    const ly = (Y(q) - 4 < 12 ? Y(q) + 11 : Y(q) - 4);
+    /* The wide candles now reach the left edge, so the label gets a chip instead of sitting on a body. */
+    ctx.fillStyle = inkA("chipBg", .85);
+    ctx.fillRect(pad + 2, ly - 9, ctx.measureText(lbl).width + 6, 11);
+    ctx.fillStyle = col || ink("label"); ctx.fillText(lbl, pad + 5, ly);
+  };
+  guide(hi, "HIGH " + fmtPrice(hi));
+  guide(lo, "LOW " + fmtPrice(lo));
+  const first = candles ? cds[0].o : raw[0].q;
+  const lastQ = candles ? cds[n - 1].c : raw[n - 1].q;
+  const up = lastQ >= first;
+  const money = ink(up ? "up" : "dn");
+  guide(first, "ENTRY " + fmtPrice(first), inkA(up ? "up" : "dn", .75));
+  if (candles){
+    /* One slot per minute, and the body fills most of it: a fixed 16px body in a wide slot left the series
+       reading as scattered sticks, so the width follows the slot and only the fat end is capped. */
+    const colW = (w - 2 * pad) / n, bw = Math.max(3, Math.min(78, colW * 0.88));
+    cds.forEach((c, i) => {
+      const cx = X(i), cUp = c.c >= c.o, col = ink(cUp ? "up" : "dn");
+      ctx.strokeStyle = col; ctx.lineWidth = bw > 22 ? 1.5 : 1;
+      ctx.beginPath(); ctx.moveTo(cx, Y(c.h)); ctx.lineTo(cx, Y(c.l)); ctx.stroke();
+      const top = Math.min(Y(c.o), Y(c.c)), bh = Math.max(1.5, Math.abs(Y(c.c) - Y(c.o)));
+      ctx.fillStyle = inkA(cUp ? "up" : "dn", .85);
+      ctx.fillRect(cx - bw / 2, top, bw, bh);
+      ctx.strokeRect(cx - bw / 2, top, bw, bh);
+    });
+    ctx.beginPath(); ctx.arc(X(n - 1), Y(lastQ), 3, 0, 7); ctx.fillStyle = money; ctx.fill();
+  } else {
+    ctx.beginPath();
+    raw.forEach((p, i) => { const x = X(i), y = Y(p.q); if (!i) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    ctx.strokeStyle = money; ctx.lineWidth = 1.7; ctx.lineJoin = "round"; ctx.stroke();
+    ctx.lineTo(X(n - 1), h - pad); ctx.lineTo(X(0), h - pad); ctx.closePath();
+    ctx.fillStyle = inkA(up ? "up" : "dn", .1); ctx.fill();
+    ctx.beginPath(); ctx.arc(X(n - 1), Y(lastQ), 3, 0, 7); ctx.fillStyle = money; ctx.fill();
+  }
+  const dp = Math.min(4, Math.max(2, state.pipSize));
+  const moveLab = fmt(Math.abs(lastQ - first), dp) + " (" + fmt(Math.abs(lastQ - first) / Math.max(first, 1e-9) * 100, 2) + "%)";
+  kind.textContent = candles ? "Price chart · 1-minute candles" : "Price chart · ticks";
+  meta.textContent = state.symbol + " · " + (candles ? n + " candles · 1 min each" : n + " ticks") +
+    " · high " + fmtPrice(hi) + " · low " + fmtPrice(lo);
+  foot.innerHTML = candles
+    ? "<b>" + n + " one-minute candles</b> out of the last " + raw.length + " ticks · the window " +
+      (up ? "rose" : "fell") + " " + moveLab + " over them"
+    : "<b>line of the last " + n + " ticks</b> · " + (up ? "up" : "down") + " " + moveLab + " from the first tick to the last" +
+      (mtIsTime() ? " · a " + mtLenLab() + " contract is measured on one-minute candles, which need more minutes of ticks — widen the window" : "");
+}
+/* One side of the ticket, priced and scored on the window the rings use. */
+function mtSide(si, digs){
+  const f = mtFam(), s = f.sides[si], bar = mtBar();
+  const priced = mtPayOf(s, bar);
+  const pay = priced.pay, payout = round2(mt.stake * pay);
+  let share = null, sample = digs.length, sampleLab = "ticks";
+  if (s.t === "CALL" || s.t === "PUT"){
+    const dir = s.t === "CALL" ? 1 : -1;
+    const r = mtIsTime() ? mtRfShareMin(dir) : mtRfShare(dir, mt.win);
+    if (r){ share = r.share; sample = r.n; sampleLab = mtIsTime() ? mtLenLab() + " runs" : "ticks"; }
+  } else if (f.bar && f.bar.kind === "price"){
+    const r = mtDirShare(s);
+    if (r){ share = r.share; sample = r.n; sampleLab = mt.unit === "t" ? "tick runs" : mtLenLab() + " runs"; }
+  } else if (digs.length) share = digs.filter(d => mtWins(s.t, d, bar)).length / digs.length;
+  const be = 100 / pay;
+  const name = !f.bar ? s.n : f.bar.kind === "digit" ? s.n + " " + bar
+    : s.n + " " + (mt.barT[f.id] === "rel" ? (num(mt.barO[f.id]) > 0 ? "+" : "") + num(mt.barO[f.id]) : fmtPrice(bar || 0));
+  return { type: s.t, t: s.t, name, ico: s.i, pay, payout, live: priced.live, side: si,
+    sample, sampleLab, share, be: share === null ? null : be, ev: share === null ? null : round2(pay * share - 1) };
+}
+function mtShapeKey(){ const f = mtFam();
+  return [state.symbol, mt.unit + mtLen(), f.id, f.bar ? (f.bar.kind === "digit" ? mt.bar[f.id]
+    : (mt.barT[f.id] || "abs") + ":" + (mt.barT[f.id] === "rel" ? mt.barO[f.id] : mt.barP[f.id])) : "", mt.stake].join("|"); }
+/* The documented proposal request for the shape the ticket shows. `amount` is the stake Deriv will sell at —
+   basis is "stake", the only basis the proposal schema accepts. */
+function mtReq(side, amount, sub){
+  const f = mtFam(), req = { proposal: 1, amount: round2(amount || mt.stake), basis: "stake", contract_type: side.t,
+    currency: (state.account && state.account.currency) || "USD", duration: mt.len,
+    duration_unit: mt.unit, underlying_symbol: state.symbol };
+  const b = mtBarReq();
+  if (b !== null && b !== undefined && b !== "") req.barrier = String(b);
+  if (sub) req.subscribe = 1;
+  return req;
+}
+async function mtAsk(){
+  if (!api.connected || !state.account) return;
+  const panel = $("#tab_manual");
+  if (!panel || !panel.classList.contains("show")) return;
+  const key = mtShapeKey();
+  if (mt.asking === key) return;
+  const sides = mtFam().sides, bar = mtBar();
+  const stale = sides.filter(s => { const q = mt.pays.get(mtPayKey(s, bar)); return !q || Date.now() - q.at >= MT_QUOTE_MS; });
+  if (!stale.length) return;
+  mt.asking = key;
+  const one = async s => {
+    try {
+      const r = await api.send(mtReq(s, mt.stake, false));
+      const pr = r && r.proposal, pay = num(pr && pr.payout), ask = num(pr && pr.ask_price);
+      if (pay > 1 && ask > 0) mt.pays.set(mtPayKey(s, bar), { pay: round2(pay / ask), ask: round2(ask),
+        payout: round2(pay), at: Date.now() });
+    } catch(e){ /* the theoretical multiple stands — a missing quote is never worth an error line */ }
+  };
+  await Promise.all(stale.map(one));
+  mt.asking = "";
+  renderManual();
+}
+/* ================= Round 148 (user, 11 Dec 2026): "implement and deign manual trader as per deriv
+   documentation", and the answer to "real BUY/SELL?" was yes =================
+   The desk places its own orders now, in the sequence developers.deriv.com documents:
+   proposal WITH subscribe:1 -> buy -> proposal_open_contract WITH subscribe:1 -> sell -> settlement.
+   It deliberately does NOT go through openPosition/settlePosition. Those belong to a run: tradeActive()
+   needs ticket.bot.running, watchContract repaints a bot's card, and both ends in copyBroadcast — which
+   would start mirroring your manual trades to your followers, something nobody asked for. Only the
+   bot-agnostic pieces are reused (validProposal, the PENDING_BUY ledger, registerContract, closeContract,
+   adoptBought, releaseQuote), so a manual contract lands in the Activity Log and moves the balance exactly
+   like a bot's does and nothing else changes behaviour. A one-off proposal id is refused at buy time on the
+   Options API session, which is why the quote stream is opened with subscribe:1 and forgotten afterwards. */
+const MT_OPEN = new Map();     // contract id -> this desk's own open-contract card
+const MT_WATCH_MS = 15 * 60 * 1000;    // the desk stops chasing a settlement it cannot read after this
+const MT_KEEP_MS = 3 * 60 * 1000;   // settled cards left on the panel before the Close link is the only way off the desk
+let mtReconBusy = false, mtReconAt = 0;
+function mtCur(){ return (state.account && state.account.currency) || "USD"; }
+function mtSideNow(){ return mtSide(mt.side === 1 ? 1 : 0, state.digits.slice(-mt.win)); }
+async function mtPlace(){
+  if (mt.placing){ toast("The desk is still waiting on Deriv for the order you pressed.", "warn"); return; }
+  if (!api.connected || !state.account){ mt.err = "Sign in first — there is no Deriv session to place this order on."; renderManual(); return; }
+  const side = mtSideNow(), bad = mtBarErr(side);
+  if (bad){ mt.err = bad; renderManual(); return; }
+  const lim = mtStkCap();
+  if (mt.stake < lim.lo || mt.stake > lim.hi){
+    mt.err = "This market sells " + side.name + " between " + fmt(lim.lo, 2) + " and " + fmt(lim.hi, 2) + " " + mtCur() + ".";
+    renderManual(); return;
+  }
+  const sym = state.symbol;
+  const plan = { source: "Manual", type: side.type, barrier: mtBar(), stake: mt.stake, duration: mt.len,
+    unit: mt.unit, symbol: sym, label: side.name, manual: true };
+  const bkey = buyKeyOf(plan, sym);
+  const earlier = PENDING_BUY.get(bkey);
+  if (earlier && Date.now() - earlier.at < BUY_DEDUP_MS){
+    mt.err = "An earlier order of this exact contract went out on a line that dropped before Deriv answered it. " +
+      "It is not sent twice — reading your portfolio now.";
+    renderManual(); mtReconcile(); return;
+  }
+  mt.placing = true; mt.err = ""; mt.note = "Quoting " + side.name + " on " + symShort(sym, sym) + "…";
+  renderManual();
+  let first = null;
+  try {
+    /* subscribe:1, because the Options API session refuses a one-off proposal id at buy time. */
+    first = await api.subscribe(mtReq(side, mt.stake, true), () => {}, undefined, { hot: true });
+    const pr = first && first.proposal;
+    if (!validProposal(pr)) throw noProposalErr(plan, sym, pr);
+    mt.note = "Buying at " + fmt(num(pr.ask_price), 2) + " " + mtCur() + "…"; renderManual();
+    markBuySent(bkey, null, plan, sym, pr);
+    let buy;
+    try {
+      buy = (await api.send({ buy: pr.id, price: pr.ask_price }, undefined, { hot: true })).buy;
+      clearBuyMarkSafe(bkey);
+    } catch(e){ buyMarkAnswered(bkey, e); throw e; }
+    releaseQuote(first); first = null;
+    if (!buy || !buy.contract_id){
+      const e = new Error("Deriv took the buy but sent no contract id — check the open positions on the account before pressing again");
+      e.code = "InvalidResponse"; throw e;
+    }
+    mtBook(buy, plan, side);
+  } catch(e){
+    releaseQuote(first);
+    mt.placing = false; mt.note = "";
+    mt.err = apiHuman(e);
+    toast("Manual order: " + apiHuman(e), "error", 8000);
+    renderManual();
+    if (PENDING_BUY.has(bkey)) mtReconcile();   // silence proves nothing — the ledger decides, not a guess
+  }
+}
+function mtBook(buy, plan, side){
+  const stake = num(buy.buy_price) || plan.stake;
+  const entry = { t: Date.now(), source: "Manual", symbol: plan.symbol,
+    type: plan.type + (plan.barrier === undefined || plan.barrier === null ? "" : " " + plan.barrier),
+    stake: stake, entry: "", exit: "", digit: "—", result: "OPEN", profit: 0, id: buy.contract_id };
+  activity.push(entry);
+  ACT_OPEN.push(entry);   // actBook() books this row exactly once, when it stops being OPEN
+  const pos = { plan, entry, contractId: buy.contract_id, stake: stake,
+    ratio: num(buy.payout) / Math.max(stake, 0.01) };
+  registerContract(null, pos);
+  const rec = { id: String(buy.contract_id), entry, pos, plan, name: side ? side.name : plan.label,
+    cur: mtCur(), buyPrice: stake, payout: num(buy.payout), spot: num(buy.current_spot) || null,
+    reqId: null, subId: null, c: null, timer: null, tries: 0, done: false, why: "", born: Date.now(),
+    deadline: Date.now() + MT_WATCH_MS, sellable: false, sell: null, remain: "" };
+  MT_OPEN.set(rec.id, rec);
+  mt.placing = false; mt.note = ""; mt.err = "";
+  renderActivity(); renderSummary();
+  toast("Bought " + rec.name + " · " + fmt(stake, 2) + " " + rec.cur + " · contract " + rec.id, "success");
+  renderManual();
+  mtWatch(rec);
+}
+/* What one proposal_open_contract push tells us. Every field is read the way the schema names it on both the
+   new Options API and the classic one, so an older host still paints. */
+function mtIngest(rec, c){
+  const e = rec.entry;
+  const sp = c.current_spot_display_value ?? c.current_spot ?? c.tick_display_value ?? c.current_spot;
+  if (sp !== undefined && sp !== null && sp !== "") rec.spot = num(sp);
+  const en = c.entry_spot_display_value || c.entry_spot || c.entry_tick_display_value || c.entry_tick;
+  if (en && e && e.result === "OPEN") e.entry = en;
+  rec.sell = (c.sell_price === undefined || c.sell_price === null || c.sell_price === "") ? rec.sell : num(c.sell_price);
+  rec.sellable = c.is_valid_to_sell === 1 || c.is_valid_to_sell === true;
+  rec.value = (c.contract_value === undefined || c.contract_value === null) ? rec.value : num(c.contract_value);
+  rec.profitNow = (c.profit === undefined || c.profit === null) ? rec.profitNow : num(c.profit);
+  /* Deriv answers the countdown two ways: display_value.remaining_time is already a formatted string
+     ("0:04:33", or "5 ticks" on a tick contract) and remaining_time is the raw seconds. The card prints
+     whichever it was given, so the unit is never appended to a string that already has one. */
+  const rt = c.display_value && c.display_value.remaining_time;
+  if (rt) rec.remain = String(rt);
+  else if (c.remaining_time !== undefined && c.remaining_time !== null && c.remaining_time !== ""){
+    const sec = Math.max(0, Math.round(num(c.remaining_time)));
+    rec.remain = sec >= 60 ? Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0") : sec + "s";
+  }
+  rec.payoutLive = num(c.payout) || rec.payoutLive || rec.payout;
+}
+function mtWatch(rec){
+  if (rec.done) return;
+  if (!api.connected){ mtRetry(rec, 2500); return; }
+  rec.tries++;
+  api.subscribe({ proposal_open_contract: 1, contract_id: num(rec.id), subscribe: 1 }, msg => {
+    const c = msg && msg.proposal_open_contract;
+    if (!c || rec.done) return;
+    rec.c = c;
+    if (msg.req_id) rec.reqId = msg.req_id;
+    if (msg.subscription && msg.subscription.id) rec.subId = msg.subscription.id;
+    mtIngest(rec, c);
+    if (c.is_sold || c.status === "sold"){ mtSettle(rec, c); return; }
+    mtPaintOpens();
+  }, undefined, { hot: true }).catch(err => {
+    if (rec.done) return;
+    /* Deriv's own bullet: never retry-loop a refused request. A limit-shaped answer waits out the budget;
+       a genuine refusal (bad id, no permission) is said once and the row keeps its OPEN log entry. */
+    if (paceIsThrottle(err)){ mtRetry(rec, paceIsRate(err) ? Math.min(20000, Math.max(4000, paceCoolMs(api.prop) + 1000)) : 4000); return; }
+    /* Not limit-shaped, so Deriv is saying it will not show this contract. Repeating it fast is exactly what
+       the docs warn against, so the refusal is written on the card and re-asked on the same doubling clock the
+       bots use; mtRetry ends the chase at the watch deadline rather than looping on an answer that never changes. */
+    if (Date.now() > rec.deadline){ rec.done = true; rec.why = apiHuman(err); mtOff(rec); mtPaintOpens(); renderManual(); return; }
+    mtRetry(rec, failBackoff(rec.tries), apiHuman(err));
+  });
+}
+function mtRetry(rec, ms, why){
+  if (rec.done) return;
+  if (why) rec.why = why;
+  if (Date.now() > rec.deadline){ rec.why = rec.why || "Deriv never answered for this contract"; rec.done = true; mtOff(rec); mtPaintOpens(); return; }
+  if (rec.timer) clearTimeout(rec.timer);
+  rec.timer = setTimeout(() => { rec.timer = null; mtWatch(rec); }, Math.max(1500, ms));
+}
+function mtOff(rec){
+  if (rec.timer) clearTimeout(rec.timer);
+  rec.timer = null;
+  if (rec.reqId) api.drop(rec.reqId);
+  if (rec.subId) api.send({ forget: rec.subId }).catch(() => {});
+  rec.reqId = null; rec.subId = null;
+}
+function mtSettle(rec, c){
+  if (rec.done) return;
+  rec.done = true;
+  mtOff(rec);
+  const e = rec.entry;
+  const won = c.status === "won" || (c.status === "sold" && num(c.profit) > 0);
+  const ex = c.exit_spot_display_value || c.exit_spot || c.exit_tick_display_value || c.exit_tick;
+  if (e.result === "OPEN"){
+    e.exit = ex || (rec.spot !== null ? String(rec.spot) : e.exit);
+    e.digit = String(e.type || "").indexOf("DIGIT") === 0 ? lastDigitChar(e.exit) : "—";
+    e.result = won ? "WON" : "LOST";
+    e.profit = num(c.profit);
+    e.closedAt = Date.now();
+  }
+  forgetContract(rec.pos.contractId);   // STOP's sweep and the desk count both stop seeing it
+  const ba = c.balance_after;
+  applyBalanceAfter({ virtual: false, balanceAfter: (ba === undefined || ba === null || !Number.isFinite(Number(ba))) ? null : Number(ba) });
+  playCash(won);
+  renderActivity(); renderSummary();
+  toast(rec.name + " · contract " + rec.id + " " + (won ? "WON " : "LOST ") + fmtS(num(c.profit)) + " " + rec.cur, won ? "success" : "error");
+  mtPaintOpens(); renderManual();
+}
+/* Sell at Deriv's quoted exit price. closeContract carries the contract id as a NUMBER (Round 128) and keeps
+   its own `closing` flag on the OPEN_CONTRACTS record, so a double press cannot send two sells. */
+async function mtSell(id){
+  const rec = MT_OPEN.get(String(id));
+  if (!rec || rec.done) return;
+  const tracked = OPEN_CONTRACTS.get(String(id));
+  if (!tracked || !contractLive(tracked)){ mt.err = "That contract is no longer on the market."; renderManual(); return; }
+  const ok = await closeContract(tracked).catch(() => false);
+  if (ok){
+    mt.note = "Sell sent for contract " + id + " — Deriv books the exit price when the sold push lands.";
+    toast("Selling contract " + id + " at Deriv's market price", "info");
+  } else if (contractLive(tracked)){
+    mt.err = "Deriv would not sell contract " + id + " early — it settles at expiry.";
+  }
+  renderManual();
+}
+function mtForget(id){
+  const rec = MT_OPEN.get(String(id));
+  if (!rec) return;
+  if (!rec.done){ mt.err = "Contract " + id + " is still on the market — sell it, do not hide it."; renderManual(); return; }
+  MT_OPEN.delete(String(id));
+  mtPaintOpens();
+}
+/* The one case this page cannot answer by itself: the buy went out and the line dropped. A bot's run reads its
+   own marks through reconcileBuys; a manual mark has no run, so the desk reads the portfolio itself. An id on
+   Deriv that is in neither OPEN_CONTRACTS nor STRAY is adopted; nothing there means the order never became a
+   contract and the mark clears. */
+async function mtReconcile(){
+  if (mtReconBusy || !api.connected) return;
+  const mine = [];
+  PENDING_BUY.forEach(p => { if (!p.bot && Date.now() - p.at < BUY_DEDUP_MS) mine.push(p); });
+  if (!mine.length) return;
+  if (Date.now() - mtReconAt < 4000) return;
+  mtReconAt = Date.now(); mtReconBusy = true;
+  let rows = null, err = null;
+  try { const rp = await api.send({ portfolio: 1 }, undefined, { hot: true }); rows = (rp && rp.portfolio && rp.portfolio.contracts) || []; }
+  catch(e){ err = e; }
+  if (err){
+    if (!paceIsThrottle(err)){
+      mine.forEach(p => clearBuyMarkSafe(p.key));
+      mt.err = "Deriv would not give the portfolio (" + apiHuman(err) + "), so the unanswered order was not repeated and not adopted — check your open positions on the account page.";
+      renderManual();
+    }
+  } else {
+    let adopted = 0;
+    for (const p of mine){
+      const hit = rows.find(c => contractUnknown(String(c.contract_id)) && shapeIs(p, c));
+      if (!hit){ clearBuyMarkSafe(p.key); continue; }
+      adopted++;
+      mtAdopt(p, hit);
+    }
+    if (adopted) toast(adopted + " contract" + (adopted > 1 ? "s" : "") + " from an unanswered order was already live at Deriv — taken onto the desk, never bought twice", "warn", 8000);
+    else if (mine.length) mt.note = "";
+  }
+  mtReconBusy = false;
+  mtPaintOpens();
+}
+function mtAdopt(p, c){
+  const pos = adoptBought(p, c, null);   // pushes the log row, registers it, clears the ledger mark
+  const rec = { id: String(c.contract_id), entry: pos.entry, pos, plan: pos.plan, name: (p.plan && p.plan.label) || "",
+    cur: mtCur(), buyPrice: pos.stake, payout: num(c.payout), spot: null, reqId: null, subId: null, c: null,
+    timer: null, tries: 0, done: false, why: "", born: Date.now(), deadline: Date.now() + MT_WATCH_MS,
+    sellable: false, sell: null, remain: "", adopted: true };
+  MT_OPEN.set(rec.id, rec);
+  renderActivity(); renderSummary();
+  mtWatch(rec);
+}
+/* The desk's own open-contract cards — Deriv's running-trade strip: the contract, the live exit price, the
+   profit line and the sell button whenever Deriv says the contract is sellable. */
+function mtPrune(){
+  const gone = [];
+  MT_OPEN.forEach(rec => {
+    if (!rec.done) return;
+    if (Date.now() - (rec.entry.closedAt || rec.born) < MT_KEEP_MS) return;
+    gone.push(rec.id);
+  });
+  gone.forEach(id => MT_OPEN.delete(id));
+  return gone.length;
+}
+function mtOpenCard(rec){
+  const cur = rec.cur, e = rec.entry;
+  const live = !rec.done;
+  const pl = live ? (rec.profitNow === undefined || rec.profitNow === null ? rec.value : rec.profitNow) : e.profit;
+  const state = live ? "In progress" : (e.result === "WON" ? "Won" : "Lost");
+  const sell = live && rec.sellable && String(e.type || "").indexOf("DIGIT") !== 0;
+  const dig = String(e.type || "").indexOf("DIGIT") === 0;
+  return '<div class="mtop ' + (live ? "live" : (e.result === "WON" ? "won" : "lost")) + '">' +
+    '<div class="mtop-h"><b>' + dbotEsc(rec.name || e.type) + '</b>' +
+    '<span>' + symShort(e.symbol, e.symbol) + ' · ' + dbotEsc(e.type) + ' · contract ' + e.id + '</span>' +
+    '<span class="mtop-st">' + state + '</span></div>' +
+    '<div class="mtop-grid">' +
+    '<div><i>Buy price</i><b>' + fmt(rec.buyPrice, 2) + " " + cur + "</b></div>" +
+    '<div><i>Potential payout</i><b>' + fmt(rec.payoutLive || rec.payout, 2) + " " + cur + "</b></div>" +
+    '<div><i>Entry spot</i><b>' + (e.entry || "—") + "</b></div>" +
+    '<div><i>' + (live ? "Current spot" : "Exit spot") + '</i><b>' + (live ? (rec.spot === null ? "—" : fmtPrice(rec.spot)) : (e.exit || "—")) + "</b></div>" +
+    '<div><i>' + (live ? "Indicative exit" : "Profit / loss") + '</i><b class="' + (num(pl) >= 0 ? "up" : "down") + '">' + fmtS(num(pl)) + " " + cur + "</b></div>" +
+    (live ? '<div><i>Remaining</i><b>' + (rec.remain || "—") + "</b></div>" : "") +
+    "</div>" +
+    (rec.why ? '<div class="mtop-note">' + dbotEsc(rec.why) + "</div>" : "") +
+    (live ? (sell ? '<button class="mtop-sell" type="button" data-sell="' + rec.id + '">Sell at ' + fmt(num(rec.sell), 2) + " " + cur + "</button>"
+      : '<div class="mtop-note">' + (dig ? "A digit contract cannot be sold early on Deriv — it settles at expiry." : "Deriv has not offered an exit price for this contract yet.") + "</div>")
+      : '<button class="mtop-note link" type="button" data-forget="' + rec.id + '">Close this card</button>') +
+    "</div>";
+}
+function mtPaintOpens(){
+  const box = $("#mtOpens"); if (!box) return;
+  mtPrune();
+  const list = []; MT_OPEN.forEach(rec => list.push(rec));
+  list.sort((a, b) => b.born - a.born);
+  const open = list.filter(r => !r.done).length;
+  if (!list.length){
+    box.innerHTML = state.account ? '<div class="mtsess"><span>No contracts placed from this desk yet</span>' +
+      '<span>' + (api.connected ? (state.account.isVirtual ? "Demo account" : "Real account") : "Line down") + "</span></div>" : "";
+    return;
+  }
+  const won = list.filter(r => r.done && r.entry.result === "WON").length;
+  const pl = round2(list.reduce((s, r) => s + (r.done ? num(r.entry.profit) : num(r.profitNow || 0)), 0));
+  box.innerHTML = '<div class="mtsess"><span>' + open + " open · " + won + " won of " + list.length +
+    " card" + (list.length === 1 ? "" : "s") + "</span><span class=\"" + (pl >= 0 ? "up" : "down") + "\">" +
+    fmtS(pl) + " " + mtCur() + " this desk</span></div>" + list.map(mtOpenCard).join("");
+}
+function mtChDefault(){ return window.innerWidth <= 700 ? MT_CH_DEF_M : MT_CH_DEF; }
+function mtChMax(){
+  /* The desk sits in a scrolling page, so the ceiling follows the window: a chart taller than the screen
+     would push the ticket off the bottom and leave no way to shorten it again. */
+  return Math.max(MT_CH_MIN + 60, Math.min(760, (window.innerHeight || 800) - 170));
+}
+function mtChSet(px, persist){
+  const box = $("#mtChartBox"); if (!box) return;
+  mt.ch = clampInt(Math.round(px), MT_CH_MIN, mtChMax(), MT_CH_DEF);
+  box.style.setProperty("--mtchH", mt.ch + "px");
+  const read = $("#mtChPx"), dn = $("#mtChDown"), up = $("#mtChUp");
+  if (read) read.textContent = mt.ch + " px";
+  if (dn) dn.disabled = mt.ch <= MT_CH_MIN;
+  if (up) up.disabled = mt.ch >= mtChMax();
+  drawMtChart();
+  if (persist) mtSave();
+}
+function mtSave(){
+  try { store.set(MT_KEY, JSON.stringify({ i: mt.i, bar: mt.bar, win: mt.win, len: mt.len, unit: mt.unit,
+    stake: mt.stake, ch: mt.ch, side: mt.side, barP: mt.barP, barO: mt.barO, barT: mt.barT })); }
+  catch(e){}
+}
+function buildManual(){
+  const rings = $("#mtDigits");
+  if (!rings) return;
+  try {
+    const s = JSON.parse(store.get(MT_KEY) || "{}");
+    if (Number.isInteger(s.i) && s.i >= 0 && s.i < MT_FAMS.length) mt.i = s.i;
+    MT_FAMS.forEach(f => { if (f.bar && Number.isInteger(s.bar && s.bar[f.id]))
+      mt.bar[f.id] = clampInt(s.bar[f.id], f.bar.lo, f.bar.hi, f.bar.d); });
+    if ([50, 100, 250, 500, 1000].includes(+s.win)) mt.win = +s.win;
+    /* Round 148 keeps the ticket's shape. A ticket saved before the rebuild carried dur/dmin instead of
+       unit+len, so the old pair is still read and mapped onto the new fields. */
+    if (num(s.len) >= 1) mt.len = Math.round(num(s.len));
+    else if (MT_DUR_T.includes(+s.dur)) mt.len = +s.dur;
+    if (["t", "s", "m", "h", "d"].indexOf(s.unit) >= 0) mt.unit = s.unit;
+    if (num(s.stake) >= 0.35) mt.stake = round2(num(s.stake));
+    if (s.side === 0 || s.side === 1) mt.side = s.side;
+    MT_FAMS.forEach(f => {
+      if (f.bar && f.bar.kind === "price"){
+        if (num(s.barP && s.barP[f.id]) > 0) mt.barP[f.id] = round2(num(s.barP[f.id]));
+        if (num(s.barO && s.barO[f.id]) !== 0) mt.barO[f.id] = num(s.barO[f.id]);
+        if (s.barT && (s.barT[f.id] === "abs" || s.barT[f.id] === "rel")) mt.barT[f.id] = s.barT[f.id];
+      }
+    });
+    /* The height the grip last left the chart at, else the shorter default on a phone. */
+    if (num(s.ch) >= MT_CH_MIN) mt.ch = Math.round(num(s.ch));
+    else mt.ch = mtChDefault();
+  } catch(e){ /* a half-written ticket falls back to the defaults */ }
+  MT_FAMS.forEach(f => {                 // a fresh barrier defaults to a sensible distance from the spot
+    if (f.bar && f.bar.kind === "price"){
+      if (mt.barT[f.id] !== "abs" && mt.barT[f.id] !== "rel") mt.barT[f.id] = "rel";   // num("abs") is 0 — the choice is a string, not a number
+      if (!num(mt.barO[f.id])) mt.barO[f.id] = f.id === "tn" ? 20 : 3;
+    }
+  });
+  if (mtFam().bar && mtFam().bar.kind === "digit") mt.unit = "t";   // Deriv sells digits in ticks only
+  mtFit();                                                            // a restored ticket must land inside the caps, not on a stale length
+  rings.innerHTML = Array.from({ length: 10 }, (_, i) =>
+    '<div class="mtd" id="mtd_' + i + '"><svg viewBox="0 0 60 60" aria-hidden="true">' +
+    '<circle class="trk" cx="30" cy="30" r="26"/>' +
+    '<circle class="prg" cx="30" cy="30" r="26" transform="rotate(69 30 30)" stroke-dasharray="0 ' +
+    MT_RING_C.toFixed(1) + '"/></svg><b>' + i + '</b><span id="mtdp_' + i + '">—</span><i class="mtcaret"></i></div>').join("");
+  $("#mt_win").value = String(mt.win);
+  $("#mt_stake").value = mt.stake.toFixed(2);
+  /* The two direction tabs choose the side (Deriv's trade_type_tabs); the order itself goes out from the one
+     Purchase button, so picking a side can never spend money by itself. */
+  const pick = d => { mt.side = d; mt.err = ""; mtSave(); renderManual(); };
+  $("#mtBuyA").addEventListener("click", () => pick(0));
+  $("#mtBuyB").addEventListener("click", () => pick(1));
+  const move = d => { mt.i = (mt.i + d + MT_FAMS.length) % MT_FAMS.length; mtFit(); mtSave(); renderManual(); };
+  $("#mtPrev").addEventListener("click", () => move(-1));
+  $("#mtNext").addEventListener("click", () => move(1));
+  $("#mtLearn").addEventListener("click", () => { mt.learn = !mt.learn; renderManual(); });
+  $("#mt_win").addEventListener("change", e => { mt.win = clampInt(e.target.value, 50, 1000, 100); mtSave(); renderManual(); });
+  $("#mt_dur").addEventListener("change", e => {
+    const c = mtCap();
+    mt.len = clampInt(e.target.value, c.lo, c.hi, c.lo);
+    e.target.value = String(mt.len);
+    mtSave(); renderManual();
+  });
+  $("#mtUnit").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || b.dataset.u === mt.unit) return;
+    mt.unit = b.dataset.u;
+    const c = mtCap();
+    if (mt.len < c.lo || mt.len > c.hi) mt.len = (MT_CHIPS[mt.unit] || []).find(v => v >= c.lo && v <= c.hi) || c.lo;
+    mtSave(); renderManual();
+  });
+  $("#mt_stake").addEventListener("change", e => { const lim = mtStkCap();
+    mt.stake = round2(clampFloat(e.target.value, lim.lo, lim.hi, lim.dft));
+    e.target.value = mt.stake.toFixed(2); mtSave(); renderManual(); });
+  $("#mtSymbol").addEventListener("change", e => { changeSymbol(e.target.value, { byUser: true }); mtCf(); renderManual(); });
+  $("#mtBarrier").addEventListener("click", e => {
+    const chip = e.target.closest(".mtchip"); if (!chip) return;
+    mt.bar[mtFam().id] = +chip.dataset.d; mtSave(); renderManual();
+  });
+  $("#mtBarType").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || b.dataset.b === (mt.barT[mtFam().id] || "abs")) return;
+    const f = mtFam();
+    if (b.dataset.b === "rel" && !num(mt.barO[f.id])) mt.barO[f.id] = f.id === "tn" ? 20 : 3;
+    if (b.dataset.b === "abs" && !num(mt.barP[f.id])) mt.barP[f.id] = mtBarrierFromSpot(f.id);
+    mt.barT[f.id] = b.dataset.b === "rel" ? "rel" : "abs";
+    mtSave(); renderManual();
+  });
+  $("#mtBarVal").addEventListener("change", e => {
+    mtBarSet(e.target.value); mtSave(); renderManual();
+  });
+  $("#mtDurChips").addEventListener("click", e => {
+    const chip = e.target.closest(".mtchip"); if (!chip) return;
+    mt.len = +chip.dataset.v; mtSave(); renderManual();
+  });
+  $("#mtStkChips").addEventListener("click", e => {
+    const chip = e.target.closest(".mtchip"); if (!chip) return;
+    mt.stake = round2(+chip.dataset.v); $("#mt_stake").value = mt.stake.toFixed(2); mtSave(); renderManual();
+  });
+  $("#mtOpens").addEventListener("click", e => {
+    const b = e.target.closest("[data-sell]"); if (b) { mtSell(b.dataset.sell); return; }
+    const d = e.target.closest("[data-forget]"); if (d) mtForget(d.dataset.forget);
+  });
+  $("#mtPurchase").addEventListener("click", () => { mtPlace(); });
+  /* The chart's own height. Three ways in, because a thin bar is easy to miss and can end up behind the pinned
+     run bar: the strip under the chart, the bottom edge of the chart itself, and the buttons in its head. The
+     caption counts the pixels while you drag, and the head shows the height it settled on. Only the desk's own
+     ticket remembers the choice. */
+  const grip = $("#mtGrip"), gTxt = $("#mtGripTxt"), cvEl = $("#mtChart"), MT_EDGE = 14;
+  ["mtChUp", "mtChDown", "mtChReset"].forEach(id => {
+    const b = $("#" + id); if (!b) return;
+    b.addEventListener("click", () => mtChSet(id === "mtChUp" ? mt.ch + 40 : id === "mtChDown" ? mt.ch - 40
+      : mtChDefault(), true));
+  });
+  if (grip && cvEl){
+    let drag = null;
+    const nearEdge = y => y > cvEl.getBoundingClientRect().bottom - MT_EDGE;
+    const start = y => { drag = { y: y, h: cvEl.clientHeight || mt.ch }; grip.classList.add("busy"); };
+    const move = y => {
+      if (!drag) return;
+      mtChSet(drag.h + (y - drag.y), false);
+      if (gTxt) gTxt.textContent = mt.ch + " px";
+    };
+    const drop = () => {
+      if (!drag) return;
+      drag = null; grip.classList.remove("busy");
+      if (gTxt) gTxt.textContent = "drag to resize";
+      mtSave();
+    };
+    const grab = (el, e) => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch(x){} return true; };
+    grip.addEventListener("pointerdown", e => { if (grab(grip, e)) start(e.clientY); });
+    grip.addEventListener("pointermove", e => move(e.clientY));
+    grip.addEventListener("pointerup", drop);
+    grip.addEventListener("pointercancel", drop);
+    cvEl.addEventListener("pointerdown", e => { if (nearEdge(e.clientY) && grab(cvEl, e)) start(e.clientY); });
+    cvEl.addEventListener("pointermove", e => {
+      if (drag) return move(e.clientY);
+      cvEl.classList.toggle("edge", nearEdge(e.clientY));
+    });
+    cvEl.addEventListener("pointerup", drop);
+    cvEl.addEventListener("pointercancel", drop);
+    cvEl.addEventListener("pointerleave", () => cvEl.classList.remove("edge"));
+    grip.addEventListener("dblclick", () => mtChSet(mtChDefault(), true));
+    grip.addEventListener("keydown", e => {
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      e.preventDefault(); mtChSet(mt.ch + (e.key === "ArrowUp" ? 24 : -24), true);
+    });
+  }
+  mtChSet(mt.ch, false);
+  window.addEventListener("resize", () => { if (!$("#mtChartBox").hidden) mtChSet(mt.ch, false); });
+  renderManual();
+}
+/* The barrier section. A digit family gets Deriv's digit row; a price family gets the two-part control
+   DTrader shows — the barrier_type_selector (absolute price or +/- offset in ticks) over a number box —
+   because HIGHER/LOWER and TOUCH/NO TOUCH are sold both ways. */
+function mtBuildBarrier(f){
+  const sec = $("#mtBarrierSec"), row = $("#mtBarrier"), pr = $("#mtBarRow"), lab = $("#mtBarLab"), errEl = $("#mtBarErr");
+  if (!f.bar){ sec.hidden = true; return; }
+  sec.hidden = false;
+  if (f.bar.kind === "digit"){
+    row.hidden = false; pr.hidden = true;
+    lab.textContent = "Barrier digit";
+    const on = mt.bar[f.id], chips = [];
+    for (let d = f.bar.lo; d <= f.bar.hi; d++)
+      chips.push('<button type="button" class="mtchip' + (d === on ? " on" : "") + '" data-d="' + d + '">' + d + "</button>");
+    row.innerHTML = chips.join("");
+    row.title = f.id === "md" ? "The digit the closing tick is compared with"
+      : "OVER wins on every digit above this one, UNDER on every digit below it";
+    return;
+  }
+  row.hidden = true; row.innerHTML = ""; pr.hidden = false;
+  lab.textContent = f.id === "tn" ? "Barrier (price to touch)" : "Barrier";
+  const kind = mt.barT[f.id] || "abs", rel = kind === "rel";
+  Array.prototype.forEach.call($("#mtBarType").querySelectorAll("button"), b => b.classList.toggle("on", b.dataset.b === kind));
+  const inp = $("#mtBarVal"), spot = mtSpot();
+  /* Never overwrite the box while the user is typing in it — that is how a decimal point gets eaten. */
+  if (document.activeElement !== inp)
+    inp.value = rel ? (num(mt.barO[f.id]) ? String(num(mt.barO[f.id])) : "")
+      : (num(mt.barP[f.id]) ? num(mt.barP[f.id]).toFixed(mtPip()) : "");
+  inp.placeholder = rel ? "+5" : (spot === null ? "0.00" : fmtPrice(spot));
+  $("#mtBarHint").textContent = rel ? "ticks from the spot" : (spot === null ? "waiting for ticks" : "spot " + fmtPrice(spot));
+  inp.title = rel ? "How far from the current spot the barrier sits, in ticks (1 tick = " +
+    Math.pow(10, -mtPip()).toFixed(mtPip()) + "). Sign decides the side." : "An absolute price on this market's scale";
+}
+/* The barrier error line, shown under the box while the ticket is open. */
+function mtPaintBarErr(f, side){
+  const el = $("#mtBarErr"); if (!el) return;
+  const bad = f.bar && f.bar.kind === "price" && mt.side !== null ? mtBarErr(side) : "";
+  el.hidden = !bad;
+  el.className = "mtbar mterr" + (bad ? "" : " hidden");
+  el.innerHTML = bad ? "&#9888; " + dbotEsc(bad) : "";   // cleared, not merely hidden — a stale line reads as the current one
+}
+/* Deriv's duration picker: the unit row (a unit Deriv does not sell for this contract is shown disabled, the
+   way DTrader greys it), the number clamped by min/max_contract_duration, and the quick chips under it. */
+function mtPaintDur(){
+  const f = mtFam(), us = mtUnits(), c = mtCap(), row = $("#mtUnit"), inp = $("#mt_dur"), chips = $("#mtDurChips");
+  row.innerHTML = String(f.units || "t").split("").map(u => {
+    const ok = us.indexOf(u) >= 0;
+    return '<button type="button" class="' + (u === mt.unit ? "on" : "") + '"' + (ok ? "" : " disabled") +
+      ' data-u="' + u + '" title="' + (MT_UNIT_LAB[u] || u) + (ok ? "" : " — Deriv does not sell this contract in " + (MT_UNIT_LAB[u] || u) + " on this market") + '">' +
+      u.toUpperCase() + "</button>";
+  }).join("");
+  inp.min = c.lo; inp.max = c.hi;
+  if (document.activeElement !== inp) inp.value = String(mt.len);
+  inp.title = "Contract length in " + (MT_UNIT_LAB[mt.unit] || "ticks") + " — Deriv allows " + c.lo + " to " + c.hi;
+  $("#mtDurLim").textContent = "Deriv sells " + c.lo + "–" + c.hi + " " + (MT_UNIT_LAB[mt.unit] || "");
+  const quick = (MT_CHIPS[mt.unit] || []).filter(v => v >= c.lo && v <= c.hi);
+  chips.innerHTML = quick.map(v => '<button type="button" class="mtchip' + (v === mt.len ? " on" : "") +
+    '" data-v="' + v + '">' + v + "</button>").join("");
+  chips.hidden = quick.length < 2;
+}
+/* The stake row: Deriv's own min/max/default come from the contracts_for answer for this contract. */
+function mtPaintStake(){
+  const f = mtFam(), lim = mtStkCap(), inp = $("#mt_stake"), chips = $("#mtStkChips");
+  inp.min = lim.lo; inp.max = lim.hi; inp.step = 0.05;
+  if (document.activeElement !== inp) inp.value = mt.stake.toFixed(2);
+  inp.title = "Stake per contract — this market sells " + fmt(lim.lo, 2) + " to " + fmt(lim.hi, 2) + " " + mtCur() +
+    (lim.dft ? " (Deriv's default " + fmt(lim.dft, 2) + ")" : "");
+  $("#mtStkLim").textContent = fmt(lim.lo, 2) + "–" + fmt(lim.hi, 2);
+  const quick = (MT_STK[f.id] || MT_STK.rf).filter(v => v >= lim.lo && v <= lim.hi);
+  chips.innerHTML = quick.map(v => '<button type="button" class="mtchip' + (v === mt.stake ? " on" : "") +
+    '" data-v="' + v + '">' + v + "</button>").join("");
+  chips.hidden = quick.length < 2;
+}
+function renderManual(){
+  const panel = $("#tab_manual"); if (!panel) return;
+  const f = mtFam(), bar = mtBar();
+  const hdrSel = $("#symbolSelect"), mtSel = $("#mtSymbol");
+  if (hdrSel && mtSel && mtSel.options.length !== hdrSel.options.length) mtSel.innerHTML = hdrSel.innerHTML;
+  if (mtSel){ mtSel.value = state.symbol; if (mtSel.selectedIndex < 0) mtSel.selectedIndex = 0; }
+  const opt = mtSel && mtSel.options[mtSel.selectedIndex];
+  $("#mtMarket").textContent = opt ? opt.textContent : symShort(state.symbol, state.symbol);
+  $("#mtMarket").title = (opt && opt.title) || state.symbol;
+  const cur = (state.account && state.account.currency) || "USD";
+  $("#mtCur").textContent = cur;
+  const n = state.prices.length;
+  if (n){
+    const q = state.prices[n - 1].q;
+    $("#mtPrice").textContent = fmtPrice(q);
+    if (n > 1){
+      const d = q - state.prices[n - 2].q, dp = Math.min(4, Math.max(2, state.pipSize));
+      $("#mtDelta").textContent = "· " + fmt(Math.abs(d), dp) + " (" + fmt(Math.abs(d) / Math.max(q, 1e-9) * 100, 2) + "%)";
+      $("#mtDir").textContent = d >= 0 ? "▲" : "▼";
+      $("#mtDir").className = "mtmk-dir " + (d >= 0 ? "up" : "down");
+    } else { $("#mtDelta").textContent = ""; $("#mtDir").textContent = ""; }
+  } else { $("#mtPrice").textContent = "—"; $("#mtDelta").textContent = ""; $("#mtDir").textContent = ""; }
+  /* the rings — the same last digits every digit bot in this app reads. Round 145: a direction contract is
+     not decided by digits, so under Rise / Fall this slot becomes the price chart instead. */
+  const digs = state.digits.slice(-mt.win);
+  const rf = mtIsRf();
+  $("#mtDigits").hidden = rf;
+  $("#mtChartBox").hidden = !rf;
+  if (rf){
+    drawMtChart();
+    const seen = Math.min(state.prices.length, mt.win);
+    $("#mtWinText").textContent = seen > 1
+      ? (mtIsTime() ? "1-minute candles" : "Tick line") + " over the last " + seen + " ticks · " +
+        state.tickCount + " ticks this session"
+      : "Seeding ticks…";
+  } else {
+  const counts = new Array(10).fill(0); digs.forEach(d => counts[d]++);
+  const pcts = counts.map(c => c / Math.max(digs.length, 1) * 100);
+  const rank = pcts.map((p, i) => i).sort((x, y) => pcts[y] - pcts[x] || x - y);
+  const last = state.digits[state.digits.length - 1];
+  const enough = digs.length >= 10;
+  for (let i = 0; i < 10; i++){
+    const el = $("#mtd_" + i); if (!el) continue;
+    const cls = ["mtd"];
+    if (enough && i === rank[0]) cls.push("hot");
+    else if (enough && i === rank[9]) cls.push("cold");
+    if (i === last) cls.push("cur");
+    el.className = cls.join(" ");
+    el.querySelector(".prg").setAttribute("stroke-dasharray",
+      (digs.length ? MT_RING_C * Math.min(pcts[i], 100) / 100 : 0).toFixed(1) + " " + MT_RING_C.toFixed(1));
+    $("#mtdp_" + i).textContent = digs.length ? fmt(pcts[i], 1) + "%" : "—";
+    el.title = "Digit " + i + " — " + counts[i] + " of " + digs.length + " ticks (" + fmt(pcts[i], 1) +
+      "%, expected 10%)" + (i === last ? " · the current digit" : "") +
+      (enough && i === rank[0] ? " · hottest" : enough && i === rank[9] ? " · coldest" : "");
+  }
+  $("#mtWinText").textContent = digs.length
+    ? "Last digits of the last " + digs.length + " ticks · " + state.tickCount + " ticks this session"
+    : "Seeding ticks…";
+  }
+  /* the ticket: the account badge, the sections, Deriv's contract-details block, then the one Purchase press */
+  const acct = state.account;
+  const badge = $("#mtBadge");
+  badge.className = "mth-badge " + (acct ? (acct.isVirtual ? "demo" : "real") : "off");
+  badge.textContent = !acct ? "Sign in to trade" : !api.connected ? "Line down"
+    : (acct.isVirtual ? "Demo account" : "REAL account") + " · " + cur;
+  const shape = f.id + "|" + (bar === null ? "" : bar) + "|" + (mt.learn ? 1 : 0) + "|" + mt.unit + "|" +
+    state.symbol + "|" + (mt.cfSym === state.symbol && mt.cf ? 1 : 0);
+  if (shape !== mt.builtShape){
+    mt.builtShape = shape;
+    $("#mtTypeName").textContent = f.name;
+    $("#mtTypeIco").innerHTML = MT_IC[f.ico];
+    $("#mtLearnText").innerHTML = f.learn;
+    $("#mtLearnText").hidden = !mt.learn;
+    mtBuildBarrier(f);
+    mtPaintDur();
+    mtPaintStake();
+  }
+  const A = mtSide(0, digs), B = mtSide(1, digs);
+  const sel = mt.side === 1 ? B : A;
+  const paint = (si, t, nameEl, icoEl, payEl, btnEl) => {
+    $(nameEl).textContent = t.name;
+    $(icoEl).innerHTML = MT_IC[t.ico];
+    $(payEl).textContent = fmt(t.payout, 2) + " " + cur;
+    const btn = $(btnEl);
+    btn.classList.toggle("on", (mt.side === 1 ? 1 : 0) === si);
+    btn.title = t.name + " · " + t.type + (bar === null ? "" : " " + bar) + " · " + mtLenLab() +
+      " · stake " + fmt(mt.stake, 2) + " " + cur + " · pays " + fmt(t.pay, 2) +
+      "× (" + (t.live ? "Deriv's live quote" : "theoretical at this terminal's measured hold") + ")" +
+      ((mt.side === 1 ? 1 : 0) === si ? " — this is the contract Purchase sends" : " — press to choose this side");
+  };
+  paint(0, A, "#mtNameA", "#mtIcoA", "#mtPayA", "#mtBuyA");
+  paint(1, B, "#mtNameB", "#mtIcoB", "#mtPayB", "#mtBuyB");
+  /* Deriv's contract details, taken from the proposal it just priced for exactly this shape. With basis
+     "stake" the buy price IS the stake, so the payout and the profit line both come from Deriv's own numbers. */
+  const q = mt.pays.get(mtPayKey(sel, bar));
+  const ask = round2(mt.stake);
+  const payv = q ? q.payout : sel.payout;
+  const prof = round2(payv - ask);
+  const roi = ask > 0 ? round2(prof / ask * 100) : 0;
+  $("#mtQuote").innerHTML = '<div class="mtqt-row"><span>Buy price</span><b>' + fmt(ask, 2) + " " + cur + "</b></div>" +
+    '<div class="mtqt-row"><span>Payout</span><b>' + fmt(payv, 2) + " " + cur + "</b></div>" +
+    '<div class="mtqt-row"><span>Net Profit</span><b class="' + (prof >= 0 ? "up" : "down") + '">' + fmtS(prof) + " " + cur + "</b></div>" +
+    '<div class="mtqt-row big"><span>Return</span><b>' + fmt(roi, 2) + "%</b></div>" +
+    '<div class="mtqt-row"><span>' + (mtIsTime() ? "Exit at" : "Contract ends") + '</span><b>' + dbotEsc(mtLenLab()) + "</b></div>" +
+    '<div class="mtqt-row"><span>Quote</span><b>' + (q ? "Deriv, " + Math.round((Date.now() - q.at) / 1000) + "s ago" : "theoretical") + "</b></div>";
+  const bad = f.bar && f.bar.kind === "price" ? mtBarErr(sel) : "";
+  const pur = $("#mtPurchase");
+  pur.disabled = !acct || !api.connected || mt.placing || !!bad;
+  pur.innerHTML = (mt.placing ? "Order in flight…" : "Purchase " + dbotEsc(sel.name)) +
+    '<span class="mtpur-sub" id="mtPurSub">' + (mt.placing ? dbotEsc(mt.note || "") :
+      bad ? dbotEsc(bad) : fmt(ask, 2) + " " + cur + " · " + dbotEsc(mtLenLab()) + " · " + (acct ? (acct.isVirtual ? "demo" : "REAL") : "signed out")) + "</span>";
+  const line = t => {
+    if (t.share === null) return "<b>" + t.name + "</b> · " + fmt(t.pay, 2) + "× · payout <b>" +
+      fmt(t.payout, 2) + " " + cur + "</b> — this market has not given enough " +
+      (mtIsTime() ? mtLenLab() + " runs yet for a read" : "ticks yet for a read") + ".";
+    const p = t.share * 100, good = p >= t.be;
+    return "<b>" + t.name + "</b> · " + fmt(t.pay, 2) + "× · payout <b>" + fmt(t.payout, 2) + " " + cur +
+      "</b> · <b>" + fmt(p, 1) + "%</b> of the last " + t.sample + " " + t.sampleLab + " won it · break-even " +
+      fmt(t.be, 1) + "% · EV <span class='" + (good ? "up" : "down") + "'>" + fmtS(t.ev) + " per 1.00</span>";
+  };
+  const quoted = A.live && B.live;
+  $("#mtRead").innerHTML =
+    (mt.err ? '<b class="down">' + dbotEsc(mt.err) + "</b><br>" : "") +
+    "<b>" + f.name + " · " + dbotEsc(sel.name) + "</b><br>" + line(A) + "<br>" + line(B) + "<br>" +
+    (quoted ? "Buy price and payout are Deriv's own quotes for this exact contract."
+      : "No live quote has come back for this shape yet, so the payout is theoretical — the real one is quoted when you press Purchase.") +
+    " " + (!acct ? "<b>Sign in and the desk becomes live.</b>"
+      : acct.isVirtual ? "<b>Purchase buys on your DEMO account.</b>"
+        : "<b>Purchase buys a REAL contract on your live account.</b>");
+  mtPaintBarErr(f, sel);
+  mtPaintOpens();
+  if (mtShapeKey() !== mt.wantShape){ mt.wantShape = mtShapeKey(); mtAsk(); }
+  if (!mt.cf && api.connected && state.account) mtCf();
+  if (!mtReconBusy && PENDING_BUY.size) mtReconcile();
+}
+
 function tabShownName(){
+
   const p = Array.prototype.find.call(document.querySelectorAll(".tabpanel"), (e) => e.classList.contains("show"));
   return p ? p.id.replace("tab_", "") : "";
 }
@@ -15135,6 +16677,7 @@ function init(){
     } else if (sigScan.on) syncReleaseFeeds();
     if (b.dataset.tab === "sync"){ renderBot(bot8); renderBot(bot9); }   // cards + charts + desk state (renderSync runs from those branches)
     if (b.dataset.tab === "eostrat") renderBot(bot10);
+    if (b.dataset.tab === "manual") renderManual();   // Round 144 — the desk repaints and re-prices on open
     if (b.dataset.tab === "differs") renderBot(bot12);   // Round 97 — the DIFFERS BOT card paints its window read on open
     if (b.dataset.tab === "rf") renderBot(bot3);   // the moved card + the desk header (renderRf runs from that branch)
     if (b.dataset.tab === "allinone"){ renderBot(bot5); renderAio(); aioStartTimer(); }
@@ -15182,7 +16725,7 @@ function init(){
     cv.addEventListener("mousemove", e => { const r = cv.getBoundingClientRect(); b._hover = { x: e.clientX - r.left, y: e.clientY - r.top }; drawBotChart(b); });
     cv.addEventListener("mouseleave", () => { b._hover = null; drawBotChart(b); });
   });
-  buildDist(); buildComps(); readSignalCfg(); renderGaugeZones();
+  buildDist(); buildComps(); readSignalCfg(); renderGaugeZones(); buildManual();
   // window buttons
   $$("#winBtns .wbtn").forEach(b => b.addEventListener("click", () => {
     $$("#winBtns .wbtn").forEach(x => x.classList.toggle("active", x === b));
@@ -15407,7 +16950,7 @@ function init(){
   $("#cashSound").addEventListener("change", saveSettings);
   $("#aiVoice").addEventListener("change", () => {
     saveSettings();
-    if ($("#aiVoice").checked) speak("Voice enabled. I will stay silent while trading and speak when a run finishes: take profit, stop loss, wins in a row, or when the sync bot detects a danger zone.", { interrupt: true, sticky: true });
+    if ($("#aiVoice").checked) speak("Voice enabled. I stay silent while trading and say only four things: analysing the market for you when a scan starts, danger zone detected when the entry is blocked, market found when it is clear, and the amount with take profit or stop loss when a run finishes.", { interrupt: true, sticky: true });
     else { try { speechSynthesis.cancel(); } catch(e){} $("#aiSpeechIcon").textContent = "💬"; }
   });
   // signals
