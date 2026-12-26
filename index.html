@@ -8460,13 +8460,17 @@ const BOT_STEP_MS = 500;
    Deriv Bot's normal one-contract-per-second pace instead of the old Round 87 zero gap. A contract that
    takes longer than a second to settle still waits for its own settlement first: this is a floor, never a
    licence to overlap runs. STOP cuts the wait short (see BaseBot.runGap). */
-const BOT_RUN_GAP_MS = 500;  /* this round ("INCREASE THE SPEED OF THE BOT"): floor halved, 1 s → 0.5 s. */
+const BOT_RUN_GAP_MS = 0;  /* Round 156 ("make the bots to run faster after every tick"): the fixed floor is gone —
+   the next order goes out the instant the previous contract has settled, so a 1-tick run opens on the very next
+   tick. Settlement still gates every entry: one contract is never open twice, and Deriv's budget/pace gate still
+   spaces the requests. A slow contract still waits for its own settlement first. */
 /* Round 119 (your rule: "wait for 1.5 sec after the last run in custom bot 11 hence its holding the
    contracts"): Bot 11 alone breathes 1.5 s AFTER its contract has settled, not 1 s after the buy. The old
    floor was measured from the buy, and since settlement itself takes longer than a second that gap was
    already spent — the next contract left the instant the previous one closed, which is what piled the
    open contracts up. Every other bot keeps BOT_RUN_GAP_MS from the buy (see BaseBot.runGapFrom). */
-const B11_RUN_GAP_MS = 500;  /* this round ("INCREASE THE SPEED OF THE BOT"): post-settlement wait cut 1.5 s → 0.5 s. */
+const B11_RUN_GAP_MS = 0;  /* Round 156: Bot 11 keeps its post-settlement anchor (contracts never stack) but no
+   longer sits out 0.5 s after the close — it asks for the next price the moment its contract has settled. */
 /* Round 92: BOT_STEP_MS is the pace of a bot that has NOTHING to wait for — an order has just settled and
    the next one goes out immediately, so this only bites on the HOLD path, where the bot is sitting on an
    unmet entry condition (Bot 11's AI-confidence floor is the one the user feels). The hold is re-read every
