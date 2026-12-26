@@ -407,6 +407,7 @@ input[type=checkbox]{width:auto;accent-color:var(--dv)}
 .runbar.on .rstate{color:var(--green)}
 .runbar .rmeta{margin-left:auto;display:flex;align-items:center;gap:12px;font:500 11px var(--mono);color:var(--dim);flex-wrap:wrap}
 .runbar .rmeta b{color:var(--text);font-weight:600}
+.runbar .retrynow{margin-left:8px;background:#f0a02c;color:#fff;border:0;box-shadow:none;padding:5px 10px;font:700 11px var(--font);border-radius:5px;cursor:pointer}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:8px;margin:10px 0}
 .stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .stat .k{font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
@@ -538,8 +539,11 @@ input[type=checkbox]{width:auto;accent-color:var(--dv)}
    error". Teal stays reserved for forward progress, so the bar cannot claim a step the bot did not take. */
 #runPop [data-phase="price"] .rpop-track span,#runPop [data-phase="conn"] .rpop-track span,#runPop [data-phase="reconnect"] .rpop-track span{width:8%;background:#f0a02c;animation:rpop-hold 1.1s ease-in-out infinite}
 #runPop [data-phase="error"] .rpop-track span{width:8%;background:#ff444f;animation:rpop-hold 1.1s ease-in-out infinite}
+#runPop [data-phase="paused"] .rpop-track span{width:8%;background:#c0272f;animation:rpop-hold 1.1s ease-in-out infinite}
 #runPop [data-phase="price"] #runPopStatusText,#runPop [data-phase="conn"] #runPopStatusText,#runPop [data-phase="reconnect"] #runPopStatusText{color:#8a5a00}
-#runPop [data-phase="error"] #runPopStatusText{color:#c0272f}
+#runPop [data-phase="error"] #runPopStatusText,#runPop [data-phase="paused"] #runPopStatusText{color:#c0272f}
+#runPopRetry{border:0;border-radius:0;background:#f0a02c;color:#fff;box-shadow:none;padding:8px 14px;font:700 12px var(--font);min-width:105px}
+#runPopRetry + .rpop-status{border-left:0}
 #runPop .rpop-disclaimer{background:white;font:9px/1.4 var(--font);text-align:center;color:#888;padding:5px 12px 10px;flex-shrink:0}
 /* Round 134 (user, 28 Nov): the BOT RUN tab. Pic 1 = the chooser of every bot, pic 2 = the run bar
    for the chosen bot with its status strip; tapping the strip pops the trade monitor. The floating
@@ -575,6 +579,8 @@ input[type=checkbox]{width:auto;accent-color:var(--dv)}
 #botRunBar [data-phase="error"] .brfill{width:8%;background:#ff444f;animation:rpop-hold 1.1s ease-in-out infinite}
 #botRunBar [data-phase="price"] #botRunStatusText,#botRunBar [data-phase="conn"] #botRunStatusText,#botRunBar [data-phase="reconnect"] #botRunStatusText{color:#8a5a00}
 #botRunBar [data-phase="error"] #botRunStatusText{color:#c0272f}
+#botRunBar [data-phase="paused"] #botRunStatusText{color:#c0272f}
+#botRunBar #botRunRetry{border:0;background:#f0a02c;color:#fff;box-shadow:none;padding:6px 12px;font:700 11px var(--font);border-radius:5px}
 #botRunBar .brnote{margin-top:10px;color:var(--muted);font-size:11px;text-align:center}
 @media(max-width:560px){
   #botBuilder .brpick select{min-width:0;height:42px;font-size:14px}
@@ -3771,6 +3777,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
       <span id="botRunStatusText">Bot is not running</span>
       <span class="brtrack" aria-hidden="true"><span class="brfill"></span><i></i><i></i><i></i></span>
     </button>
+    <button class="btn hidden" id="botRunRetry" type="button">RETRY NOW</button>
   </div>
   <div class="brnote">Live contract updates from Deriv. STOP requests an early close where available. Tap the status to open the trade monitor.</div>
 </div>
@@ -3889,6 +3896,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
     <div class="rpop-totals"><div class="rpop-total-note">Settled totals since Reset</div><div class="dgrid" id="runPopGrid"></div></div>
     <div class="rpop-footer">
       <button class="btn btn-green" id="runPopToggle" type="button">Run</button>
+      <button class="btn hidden" id="runPopRetry" type="button">RETRY NOW</button>
       <div class="rpop-status" id="runPopStatus" data-phase="idle"><div id="runPopStatusText" role="status" aria-live="polite">Bot is not running</div><div class="rpop-track" aria-hidden="true"><span></span><i></i><i></i><i></i></div></div>
     </div>
     <div class="rpop-disclaimer">Live contract updates from Deriv. STOP requests an early close where available.</div>
@@ -4169,7 +4177,7 @@ function paceCounted(r){
 function paceMake(label){
   return { label, cap: PACE_CAP, q: [], pump: null, pumpAt: 0, next: 0, nextBg: 0, coolUntil: 0,
     strikes: 0, clean: 0, sent: 0, held: 0, drops: 0, limits: 0, log: [], iMin: 0, iHour: 0, lastRefused: 0,
-    budget: PACE_MIN_BUDGET, cancelTimer: null };
+    budget: PACE_MIN_BUDGET, cancelTimer: null, lastCode: "", lastMsg: "", lastOkAt: 0 };
 }
 function paceReset(p){
   if (p.pump) clearTimeout(p.pump);
@@ -4182,6 +4190,7 @@ function paceReset(p){
   p.cap = PACE_CAP; p.next = 0; p.nextBg = 0; p.coolUntil = 0; p.strikes = 0; p.clean = 0;
   p.sent = 0; p.held = 0; p.drops = 0; p.limits = 0; p.log.length = 0; p.iMin = 0; p.iHour = 0;
   p.budget = PACE_MIN_BUDGET; p.lastRefused = 0;
+  p.lastCode = ""; p.lastMsg = ""; p.lastOkAt = 0;
 }
 /* Round 138 (your rule of 29 Nov: "never leave the bot stuck in HOLDING indefinitely"): paceReset() has
    existed since Round 103 and NOTHING ever called it. Deriv counts the proposal limit PER CONNECTION, so a
@@ -4254,6 +4263,37 @@ function paceIsConn(e){
    answer and still surfaces as an error. */
 const PACE_THROTTLE_CODES = /^(RateLimit|TooManyRequests|CommonRateLimit|ProcessTimeout|ServiceUnavaiable|ServiceUnavailable|Maintenance|InternalError|ServerError|ApiError|HttpError|UnknownError|InvalidProposal|ContractProposalNotFound|ProposalNotFound|Timeout|Disconnected|NetworkError)$/i;
 const PACE_THROTTLE_TEXT = /rate limit|too many|try again|please wait|request limit|exceeded|temporar|unavailable|maintenance|bad gateway|service.unavailable|503|504|timed? out|socket|connection|unknown contract proposal/i;
+/* Round 155: a refusal is read by its CODE first, not just by the word "rate limit". A closed market, a contract
+   this symbol does not offer or an empty balance cannot be waited out — retrying those forever is what kept
+   the card on "WAITING FOR PRICE · Deriv's limit" when the limit was never the reason. Permanent answers go to a
+   controlled SAFE PAUSE that names the code and waits for the trader's RETRY NOW; throttle-shaped answers hold
+   and retry exactly as before. */
+const PACE_PERMANENT_CODES = /^(MarketIsClosed|TradingIsDisabled|SymbolNotAvailable|InvalidSymbol|ContractUnavailable|UnsupportedContract|InvalidBarrier|BarrierNotAllowed|InsufficientBalance)$/i;
+const PACE_PERMANENT_TEXT = /market is closed|trading is disabled|contract (?:is )?not available|not available for (?:this|the) (?:symbol|market)|not offered|unsupported contract|not supported for this symbol|symbol is not available|insufficient balance/i;
+function paceIsPermanent(e){
+  return PACE_PERMANENT_CODES.test(String((e && e.code) || "")) || PACE_PERMANENT_TEXT.test(String((e && e.message) || ""));
+}
+function paceClass(e){
+  const c = String((e && e.code) || "");
+  if (c === "BotStopped" || c === "PaceSkip") return "other";
+  if (paceIsPermanent(e)) return "permanent";
+  if (paceIsThrottle(e)) return "throttle";
+  return "other";
+}
+function paceErrWords(e){
+  if (!e) return "no answer yet";
+  const c = String(e.code || "APIError"), m = String(e.message || "").replace(/\s+/g, " ").trim();
+  return c + (m ? " — " + m.slice(0, 120) : "");
+}
+function paceAgoWord(ts){
+  if (!ts) return "none yet";
+  const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
+  return s < 90 ? s + "s ago" : Math.round(s / 60) + " min ago";
+}
+function paceNextIn(p){
+  const left = paceLineFor(p, "hot", Date.now()) - Date.now();
+  return left > 0 ? Math.ceil(left / 1000) : 0;
+}
 function paceIsThrottle(e){
   return paceIsRate(e) || paceIsConn(e) ||
     PACE_THROTTLE_CODES.test(String((e && e.code) || "")) ||
@@ -4354,9 +4394,12 @@ function paceAsk(p, tier, maxWait, cancel, onHold){
     paceFlush(p, Date.now());
   });
 }
-function paceRefused(p){
+function paceRefused(p, err){
   const now = Date.now();
   p.limits++; p.strikes++; p.clean = 0; p.lastRefused = now;
+  /* Round 155: keep what Deriv actually said, so the hold read-out names the code and sentence instead of
+     guessing "rate limit" for every refusal. */
+  if (err){ p.lastCode = String(err.code || "APIError"); p.lastMsg = String(err.message || "").replace(/\s+/g, " ").slice(0, 200); }
   const cool = Math.min(PACE_COOL_MAX, PACE_COOL_MS * Math.pow(2, Math.min(p.strikes - 1, 3)));
   /* The cool-down belongs ONLY to coolUntil, which paceLineFor already folds into both tiers. Stamping it
      into the send-spacing too made the line monotonic, so an old long refusal kept holding the queue after
@@ -4377,6 +4420,7 @@ function paceRefused(p){
 }
 function paceAccepted(p){
   const now = Date.now();
+  p.lastOkAt = now;
   if (p.strikes){ p.strikes = 0; }
   else if (++p.clean >= PACE_RECOVER){
     p.clean = 0;
@@ -4433,7 +4477,7 @@ function paceHoldHook(bot){
         /* The slot arrived on its own: the episode is over, so its clock, its swap count and its watchdog go
            with it — otherwise the next one-second hold reads as a two-minute one and the run has spent its
            three swaps before it ever needed them. */
-        bot.holdSince = 0; bot.holdSwaps = 0; bot._holdLoud = 0; bot.holdKinds = { rate: 0, conn: 0 };
+        bot.holdSince = 0; bot.holdSwaps = 0; bot._holdLoud = 0; bot._lastSwapAt = 0; bot.holdKinds = { rate: 0, conn: 0 };
         renderBot(bot);   // the watchdog disarms itself on its next tick; killing it here would also kill the dead-socket dialler
       }
     }
@@ -4470,6 +4514,9 @@ class DerivAPI {
     this.hostIdx = 0; this.failCount = 0;
     this.otpProvider = null;   // account sessions: async () => fresh single-use session URL
     this.prop = paceMake("main");   // Round 103: one proposal budget per connection
+    /* Round 155: the last real answer Deriv gave to a price request, kept so every read-out can name the code,
+       the sentence and when the last price was accepted instead of calling every refusal "the limit". */
+    this.lastPriceOkAt = 0; this.lastRefusal = null;
     this.onConnect = () => {}; this.onDisconnect = () => {};
     /* Round 138 — what the socket is doing and what it has done, kept apart, because the three failures the
        trader sees look identical from the outside. `state` is the connection's own condition; `stats` counts
@@ -4623,6 +4670,7 @@ class DerivAPI {
     if (msg.error){
       const err = new Error(msg.error.message || "Unknown API error");
       err.code = msg.error.code || "APIError";
+      this.lastRefusal = { code: err.code, message: String(msg.error.message || ""), at: Date.now(), prop: !!h.prop };
       /* Round 138 (your rule: "monitor proposal errors, connection status and request-limit errors
          separately"): every refused answer is filed by KIND here, at the one place all replies pass, so a
          rate limit is never counted as a broken connection and a bad contract shape is never counted as
@@ -4632,14 +4680,19 @@ class DerivAPI {
       else if (!paceIsRate(err) && !paceIsConn(err)) this.stats.otherErrors++;
       if (h.prop){
         /* Round 103: the number that sets the pace is Deriv's, so it is learned here rather than guessed at
-           by whichever call site happened to be the unlucky one. Only a request's first reply counts. */
-        if (!h.settled){ if (paceIsRate(err)) paceRefused(this.prop); else paceAccepted(this.prop); }
-      }
+           by whichever call site happened to be the unlucky one. Only a request's first reply counts.
+           Round 155: the refusal is handed its actual error, and a permanent refusal (market closed, contract
+           not offered) is neither a rate cut nor clean traffic. */
+        if (!h.settled){
+          if (paceIsRate(err)) paceRefused(this.prop, err);
+          else if (!paceIsPermanent(err)) paceAccepted(this.prop);
+        }
+      } else if (paceIsRate(err)) paceRefused(this.prop, err);
       if (!h.settled){ h.settled = true; h.reject(err); }
       this.pending.delete(rid);
       return;
     }
-    if (h.prop && !h.settled) paceAccepted(this.prop);
+    if (h.prop && !h.settled){ paceAccepted(this.prop); this.lastPriceOkAt = Date.now(); }
     if (h.onUpdate) h.onUpdate(msg);
     if (!h.settled){ h.settled = true; h.resolve(msg); }
     if (!h.onUpdate) this.pending.delete(rid);
@@ -8680,13 +8733,15 @@ function tabBeatArm(){
    loop already obeys (running / busy / paceHeld / closing / api.connected), so it cannot disagree with what
    the bot is doing, and none of it decides a trade. */
 const PHASE_WORD = { connect: "CONNECTING", reconnect: "RECONNECTING", price: "WAITING FOR PRICE",
-  running: "RUNNING", placing: "RUNNING", error: "ERROR", closing: "CLOSING", idle: "STOPPED" };
+  paused: "PAUSED", running: "RUNNING", placing: "RUNNING", error: "ERROR", closing: "CLOSING", idle: "STOPPED" };
 const HOLD_SWAP_MS = 45000;    // a hold this old gets the CONNECTION swapped — Deriv counts the limit per line
 const HOLD_SWAP_MAX = 3;       // three swaps per episode, then the episode is reported, not retried blind
+const HOLD_PAUSE_MS = 180000;  // Round 155: with the swaps spent, three minutes of holding becomes a SAFE PAUSE
 const HOLD_LOUD_MS = 120000;   // two minutes holding: say it out loud, and still do not stop the run
 const HOLD_WATCH_MS = 1000;
 function botPhase(b){
   if (b.closing > 0) return "closing";
+  if (b.running && b.paused) return "paused";
   if (b.running && !api.connected) return api.openedAt ? "reconnect" : "connect";
   if (b.running && b.paceHeld) return "price";
   if (b.running && b.failStreak >= 3) return "error";
@@ -8700,14 +8755,35 @@ function nextTryWord(){
   if (api.conn.nextAt && left > 0) return " · next attempt in " + Math.ceil(left / 1000) + "s";
   return "";
 }
+/* Round 155: the diagnostic tail every hold read-out shares — the actual Deriv code and sentence, how long the
+   run has been holding, which retry this is, when the next one is due, how many fresh lines were tried, and
+   when a price was last accepted. */
+function paceWaitWord(b){
+  const e = b._lastPaceErr || api.lastRefusal;
+  const bits = [];
+  if (e && e.code) bits.push(e.code + (e.message ? ": " + String(e.message).replace(/\s+/g, " ").slice(0, 90) : ""));
+  bits.push("held " + heldFor(b) + "s");
+  bits.push("retry #" + Math.max(1, b.paceFails || 1));
+  if (b._retryAt) bits.push("next retry in " + Math.max(0, Math.ceil((b._retryAt - Date.now()) / 1000)) + "s");
+  if (b.holdSwaps) bits.push(b.holdSwaps + "/" + HOLD_SWAP_MAX + " fresh connection(s) tried");
+  bits.push("last accepted price " + paceAgoWord(api.lastPriceOkAt));
+  return bits.join(" · ");
+}
+function pauseCode(b){
+  return (b.paused && (b.paused.code || (b.paused.kind === "permanent" ? "APIError" : "hold limit"))) ||
+    ((b._lastPaceErr && b._lastPaceErr.code) || (api.lastRefusal && api.lastRefusal.code) || "price unavailable");
+}
 /* The sentence beside the state word. It says what the bot is waiting for and what it will do about it —
    the trader's question was never "which colour is the dot", it was "is my money still being managed". */
 function phaseLine(b, p){
   if (p === "connect") return "CONNECTING — opening the Deriv line" + nextTryWord();
   if (p === "reconnect") return "RECONNECTING — the Deriv line dropped" + nextTryWord() +
     " (attempt " + Math.max(1, api.conn.attempts) + ")" + (apiFaults() ? " · " + apiFaults() : "");
-  if (p === "price") return "WAITING FOR PRICE — Deriv's request limit · held " + heldFor(b) + "s" +
-    (b.holdSwaps ? " · " + b.holdSwaps + " fresh connection(s) tried" : "") + ", the SAME run resumes on its own";
+  if (p === "price") return "WAITING FOR PRICE — " + paceWaitWord(b) +
+    " · no new order is placed; the SAME run resumes on its own";
+  if (p === "paused") return "PAUSED — " + ((b.paused && b.paused.detail) || "price requests refused") + " · " +
+    paceWaitWord(b) + " · P/L kept at " + fmtS(b.limitPl()) +
+    "; press RETRY NOW to ask again on the SAME run, or STOP to end it";
   if (p === "error") return "ERROR — " + (b._lastErrWord || "Deriv answered with something unexpected") +
     " · still running, retry in " + Math.max(1, Math.round(failBackoff(b.failStreak) / 1000)) + "s";
   if (p === "placing") return b.busy ? (b.virtualLeft > 0 ? "RUNNING — virtual contract in progress" : "RUNNING — an order is on Deriv")
@@ -8722,7 +8798,12 @@ function phaseLine(b, p){
 function phaseCard(b, p){
   if (p === "connect") return "CONNECTING — opening the Deriv line";
   if (p === "reconnect") return "RECONNECTING — the line dropped" + nextTryWord();
-  if (p === "price") return "WAITING FOR PRICE — Deriv's limit · held " + heldFor(b) + "s, still running, no new orders";
+  if (p === "price") return "WAITING FOR PRICE — " +
+    ((b._lastPaceErr && b._lastPaceErr.code) || (api.lastRefusal && api.lastRefusal.code) || "Deriv's limit") +
+    " · held " + heldFor(b) + "s · retry #" + Math.max(1, b.paceFails || 1) +
+    (b._retryAt ? " in " + Math.max(0, Math.ceil((b._retryAt - Date.now()) / 1000)) + "s" : "") +
+    ", still running, no new orders";
+  if (p === "paused") return "PAUSED — " + pauseCode(b) + " · no order placed · press RETRY NOW";
   if (p === "error") return "ERROR — retry in " + Math.max(1, Math.round(failBackoff(b.failStreak) / 1000)) + "s, the run is NOT stopped";
   if (p === "closing") return b.running ? "RUNNING — closing the open contract on Deriv" : "Stopped — closing the open contract on Deriv";
   if (p === "placing") return b.virtualLeft > 0 ? "RUNNING — virtual contract in progress" : "RUNNING — an order is on Deriv";
@@ -8761,12 +8842,17 @@ function holdWatchTick(b){
   }
   if (b.paceHeld){
     /* Round 153: the clock is stamped where each hold begins now, but the watchdog never trusts it — a hold
-       that somehow arrives without one gets a start instant here rather than sitting unescalated forever. */
+       that somehow arrives without one gets a start instant here rather than sitting unescalated forever.
+       Round 155: swaps are spaced one per HOLD_SWAP_MS (the old test only looked at total held time, so all
+       three could fire back-to-back); once the three are spent and the hold reaches HOLD_PAUSE_MS the run
+       moves to a controlled SAFE PAUSE instead of retrying for ever. */
+    if (!b.paused){
     if (!b.holdSince) b.holdSince = now;
     const s = heldFor(b);
-    if (s * 1000 >= HOLD_SWAP_MS && b.holdSwaps < HOLD_SWAP_MAX && !b._swapBusy){
-      b.holdSwaps++; b._swapBusy = true;
-      b.sys("Holding " + s + "s on Deriv's request limit — opening a fresh connection (" + b.holdSwaps + "/" +
+    if (s * 1000 >= HOLD_SWAP_MS && b.holdSwaps < HOLD_SWAP_MAX && !b._swapBusy && now - (b._lastSwapAt || 0) >= HOLD_SWAP_MS){
+      b.holdSwaps++; b._lastSwapAt = now; b._swapBusy = true;
+      b.sys("Holding " + s + "s on Deriv's request limit (" + ((b._lastPaceErr && b._lastPaceErr.code) || (api.lastRefusal && api.lastRefusal.code) || "no code") +
+        ") — opening a fresh connection (" + b.holdSwaps + "/" +
         HOLD_SWAP_MAX + "). Deriv counts the limit per connection, so a new line is the honest way to ask again; " +
         "run " + b.runId + " keeps its P/L " + fmtS(b.limitPl()) + " and its recovery stake.");
       api.reconnect("held " + s + "s waiting for pricing")
@@ -8777,8 +8863,11 @@ function holdWatchTick(b){
     if (s * 1000 >= HOLD_LOUD_MS && now - (b._holdLoud || 0) >= HOLD_LOUD_MS){
       b._holdLoud = now;
       b.sys("Still HOLDING after " + Math.round(s / 60) + " min — no order placed, nothing lost: run " + b.runId +
-        " keeps P/L " + fmtS(b.limitPl()) + " and resumes on the first price Deriv accepts. " + apiFaults() + ".");
+        " keeps P/L " + fmtS(b.limitPl()) + " and resumes on the first price Deriv accepts. Last refusal: " +
+        paceErrWords(b._lastPaceErr || api.lastRefusal) + ". " + apiFaults() + ".");
       toast(b.name + ": waiting for pricing " + Math.round(s / 60) + " min — holding, not stopped", "warn", 8000);
+    }
+    if (b.holdSwaps >= HOLD_SWAP_MAX && s * 1000 >= HOLD_PAUSE_MS) b.pauseFor("hold", null);
     }
   }
   renderBot(b);
@@ -8793,6 +8882,9 @@ class BaseBot {
        watchdog instead of being a badge with no clock behind it. */
     this.runId = ""; this.holdSince = 0; this.holdSwaps = 0; this.holdKinds = { rate: 0, conn: 0 };
     this._holdWatch = null; this._holdLoud = 0; this._lastErrWord = ""; this._swapBusy = false;
+    /* Round 155 — the controlled SAFE PAUSE (set by pauseFor, cleared by retryNow or stop) and the diagnostics
+       behind the hold read-out: the last real Deriv refusal, the swap spacing instant and the next retry time. */
+    this.paused = null; this._lastSwapAt = 0; this._lastPaceErr = null; this._retryAt = 0;
     /* Round 95: the entry-point digit this bot waits for (null = OFF, no gate).
        Round 98: entryMode is WHEN that digit bites — "fast" (only while the market outruns its own recent pace,
        the default your rule of 3 Nov asks for) or "all" (every entry, the way it worked through Round 97). */
@@ -8817,6 +8909,7 @@ class BaseBot {
     this.runId = resume && this.runId ? this.runId : newRunId(this.id);
     this.holdSince = 0; this.holdSwaps = 0; this.holdKinds = { rate: 0, conn: 0 };
     this._lastErrWord = ""; this._holdLoud = 0; this._swapBusy = false;
+    this.paused = null; this._lastSwapAt = 0; this._lastPaceErr = null; this._retryAt = 0;
     disarmHoldWatch(this);
     this.running = true; this.failStreak = 0; this.winStreak = 0; this.streakHeld = false;
     this.paceFails = 0; this.paceHeld = false; this._paceCause = null; this._gateHeld = false; this._gateSaid = 0;
@@ -8940,6 +9033,7 @@ class BaseBot {
     this.busy = false;
     this.paceHeld = false; this.paceFails = 0; this._paceCause = null; this._gateHeld = false;
     this.holdSince = 0; this.holdSwaps = 0; this._holdLoud = 0;   // Round 138: the hold clock belongs to a run, not to the page
+    this.paused = null; this._lastSwapAt = 0; this._lastPaceErr = null; this._retryAt = 0;
     disarmHoldWatch(this);
     this.sys("Stopped" + (reason ? " — " + reason : "") + " (run " + (this.runId || "—") + ")");
     this.onStop();
@@ -8950,6 +9044,8 @@ class BaseBot {
   sys(msg){ this.syslog.unshift({ t: Date.now(), msg }); if (this.syslog.length > 30) this.syslog.pop(); }
   async holdForPace(e, gen){
     this.paceFails++;
+    /* Round 155: the refusal keeps the actual Deriv code and sentence. */
+    this._lastPaceErr = { code: String((e && e.code) || "Throttled"), message: String((e && e.message) || ""), at: Date.now() };
     /* Round 138: the episode gets a clock and a kind. paceFails counts refusals; holdSince says how long this
        run has been parked, holdKinds splits the causes the trader asked to see separately (a rate refusal is
        not a lost socket), and the watchdog owns the escalation so a hold cannot quietly become forever. */
@@ -8964,8 +9060,8 @@ class BaseBot {
     const cause = paceIsRate(e) ? "rate" : "conn";
     if (this.paceFails === 1 || this._paceCause !== cause){
       this._paceCause = cause;
-      this.sys((cause === "rate" ? "Deriv's price/request limit was reached. " :
-        "Deriv dropped or deferred a request (" + ((e && e.code) || "connection blip") + ") while its price limit was in force. ") + HOLD_BODY);
+      this.sys((cause === "rate" ? "Deriv's price/request limit was reached (" + paceErrWords(e) + "). " :
+        "Deriv dropped or deferred a request (" + paceErrWords(e) + ") while its price limit was in force. ") + HOLD_BODY);
     }
     this.failStreak = 0;   // a throttle episode is not a config error — it must not leave strikes behind
     /* Round 113: the switch the old message asked the trader to flip is flipped here instead. Background
@@ -8977,25 +9073,74 @@ class BaseBot {
       toast(this.name + ": background pre-quoting paused itself to clear Deriv's limit — the run continues", "warn", 8000);
     }
     if (this.paceFails === 5 || this.paceFails % 25 === 0){
-      this.sys("Holding, NOT stopped — " + this.paceFails + " price requests refused. Run P/L is unchanged at " + fmtS(this.limitPl()) +
+      this.sys("Holding, NOT stopped — " + this.paceFails + " price requests refused (last: " + paceErrWords(this._lastPaceErr) +
+        "). Run P/L is unchanged at " + fmtS(this.limitPl()) +
         "; no new order is placed until Deriv accepts pricing again. Your TP, SL and STOP still apply.");
     }
     if (!this._paceSaid || Date.now() - this._paceSaid > 60000){
       this._paceSaid = Date.now();
-      toast(this.name + " is holding, not stopped — it will resume when Deriv accepts price requests again", "warn", 7000);
+      toast(this.name + " is holding (" + this._lastPaceErr.code + "), not stopped — it resumes automatically, or press RETRY NOW after 3 min", "warn", 7000);
     }
     renderBot(this);
     /* Round 113: wait out the cool-down AND whatever is left of the learned minute budget, in 100 ms slices so
        STOP is felt at once. Retrying sooner only re-spends the budget Deriv just refused, which is what kept a
-       run holding forever instead of resuming. */
+       run holding forever instead of resuming. Round 155: the wait also ends at once when the watchdog puts the
+       run into a SAFE PAUSE, and _retryAt tells the read-outs when the next attempt is due. */
     const p = api.prop;
     const wait = Math.min(60000, Math.max(3000, Math.max(paceCoolMs(p), paceBudgetLine(p, Date.now()) - Date.now()) + 500));
     const until = Date.now() + wait;
-    while (Date.now() < until && this.running && (gen === undefined || gen === this.tradeGen)) await sleep(Math.min(100, until - Date.now()));
+    this._retryAt = until;
+    while (Date.now() < until && this.running && !this.paused && (gen === undefined || gen === this.tradeGen)) await sleep(Math.min(100, until - Date.now()));
     /* Round 115: the episode also drops the socket, and a retry into a dead socket used to burn a failStreak
        on "not connected". Wait out the reconnect too (bounded, STOP-responsive) before asking again. */
     const connUntil = Date.now() + 30000;
-    while (!api.connected && Date.now() < connUntil && this.running && (gen === undefined || gen === this.tradeGen)) await sleep(100);
+    while (!api.connected && connUntil > Date.now() && this.running && !this.paused && (gen === undefined || gen === this.tradeGen)) await sleep(100);
+    this._retryAt = 0;
+  }
+  /* Round 155 — the controlled SAFE PAUSE. Two ways in: a throttle hold where the three fresh connections are
+     spent and three minutes have gone by without a single accepted price, or a PERMANENT refusal from Deriv
+     (market closed, contract not offered, insufficient balance) that retrying cannot fix. In both cases the run
+     stays open with its P/L, ladder and recovery stake intact, NO order is placed, and only the trader's RETRY
+     NOW (same run) or STOP ends it. */
+  pauseFor(kind, e){
+    if (!this.running || this.paused) return false;
+    const now = Date.now();
+    const src = e || this._lastPaceErr || api.lastRefusal || {};
+    const code = String(src.code || (kind === "permanent" ? "APIError" : "PriceUnavailable"));
+    const msg = String(src.message || "").replace(/\s+/g, " ").slice(0, 160);
+    const detail = kind === "permanent"
+      ? "Deriv refused this contract permanently (" + code + (msg ? ": " + msg : "") + ") — retrying cannot fix it; check the market, contract type and balance"
+      : "price requests still refused after " + this.holdSwaps + " fresh connection(s) and " +
+        Math.round((this.holdSince ? (now - this.holdSince) / 1000 : 0)) + "s of holding (last: " + code + (msg ? ": " + msg : "") + ")";
+    this.paused = { at: now, kind, code, message: msg, detail };
+    this._retryAt = 0;
+    if (!this.paceHeld) this.paceHeld = true;
+    if (!this.holdSince) this.holdSince = now;
+    disarmHoldWatch(this);
+    this.sys("SAFE PAUSE (" + (kind === "permanent" ? "permanent refusal" : "hold limit") + ") — " + detail +
+      ". No new order is placed; run " + this.runId + " is still open with P/L " + fmtS(this.limitPl()) +
+      ", the ladder and recovery stake untouched. Press RETRY NOW to ask again on the SAME run, or STOP to end it.");
+    toast(this.name + " paused safely — " + code + ". No order placed; press RETRY NOW to try again on the same run", "warn", 9000);
+    renderBot(this);
+    return true;
+  }
+  async pausedWait(gen){
+    while (this.running && this.paused && (gen === undefined || gen === this.tradeGen)) await sleep(200);
+  }
+  retryNow(){
+    if (!this.running || !this.paused) return false;
+    const was = this.paused;
+    this.paused = null;
+    this.paceHeld = false; this._gateHeld = false; this.paceFails = 0; this._paceCause = null; this._lastPaceErr = null;
+    this.holdSince = 0; this.holdSwaps = 0; this._lastSwapAt = 0; this._holdLoud = 0; this.holdKinds = { rate: 0, conn: 0 }; this._retryAt = 0;
+    this.failStreak = 0; this._lastErrWord = ""; this._swapBusy = false;
+    disarmHoldWatch(this);
+    this.sys("Manual retry — asking Deriv for a fresh price on the SAME run " + this.runId + " (P/L " + fmtS(this.limitPl()) +
+      ", ladder and recovery stake untouched). The pause was: " + was.code + (was.message ? " — " + String(was.message).slice(0, 120) : "") + ".");
+    toast(this.name + ": retrying on the same run — asking Deriv for a fresh price", "info", 6000);
+    if (api.connected) api.reconnect("manual retry from safe pause").catch(() => {});
+    renderBot(this);
+    return true;
   }
   paceRecovered(){
     if (this.paceHeld){
@@ -9007,7 +9152,7 @@ class BaseBot {
         (s ? ")" : "") + ". It was never stopped, and the ladder, stake and progression are untouched.");
     }
     this.paceFails = 0; this._paceCause = null;
-    this.holdSince = 0; this.holdSwaps = 0; this._holdLoud = 0;
+    this.holdSince = 0; this.holdSwaps = 0; this._holdLoud = 0; this._lastSwapAt = 0; this._retryAt = 0;
     this.holdKinds = { rate: 0, conn: 0 };
     disarmHoldWatch(this);
     this.paceHeld = !!this._gateHeld;   // Round 116: a budget wait still in force keeps HOLDING on screen
@@ -9137,6 +9282,7 @@ class BaseBot {
   async loop(gen){
     while (this.running && gen === this.tradeGen){
       if (await this.connHalt()){ await waitGap(); continue; }
+      if (this.paused){ await this.pausedWait(gen); continue; }   // Round 155: a SAFE PAUSE places nothing until RETRY NOW or STOP
       if (!state.account){ this.stop("account logged out"); break; }
       try {
         if (this.entryGate()){ await waitGap(BOT_HOLD_MS); continue; }
@@ -9182,8 +9328,16 @@ class BaseBot {
         if (!this.running || (e && e.code === "BotStopped")) break;
         /* Round 105: a rate refusal pauses entries; it never ends the run or touches its P/L or ladder.
            Round 115: the throttle's silent drops and socket losses hold on the same path — five of them
-           in a row used to stop the run "repeated errors" right after the HOLDING note. */
-        if (paceIsThrottle(e)){
+           in a row used to stop the run "repeated errors" right after the HOLDING note.
+           Round 155: the refusal is classified by Deriv's actual code first — a permanent one (market closed,
+           contract not offered) goes to the SAFE PAUSE instead of being retried for ever. */
+        const cls = paceClass(e);
+        if (cls === "permanent"){
+          this.paceHeld = false; this.paceFails = 0; this._gateHeld = false;
+          this._lastPaceErr = { code: String((e && e.code) || "APIError"), message: String((e && e.message) || ""), at: Date.now() };
+          this.pauseFor("permanent", e);
+          await this.pausedWait(gen);
+        } else if (cls === "throttle"){
           await this.holdForPace(e, gen);
         } else {
           this.paceHeld = !!this._gateHeld; this.paceFails = 0;
@@ -9573,6 +9727,7 @@ class MatchesBot extends BaseBot {
   async loop(gen){
     while (this.running && gen === this.tradeGen){
       if (await this.connHalt()){ await waitGap(); continue; }
+      if (this.paused){ await this.pausedWait(gen); continue; }   // Round 155: a SAFE PAUSE places nothing until RETRY NOW or STOP
       if (!state.account){ this.stop("account logged out"); break; }
       const cyc = this.planCycle();
       if (!cyc){ renderBot(this); await waitGap(); continue; }
@@ -9618,8 +9773,15 @@ class MatchesBot extends BaseBot {
         if (!this.running || (e && e.code === "BotStopped")) break;
         /* Round 105: a rate refusal pauses entries; it never ends the run or touches its P/L or ladder.
            Round 115: the throttle's silent drops and socket losses hold on the same path — five of them
-           in a row used to stop the run "repeated errors" right after the HOLDING note. */
-        if (paceIsThrottle(e)){
+           in a row used to stop the run "repeated errors" right after the HOLDING note.
+           Round 155: the refusal is classified by Deriv's actual code first — a permanent one goes to the SAFE PAUSE. */
+        const cls = paceClass(e);
+        if (cls === "permanent"){
+          this.paceHeld = false; this.paceFails = 0; this._gateHeld = false;
+          this._lastPaceErr = { code: String((e && e.code) || "APIError"), message: String((e && e.message) || ""), at: Date.now() };
+          this.pauseFor("permanent", e);
+          await this.pausedWait(gen);
+        } else if (cls === "throttle"){
           await this.holdForPace(e, gen);
         } else {
           this.paceHeld = !!this._gateHeld; this.paceFails = 0;
@@ -11987,6 +12149,8 @@ function runPopStatus(b){
     text: phaseCard(b, ph) + (apiFaults() ? " · " + apiFaults() : "") + " · run " + (b.runId || "—") + " keeps P/L " + fmtS(b.limitPl()) };
   if (ph === "price") return { phase: "price", text: phaseCard(b, ph) + " · run " + (b.runId || "—") +
     " keeps P/L " + fmtS(b.limitPl()) + " and its recovery stake" };
+  if (ph === "paused") return { phase: "paused", text: "PAUSED — " + ((b.paused && b.paused.detail) || "price requests refused") +
+    " · run " + (b.runId || "—") + " keeps P/L " + fmtS(b.limitPl()) + " and its recovery stake · press RETRY NOW" };
   if (ph === "error") return { phase: "error", text: phaseCard(b, ph) + (b._lastErrWord ? " (" + b._lastErrWord + ")" : "") };
   if (open.length) return { phase: "open", text: b.running ? "Contract bought" + (open.length > 1 ? " · " + open.length + " open" : "") : "Stopped — awaiting Deriv settlement" };
   if (b.busy) return { phase: "placing", text: b.virtualLeft > 0 ? "Virtual contract in progress" : "Buying contract" };
@@ -12022,6 +12186,8 @@ function renderRunPop(){
   tg.textContent = stopping ? "Stop" : "Run";
   tg.className = "btn " + (stopping ? "btn-red" : "btn-green");
   tg.setAttribute("aria-label", (stopping ? "Stop " : "Run ") + b.name);
+  const rt = $("#runPopRetry");
+  if (rt) rt.classList.toggle("hidden", !(b.running && b.paused));
   const rs = $("#runPopReset");
   rs.disabled = !!(stopping || b.restartAt);
   rs.title = rs.disabled ? "Cannot reset while running or a contract is unsettled" : "Clear this bot's summary, transactions and journal";
@@ -12146,6 +12312,11 @@ function initB11UI(){
     else $("#" + b.id + "_toggle").click();
     renderRunPop();
   });
+  $("#runPopRetry").addEventListener("click", () => {
+    const b = RUN_POP.b;
+    if (b && b.retryNow) b.retryNow();
+    renderRunPop();
+  });
   $("#runPopBot").addEventListener("change", e => { RUN_POP.b = BOTS.find(b => b.id === e.target.value); renderRunPop(); });
   /* Round 135: the builder's chooser and run bar. The chooser names the bot; Run delegates to that
      bot's card toggle exactly like the monitor's footer Run does; the status strip opens the monitor. */
@@ -12163,6 +12334,11 @@ function initB11UI(){
   });
   $("#botRunStatus").addEventListener("click", () =>
     openRunPop(RUN_POP.b || BOTS.find(b => b.running || b.busy) || BOT_BY_ID.b11));
+  $("#botRunRetry").addEventListener("click", () => {
+    const b = RUN_POP.b || BOT_BY_ID.b11;
+    if (b && b.retryNow) b.retryNow();
+    renderBotRunTab();
+  });
   window.addEventListener("resize", sizeRunBar);
   $("#runPopDownload").addEventListener("click", () => { if (RUN_POP.b) dbotDownload(RUN_POP.b); });
   $("#runPopDetail").addEventListener("click", () => { RUN_POP.detail = !RUN_POP.detail; renderRunPop(); });
@@ -13819,6 +13995,21 @@ function renderBot(b){
       : (b.busy ? "Stopped — an order is still settling on Deriv"
       : (b.restartAt ? "Stopped — the next run is queued" : phaseCard(b, "idle"))));
     rs.title = b.running ? phaseLine(b, ph) : "";
+    /* Round 155: RETRY NOW — the manual recovery control the SAFE PAUSE asks for. It appears on the run bar
+       only while this bot is paused, and it asks Deriv for a fresh price on the SAME run (P/L and recovery
+       stake kept). STOP stays the only way to end the run. */
+    let rt = $("#" + p + "_retrynow");
+    if (!rt && rb.appendChild){
+      rt = document.createElement("button");
+      rt.id = p + "_retrynow"; rt.type = "button"; rt.className = "btn btn-xs retrynow"; rt.textContent = "RETRY NOW";
+      rt.addEventListener("click", () => { if (b.retryNow && b.retryNow()) renderBot(b); });
+      rb.appendChild(rt);
+    }
+    if (rt){
+      const show = !!(b.running && b.paused);
+      rt.classList.toggle("hidden", !show);
+      rt.title = show ? "Ask Deriv for a fresh price on the same run — P/L and recovery stake kept" : "";
+    }
     const cur = (state.account && state.account.currency) || "USD";
     rm.innerHTML = "<span>MARKET <b>" + state.symbol + "</b></span>" +
       "<span>CONTRACTS <b>" + b.stats.trades + "</b></span>" +
@@ -15218,6 +15409,8 @@ function renderBotRunTab(){
   const txt = $("#botRunStatusText");
   if (txt.textContent !== st.text) txt.textContent = st.text;
   $("#botRunStatus").dataset.phase = st.phase;
+  const rt = $("#botRunRetry");
+  if (rt) rt.classList.toggle("hidden", !(b.running && b.paused));
   sizeRunBar();
 }
 function renderDeskBal(){
