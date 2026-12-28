@@ -558,13 +558,13 @@ input[type=checkbox]{width:auto;accent-color:var(--dv)}
 
 
 #botRunBar .brrun{display:flex;align-items:stretch;margin-top:16px;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
-#botRunBar #botRunToggle{border:0;border-radius:0;color:#fff;min-width:110px;padding:14px 20px;font:600 15px var(--font)}
+#botRunBar #botRunToggle{border:0;border-radius:0;color:#fff;min-width:72px;padding:8px 13px;font:600 13px var(--font)}
 #botRunBar #botRunToggle.btn-green{background:#4aadaf}
 #botRunBar #botRunToggle.btn-red{background:#ff444f}
-#botRunBar #botRunToggle::before{content:'\25b6';font-size:12px;margin-right:9px}
+#botRunBar #botRunToggle::before{content:'\25b6';font-size:10px;margin-right:6px}
 #botRunBar #botRunToggle.btn-red::before{content:'\25a0'}
-#botRunBar .brstatus{flex:1;min-width:0;border:0;border-left:1px solid var(--line2);background:var(--panel);padding:8px 16px;display:flex;flex-direction:column;justify-content:center;gap:8px;cursor:pointer;text-align:center}
-#botRunBar .brstatus #botRunStatusText{font:700 15px var(--font);color:var(--text)}
+#botRunBar .brstatus{flex:1;min-width:0;border:0;border-left:1px solid var(--line2);background:var(--panel);padding:5px 14px;display:flex;flex-direction:column;justify-content:center;gap:5px;cursor:pointer;text-align:center}
+#botRunBar .brstatus #botRunStatusText{font:700 13px var(--font);color:var(--text)}
 #botRunBar .brtrack{height:3px;background:var(--line2);position:relative;display:block}
 #botRunBar .brfill{position:absolute;inset:0 auto 0 0;width:0;background:#4aadaf;transition:width .18s ease}
 #botRunBar .brtrack i{position:absolute;top:-2px;width:7px;height:7px;border-radius:50%;background:var(--line2)}
@@ -581,11 +581,11 @@ input[type=checkbox]{width:auto;accent-color:var(--dv)}
 #botRunBar [data-phase="error"] #botRunStatusText{color:#c0272f}
 #botRunBar [data-phase="paused"] #botRunStatusText{color:#c0272f}
 #botRunBar #botRunRetry{border:0;background:#f0a02c;color:#fff;box-shadow:none;padding:6px 12px;font:700 11px var(--font);border-radius:5px}
-#botRunBar .brnote{margin-top:10px;color:var(--muted);font-size:11px;text-align:center}
+#botRunBar .brnote{margin-top:6px;color:var(--muted);font-size:10.5px;text-align:center}
 @media(max-width:560px){
   #botBuilder .brpick select{min-width:0;height:42px;font-size:14px}
-  #botRunBar #botRunToggle{min-width:88px;padding:12px 14px;font-size:13px}
-  #botRunBar .brstatus #botRunStatusText{font-size:13px}
+  #botRunBar #botRunToggle{min-width:58px;padding:7px 9px;font-size:12px}
+  #botRunBar .brstatus #botRunStatusText{font-size:12.5px}
 }
 @media(prefers-reduced-motion:reduce){#botRunBar .brfill{transition:none}#botRunBar .brtrack i{animation:none!important}}
 #runPop .rpop-summary{padding:30px 0 20px;text-align:center}
@@ -2329,9 +2329,9 @@ html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:
   --m-teal:#00c9a5;--m-red:#ff3b4b;--m-blue:#2f7bff;
   --chart-grid:#2b3140;--chart-axis:#4a5263;--chart-label:#b3bac8;--chart-cross:#c9cfda;
   --chart-chip-bg:#0f1218;--chart-chip-text:#eef1f6;--chart-water:rgba(12,14,18,.86);--green:#17c3a2;--red:#ff3b4b;
-  max-width:540px;margin:0 auto;padding:0;background:var(--m-bg);border:0;border-radius:24px;color:var(--m-txt);
+  max-width:none;margin:0;padding:0;background:var(--m-bg);border:0;border-radius:24px;color:var(--m-txt);
   box-shadow:0 22px 60px rgba(3,8,20,.48);overflow:hidden}
-#mtCard .mtinner{padding:14px 12px 16px;color:var(--m-txt);letter-spacing:normal}
+#mtCard .mtinner{position:relative;padding:16px 18px 18px;color:var(--m-txt);letter-spacing:normal}
 #mtCard .mthead{margin:0 2px 12px;padding:0 0 9px;border-bottom:1px solid var(--m-line);gap:8px 10px}
 #mtCard .mthead .mth-k{color:#fff;font:700 12px var(--font);letter-spacing:.1em}
 #mtCard .mthead .mth-k::before{background:var(--m-teal);width:3px;border-radius:2px;top:1px;bottom:1px}
@@ -2360,16 +2360,16 @@ html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:
   padding:0;border:0;opacity:0;background:transparent;cursor:pointer;font-size:16px}
 #mtCard .mtmk-chev{position:absolute;right:19px;top:50%;width:10px;height:10px;border-right:2px solid #cfd4de;
   border-bottom:2px solid #cfd4de;transform:translateY(-70%) rotate(45deg);pointer-events:none}
-/* one vertical screen: rings / chart on top, the sheet under them, open contracts last */
-#mtCard .mtgrid{display:flex;flex-direction:column;gap:0;align-items:stretch;margin-top:4px}
-#mtCard .mtgrid .mtleft{display:contents}
-#mtCard #mtDigits{order:1}
-#mtCard #mtChartBox{order:1}
-#mtCard .mtwinrow{order:2;margin:6px 0 0;color:var(--m-dim);font:400 11px var(--font)}
+/* Round 160: the desk fills the screen — rings and chart on the left, the ticket beside them on desktop;
+   under 980px it falls back to the one vertical screen (rings / chart → ticket → open contracts). */
+#mtCard .mtgrid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:18px;align-items:start;margin-top:12px}
+#mtCard .mtgrid .mtleft{display:flex;flex-direction:column;min-width:0}
+#mtCard .mtwinrow{margin:6px 0 0;color:var(--m-dim);font:400 11px var(--font)}
 #mtCard .mtwinrow select{background:#171b24;border:1px solid var(--m-line);color:#aab1be;border-radius:8px;padding:3px 6px;min-height:0}
-#mtCard .mtticket{order:3;display:flex;flex-direction:column;margin-top:14px;padding:10px 13px 15px;border-radius:18px;
+#mtCard .mtticket{display:flex;flex-direction:column;margin-top:0;padding:14px 16px 16px;border-radius:18px;
   background:#171b23;border:1px solid var(--m-line)}
 #mtCard .mtticket::before{content:"";flex:0 0 auto;width:58px;height:5px;border-radius:3px;background:#3a4152;margin:0 auto 12px}
+/* the ticket reads top-down in both layouts: learn → type → barrier → duration → stake → buy buttons → status */
 #mtCard .mtticket > *{order:50}
 #mtCard #mtLearn{order:1}
 #mtCard #mtLearnText{order:2}
@@ -2379,21 +2379,96 @@ html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:
 #mtCard .mtsec-stk{order:6}
 #mtCard .mtsec-dir{order:7}
 #mtCard #mtRead{order:10}
-#mtCard #mtOpens{order:4;margin-top:12px}
-/* digit rings */
-#mtCard .mtdigits{width:100%;gap:20px 4px;max-width:460px;margin:18px auto 8px}
-#mtCard .mtd{max-width:82px;gap:1px}
+#mtCard #mtOpens{margin-top:12px}
+@media (max-width:980px){
+  #mtCard .mtgrid{display:flex;flex-direction:column;gap:0;align-items:stretch;margin-top:4px}
+  #mtCard .mtgrid .mtleft{display:contents}
+  #mtCard #mtDigits{order:1}
+  #mtCard #mtChartBox{order:1}
+  #mtCard .mtwinrow{order:2}
+  #mtCard .mtticket{order:3;margin-top:14px;width:100%;max-width:640px;margin-left:auto;margin-right:auto;padding:10px 13px 15px}
+  #mtCard #mtOpens{order:4;width:100%;max-width:640px;margin-left:auto;margin-right:auto}
+  #mtCard .mtdigits{gap:20px 4px;max-width:460px;margin:18px auto 8px}
+  #mtCard .mtd{max-width:82px;gap:1px}
+  #mtCard .mtd b{font:700 clamp(19px,5vw,24px)/1 var(--font)}
+  #mtCard .mtd span{font:500 clamp(11px,2.7vw,13.5px)/1.25 var(--mono)}
+  #mtCard .mtd .mtcaret{bottom:-15px;border-left:6px solid transparent;border-right:6px solid transparent;
+    border-bottom:9px solid var(--m-red)}
+}
+/* digit rings — full-width on desktop; the ≤980px block restores the compact stacked proportions */
+#mtCard .mtdigits{width:100%;gap:24px 6px;max-width:none;margin:20px auto 10px}
+#mtCard .mtd{max-width:122px;gap:2px}
 #mtCard .mtd .trk{stroke:#3a4150;stroke-width:4.6}
 #mtCard .mtd .prg{stroke:#3a4150;stroke-width:4.6;stroke-linecap:round}
 #mtCard .mtd.hot .prg{stroke:var(--m-teal)}
 #mtCard .mtd.cold .prg{stroke:var(--m-red)}
-#mtCard .mtd b{font:700 clamp(19px,5vw,24px)/1 var(--font);color:#fff}
-#mtCard .mtd span{font:500 clamp(11px,2.7vw,13.5px)/1.25 var(--mono);color:#c9ced8}
+#mtCard .mtd b{font:700 clamp(20px,2.1vw,30px)/1 var(--font);color:#fff}
+#mtCard .mtd span{font:500 clamp(11.5px,1.15vw,15px)/1.25 var(--mono);color:#c9ced8}
 #mtCard .mtd.cur::before{content:"";position:absolute;inset:12%;border-radius:50%;box-shadow:none;
   background:radial-gradient(circle at 50% 30%,#5563b4 0%,#3d4a98 55%,#2d3676 100%)}
 #mtCard .mtd.cur b,#mtCard .mtd.cur span{position:relative;z-index:1}
-#mtCard .mtd .mtcaret{bottom:-15px;border-left:6px solid transparent;border-right:6px solid transparent;
-  border-bottom:9px solid var(--m-red)}
+#mtCard .mtd .mtcaret{bottom:-16px;border-left:7px solid transparent;border-right:7px solid transparent;
+  border-bottom:10px solid var(--m-red)}
+/* ============ ROUND 161 · the digit rings are barrier buttons ============
+   For the digit-barrier trade types the rings of MANUAL TRADER are the barrier picker: tapping a ring sets the
+   same mt.bar digit the chips under the ticket set. Sits BEFORE the Round 160 win/loss highlight block so a
+   closed contract's teal / crimson ring still paints over the selected ring. */
+#mtCard .mtd.barpick{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+#mtCard .mtd.barpick:hover{transform:translateY(-2px)}
+#mtCard .mtd.barpick:hover .trk{stroke:#7d8aa0}
+#mtCard .mtd.barpick:hover .prg{stroke:#7d8aa0}
+#mtCard .mtd.barpick:active{transform:scale(.93)}
+#mtCard .mtd.barpick:focus-visible{outline:2px solid #58b8ff;outline-offset:3px;border-radius:50%}
+#mtCard .mtd.baron{transition:transform .12s ease}
+#mtCard .mtd.baron::before{content:"";position:absolute;inset:7%;border-radius:50%;
+  background:radial-gradient(circle at 50% 28%,#3aa7ff 0%,#1268d8 58%,#0a469e 100%);
+  box-shadow:0 0 0 2px rgba(143,214,255,.85) inset,0 0 24px 4px rgba(47,150,255,.6)}
+#mtCard .mtd.baron:not(.wl-win):not(.wl-loss)::after{content:"\2713";position:absolute;top:2%;right:2%;z-index:2;width:20px;height:20px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:#0a5bd0;
+  font:800 12px/1 var(--font);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#mtCard .mtd.baron b,#mtCard .mtd.baron span{position:relative;z-index:1;color:#fff}
+#mtCard .mtd.baron .trk{stroke:#3f9bff;stroke-width:5.8}
+#mtCard .mtd.baron .prg{stroke:#bfe9ff;stroke-width:5.8}
+#mtCard .mtd.bardis:not(.wl-win):not(.wl-loss){opacity:.3;cursor:not-allowed}
+#mtCard .mtd.barpick:hover b{color:#fff}
+#mtCard .mtaphint{margin:2px 0 6px;text-align:center;color:#8b93a3;font:600 12px/1.4 var(--font);letter-spacing:.02em}
+#mtCard .mtaphint[hidden]{display:none}
+/* ============ ROUND 160 · trade result highlight (win = teal, loss = red) ============
+   From the reference clip: when a contract closes, the exit digit's ring fills teal (win) or crimson (loss)
+   with a glow and a matching caret, a "Tick N - <exit>" pill sits above the rings with the exit digit in a
+   coloured circle, and a banner over the card head reads "Trade closed: … / Total profit/loss: …". Display
+   only — no order, quote or account logic is touched. */
+#mtCard .mtd.wl-win::before,#mtCard .mtd.wl-loss::before{content:"";position:absolute;inset:0;border-radius:50%}
+#mtCard .mtd.wl-win::before{background:radial-gradient(circle at 50% 30%,#18d4b2 0%,#0bb99d 60%,#089b84 100%);
+  box-shadow:0 0 26px 6px rgba(15,191,160,.55)}
+#mtCard .mtd.wl-loss::before{background:radial-gradient(circle at 50% 30%,#e0264a 0%,#c41d3d 55%,#9e1430 100%);
+  box-shadow:0 0 26px 6px rgba(214,32,62,.55)}
+#mtCard .mtd.wl-win b,#mtCard .mtd.wl-win span,#mtCard .mtd.wl-loss b,#mtCard .mtd.wl-loss span{position:relative;z-index:1;color:#fff}
+#mtCard .mtd.wl-win .trk,#mtCard .mtd.wl-win .prg{stroke:rgba(4,42,36,.5)}
+#mtCard .mtd.wl-loss .trk,#mtCard .mtd.wl-loss .prg{stroke:rgba(48,8,16,.55)}
+#mtCard .mtd.wl-win .mtcaret,#mtCard .mtd.wl-loss .mtcaret{display:block}
+#mtCard .mtd.wl-win .mtcaret{border-bottom-color:#12c8a7;filter:drop-shadow(0 0 6px rgba(18,200,167,.85))}
+#mtCard .mtd.wl-loss .mtcaret{border-bottom-color:#d6203e;filter:drop-shadow(0 0 6px rgba(214,32,62,.85))}
+#mtCard .mthl{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px auto 0;padding:0 10px;
+  color:#e7e9ee;font:700 clamp(19px,2vw,27px)/1.2 var(--font);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mtCard .mthl[hidden],#mtCard .mthl b[hidden]{display:none}
+#mtCard .mthl b{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:2.1em;height:2.1em;
+  padding:0 .35em;border-radius:999px;color:#fff;font:700 1em/1 var(--font)}
+#mtCard .mthl.win b{background:#0fbfa0;box-shadow:0 0 14px rgba(15,191,160,.5)}
+#mtCard .mthl.loss b{background:#c41d3d;box-shadow:0 0 14px rgba(196,29,61,.5)}
+#mtCard #mtClosed{position:absolute;left:8px;right:8px;top:8px;z-index:7;display:flex;align-items:flex-end;
+  justify-content:space-between;gap:14px;padding:14px 18px;border-radius:6px;box-shadow:0 10px 26px rgba(0,0,0,.35);
+  animation:mtcIn .22s ease}
+#mtCard #mtClosed[hidden]{display:none}
+#mtCard #mtClosed.win{background:#d3e0df;color:#37464a}
+#mtCard #mtClosed.win b{color:#1f2d30}
+#mtCard #mtClosed.loss{background:#680a0c;color:#f0d6d8}
+#mtCard #mtClosed.loss b{color:#fff}
+#mtCard #mtClosed .mtc-line{font:500 14px/1.5 var(--font);min-width:0}
+#mtCard #mtClosed .mtc-line b{font-weight:700}
+#mtCard #mtClosed #mtcPl{font-family:var(--mono);font-weight:700}
+#mtCard #mtClosed .mtc-now{flex:0 0 auto;opacity:.72;font:500 13.5px/1.3 var(--font)}
+@keyframes mtcIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 /* chart (Rise / Fall) */
 #mtCard .mtchart-head .mtch-k{color:#fff}
 #mtCard .mtch-tools button{background:#202634;border-color:#303849;color:#cfd4de}
@@ -2538,6 +2613,161 @@ html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:
   #mtCard .mtdirtabs .mtbuy .mtb-pay{padding:6px 10px 7px;font-size:12px}
   #mtCard .mtdirtabs .mtbuy .mtb-pay b{font-size:13px}
   #mtCard #mtBarrier .mtchip{min-height:44px;font-size:18px}
+  #mtCard .mthl{font-size:18px;gap:7px}
+  #mtCard #mtClosed{padding:11px 13px;gap:10px}
+  #mtCard #mtClosed .mtc-line{font-size:12.5px}
+  #mtCard #mtClosed .mtc-now{font-size:12px}
+}
+/* ============ ROUND 161 · AUTOMATE tab — pick a market type, press DEEP SCAN, read every signal ============ */
+.au-wrap{max-width:1240px;padding-top:20px;padding-bottom:64px}
+.au-shell{position:relative;border-radius:26px;overflow:hidden;background:var(--panel);border:1px solid var(--line2);box-shadow:var(--shadow2)}
+.au-hero{position:relative;display:flex;align-items:center;gap:18px;padding:26px 28px 24px;color:#fff;overflow:hidden;
+  background:radial-gradient(120% 170% at 0% 0%,rgba(56,189,248,.38),transparent 55%),
+    radial-gradient(90% 150% at 100% 0%,rgba(45,212,191,.3),transparent 55%),
+    linear-gradient(118deg,#061a4a 0%,#0a46b4 46%,#0b7f96 100%)}
+.au-orb{position:relative;flex:0 0 auto;width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,rgba(160,236,255,.95),rgba(40,140,255,.55) 45%,rgba(10,40,120,.65) 72%);
+  box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 0 28px rgba(64,190,255,.65)}
+.au-orb::before,.au-orb::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(120,220,255,.55);
+  animation:auPing 2.6s ease-out infinite}
+.au-orb::after{animation-delay:1.3s}
+.au-orb svg{position:absolute;inset:0;margin:auto;width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@keyframes auPing{0%{transform:scale(.75);opacity:.9}100%{transform:scale(1.65);opacity:0}}
+.au-head{min-width:0;flex:1 1 auto}
+.au-kicker{display:block;font:800 11px var(--font);letter-spacing:.22em;text-transform:uppercase;color:#9fe3ff}
+.au-title{margin:4px 0 3px;font:800 clamp(24px,3.2vw,36px)/1.08 var(--font);letter-spacing:-.01em;color:#fff}
+.au-sub{margin:0;max-width:660px;color:rgba(226,242,255,.84);font:500 13px/1.55 var(--font)}
+.au-badge{flex:0 0 auto;margin-left:auto;padding:8px 14px;border-radius:999px;white-space:nowrap;
+  font:800 11px var(--font);letter-spacing:.08em;color:#e8f6ff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3)}
+.au-badge.busy{background:rgba(255,200,60,.2);border-color:rgba(255,210,90,.65);color:#ffe9a8}
+.au-badge.ok{background:rgba(16,214,170,.22);border-color:rgba(60,235,195,.7);color:#c9fff3}
+.au-badge.no{background:rgba(255,255,255,.1);color:#dbe9ff}
+.au-console{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 22px;padding:20px 26px 18px;border-bottom:1px solid var(--line)}
+.au-field{flex:1 1 520px;min-width:0}
+.au-lab{display:block;margin-bottom:8px;font:800 10.5px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.au-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.au-type{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:54px;padding:10px 13px;border-radius:14px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;text-align:left;font:inherit;
+  transition:transform .12s ease,border-color .15s,box-shadow .15s,background .15s}
+.au-type b{font:700 13.5px/1.2 var(--font)}
+.au-type em{font:500 11px/1.2 var(--mono);font-style:normal;color:var(--dim)}
+.au-type:hover:not(:disabled){transform:translateY(-1px);border-color:var(--line2)}
+.au-type:focus-visible{outline:2px solid var(--dv);outline-offset:2px}
+.au-type.on{background:linear-gradient(135deg,#0a6fe8,#0b9fd8);border-color:#5cc6ff;color:#fff;box-shadow:0 8px 22px rgba(10,111,232,.35)}
+.au-type.on em{color:rgba(255,255,255,.86)}
+.au-type:disabled{opacity:.6;cursor:default}
+.au-go{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;min-width:220px}
+.au-scan{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border:0;border-radius:16px;
+  cursor:pointer;color:#fff;font:800 14px var(--font);letter-spacing:.12em;
+  background:linear-gradient(120deg,#0b7bff 0%,#00b3c9 100%);
+  box-shadow:0 10px 26px rgba(11,123,255,.38),0 1px 0 rgba(255,255,255,.35) inset;
+  transition:transform .12s ease,filter .15s,box-shadow .15s}
+.au-scan svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.au-scan:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.au-scan:active:not(:disabled){transform:scale(.97)}
+.au-scan:focus-visible{outline:2px solid var(--dv);outline-offset:3px}
+.au-scan:disabled{cursor:progress}
+.au-scan.busy{animation:auGlow 1.2s ease-in-out infinite}
+.au-scan.busy svg{animation:auSpin 1.6s linear infinite}
+@keyframes auGlow{0%,100%{box-shadow:0 10px 26px rgba(11,123,255,.38),0 0 0 0 rgba(0,194,184,.45)}50%{box-shadow:0 10px 26px rgba(11,123,255,.38),0 0 0 10px rgba(0,194,184,0)}}
+@keyframes auSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.au-orb::before,.au-orb::after,.au-scan.busy,.au-scan.busy svg{animation:none}}
+.au-prog{height:4px;background:var(--track);overflow:hidden}
+.au-prog[hidden]{display:none}
+.au-prog i{display:block;height:100%;width:0;border-radius:0 4px 4px 0;background:linear-gradient(90deg,#0b7bff,#00c2b8);transition:width .35s ease}
+.au-res{padding:16px 26px 26px}
+.au-status{min-height:20px;margin:0 0 12px;font:500 12px/1.55 var(--font);color:var(--dim)}
+.au-sum{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.au-sum[hidden]{display:none}
+.au-sumc{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel2);font:600 12px var(--font);color:var(--text)}
+.au-sumc b{font-weight:800}
+.au-sumc.ok{border-color:rgba(0,192,118,.55);color:var(--green)}
+html[data-theme="light"] .au-sumc.ok{color:#067a4e}
+.au-sumc.no{border-color:var(--line)}
+.au-sumc.best{border-color:var(--line2);background:var(--card)}
+.au-sumc.best b{color:var(--dv)}
+.au-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.au-card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px 16px 15px;border-radius:18px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--text)}
+.au-card.has-sig{border-color:rgba(0,192,150,.65);box-shadow:0 0 0 1px rgba(0,192,150,.22) inset,0 10px 26px rgba(0,150,130,.16)}
+.au-card-top{display:flex;align-items:flex-start;gap:8px}
+.au-mk{display:flex;align-items:center;gap:9px;min-width:0;flex:1 1 auto}
+.au-mk-ico{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,rgba(11,123,255,.18),rgba(0,194,184,.18));border:1px solid var(--line);color:var(--dv)}
+.au-mk-ico svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.au-mk-txt{display:flex;flex-direction:column;min-width:0}
+.au-mk-name{font:700 14.5px/1.2 var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-mk-code{font:500 11px/1.3 var(--mono);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-cur{flex:0 0 auto;align-self:center;padding:3px 8px;border-radius:999px;font:800 9.5px var(--font);letter-spacing:.08em;
+  background:var(--dv-soft);color:var(--dv);border:1px solid var(--dv-line)}
+.au-pill{flex:0 0 auto;padding:5px 9px;border-radius:999px;white-space:nowrap;font:800 9.5px var(--font);letter-spacing:.09em}
+.au-pill.sig{background:rgba(0,192,118,.16);color:var(--green);border:1px solid rgba(0,192,118,.5)}
+html[data-theme="light"] .au-pill.sig{color:#067a4e}
+.au-pill.none{background:transparent;color:var(--dim);border:1px solid var(--line)}
+.au-pill.wait{background:rgba(240,169,46,.14);color:var(--amber);border:1px solid rgba(240,169,46,.45)}
+ html[data-theme="light"] .au-pill.wait{color:#9a6400}
+.au-body{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 auto}
+.au-sigrow{display:flex;align-items:center;gap:12px;min-height:54px}
+.au-sigwrap{min-width:0;flex:1 1 auto}
+.au-siglab{font:800 clamp(21px,2.1vw,27px)/1.05 var(--font);letter-spacing:.01em;color:var(--text)}
+.au-sigsub{margin-top:3px;font:500 11px/1.35 var(--font);color:var(--dim)}
+.au-conf{position:relative;flex:0 0 auto;margin-left:auto;width:58px;height:58px;border-radius:50%;
+  background:conic-gradient(#10d2ad calc(var(--p)*1%),var(--track) 0);display:flex;align-items:center;justify-content:center}
+.au-conf::before{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--panel2)}
+.au-conf b{position:relative;z-index:1;font:800 13px var(--mono);color:var(--text)}
+.au-top{display:flex;flex-wrap:wrap;gap:6px}
+.au-dig{display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 5px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+.au-dig b{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--track);
+  font:800 12px var(--mono);color:var(--text)}
+.au-dig em{font:600 11px var(--mono);font-style:normal;color:var(--dim)}
+.au-dig.red{border-color:rgba(255,68,79,.5)}
+.au-dig.red b{background:rgba(255,68,79,.16);color:#ff6b76}
+html[data-theme="light"] .au-dig.red b{color:#c81e2c}
+.au-dig.top{border-color:var(--dv-line);background:var(--dv-soft)}
+.au-heat{display:flex;align-items:flex-end;gap:3px;height:46px;border-bottom:1px solid var(--line)}
+.au-heat i{flex:1 1 0;min-width:0;border-radius:4px 4px 0 0;background:var(--line2);opacity:.5}
+.au-heat i.hot{background:linear-gradient(180deg,#ff6b76,#e0263c);opacity:1}
+.au-heat i.top{outline:1.5px solid rgba(88,184,255,.85);outline-offset:1px}
+.au-heat i.hot.top{outline-color:rgba(255,190,120,.9)}
+.au-reason{font:500 11.5px/1.5 var(--font);color:var(--dim)}
+.au-foot{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.au-load{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 17px;border:0;border-radius:12px;
+  cursor:pointer;color:#fff;font:800 12px var(--font);letter-spacing:.1em;
+  background:linear-gradient(120deg,#0b7bff 0%,#00b3c9 100%);
+  box-shadow:0 8px 20px rgba(11,123,255,.32),0 1px 0 rgba(255,255,255,.3) inset;
+  transition:transform .12s ease,filter .15s,box-shadow .15s}
+.au-load svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.au-load:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.au-load:active:not(:disabled){transform:scale(.97)}
+.au-load:focus-visible{outline:2px solid var(--dv);outline-offset:2px}
+.au-load:disabled{cursor:progress;opacity:.7}
+.au-load-hint{min-width:0;font:600 11.5px/1.4 var(--font);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.au-nosig{font:700 15px/1.25 var(--font);color:var(--text)}
+.au-mini{height:5px;border-radius:99px;background:var(--track);overflow:hidden}
+.au-mini i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#f0a92e,#ffcf6b)}
+.au-empty{padding:22px 10px 6px;text-align:center;color:var(--dim);font:500 13px/1.6 var(--font)}
+.au-empty[hidden]{display:none}
+.au-empty b{display:block;margin-bottom:4px;color:var(--text);font:700 16px var(--font)}
+@media (max-width:760px){
+  .au-wrap{padding-left:10px;padding-right:10px;padding-top:12px}
+  .au-shell{border-radius:20px}
+  .au-hero{padding:18px 15px 16px;gap:12px;flex-wrap:wrap}
+  .au-orb{width:50px;height:50px}
+  .au-orb svg{width:24px;height:24px}
+  .au-head{flex:1 1 180px}
+  .au-title{font-size:24px}
+  .au-sub{font-size:12.5px}
+  .au-badge{margin-left:0}
+  .au-console{padding:14px 14px 14px;gap:14px}
+  .au-field{flex:1 1 100%}
+  .au-types{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .au-type{min-height:50px;padding:9px 11px}
+  .au-go{flex:1 1 100%;min-width:0}
+  .au-scan{width:100%}
+  .au-res{padding:14px 14px 18px}
+  .au-grid{grid-template-columns:1fr}
+  .au-siglab{font-size:22px}
 }
 </style>
 <script>
@@ -2667,6 +2897,10 @@ html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:
        deriv"): the new desk takes the slot directly after OVER UNDER STRATEGY, same tab mechanism as every
        other header in the bar. -->
   <button class="tabbtn" data-tab="manual"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 20V9.5"/><path d="M12 20V4.5"/><path d="M17 20v-7"/><circle cx="7" cy="6.6" r="2.1"/><circle cx="12" cy="2.4" r="1.9"/><circle cx="17" cy="10.6" r="2.1"/></svg></span><span>MANUAL TRADER</span></button>
+  <!-- Round 161 (user: "create a header name it AUTOMATE where i will select the market type i want before
+       pressing deep scan and AI will analyze the market and gives out the signal of all the market it found"):
+       the AI read-only scan desk sits right after MANUAL TRADER, same tab mechanism as every other header. -->
+  <button class="tabbtn" data-tab="automate"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1.1"/></svg></span><span>AUTOMATE</span></button>
   <!-- Round 97: the user asked for a header of its own between OVER UNDER STRATEGY and Bots for the new
        DIFFERS BOT — same slot in the bar, same tab mechanism as every other desk. -->
   <button class="tabbtn" data-tab="differs"><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 5h7M6 19h7"/><path d="M17.5 6.5l-7 11"/><circle cx="16.6" cy="7.4" r="1.6"/><circle cx="16.6" cy="16.6" r="1.6"/></svg></span><span>DIFFERS BOT</span></button>
@@ -3257,6 +3491,13 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
   <div class="wrap">
     <div class="panel botcard blkstyle" id="mtCard">
       <div class="mtinner">
+        <div id="mtClosed" hidden role="status" aria-live="polite">
+          <div class="mtc-body">
+            <div class="mtc-line"><b>Trade closed:</b> <span id="mtcName"></span></div>
+            <div class="mtc-line">Total profit/loss: <b id="mtcPl"></b></div>
+          </div>
+          <span class="mtc-now">now</span>
+        </div>
         <div class="mthead">
           <span class="mth-k">MANUAL TRADER</span>
           <span class="mth-sub">Deriv's manual trade screen on your own live feed — pick the market, the trade type, the duration and the stake, then press the side you want: one press buys it.</span>
@@ -3273,7 +3514,9 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
         </div>
         <div class="mtgrid">
           <div class="mtleft">
+            <div class="mthl" id="mtHlTick" hidden><span id="mtHlTickTxt"></span><b id="mtHlTickDig" hidden></b></div>
             <div class="mtdigits" id="mtDigits"></div>
+            <div class="mtaphint" id="mtRingHint" hidden></div>
             <div class="mtchart" id="mtChartBox" hidden>
               <div class="mtchart-head">
                 <span class="mtch-k" id="mtChartKind">Price chart</span>
@@ -3360,6 +3603,48 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
           </div>
         </div>
         <div class="note">The desk is laid out the way Deriv's own DTrader panel is: the contract, the direction, the barrier, the duration and the stake, then <b>the two big direction buttons are the buy buttons</b> — one press on <b>Even / Odd</b> (or on either side of whichever trade type is picked, with its payout on the band) quotes that exact contract on Deriv and sends the buy at once, exactly as DTrader does, and the contract appears below with its live exit price while it is on the market. <b>It places a real order on whichever account the header shows</b> — demo or live — and the line under the buttons says so when the ticket or Deriv refuses one. Deriv sells a <b>digit</b> contract in ticks only, and only for the synthetic indices this desk is built around; the duration units and the barrier range the panel offers are read from Deriv's own <b>contracts_for</b> answer for the market you picked, so nothing here asks for a contract the exchange would refuse. Digit contracts cannot be sold early on Deriv at all — they settle at expiry — while <b>Rise / Fall</b>, <b>Higher / Lower</b> and <b>Touch / No Touch</b> carry a sell button whenever Deriv quotes one. The rings are the last digits of this market's live tick stream, the same ticks every bot reads; under the direction contracts they give their place to the price chart, which stays resizable by its grip, its bottom edge and the buttons in its head.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROUND 161 · AUTOMATE — market type -> DEEP SCAN -> every signal the AI finds ============
+     DEEP SCAN is read-only: it only reads the same tick streams the Signal Center reads (sigDigitsFor / digitHeatConsensus /
+     digitSignalPlanFor) and paints the result cards; it never quotes, never buys, never starts a bot.
+     ROUND 162 · LOAD on a produced signal hands that exact signal to the Signal Center and runs its matching bot on
+     the market where the heat was measured (EVEN/ODD -> Bot 2, UNDER -> Bot 6, else -> Bot 1). -->
+<section class="tabpanel" id="tab_automate">
+  <div class="wrap au-wrap">
+    <div class="au-shell">
+      <div class="au-hero">
+        <div class="au-orb" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1.1"/></svg></div>
+        <div class="au-head">
+          <span class="au-kicker">AUTOMATE</span>
+          <h2 class="au-title">AI Deep Scan</h2>
+          <p class="au-sub">Pick the market type you want, press <b>DEEP SCAN</b>, and the AI reads the digit heat of every market of that type across the 1000 / 500 / 250 / 100 / 50-tick windows and lists every signal it finds. <b>LOAD</b> on a signal starts its bot on the market where the heat was measured — Even/Odd → Bot 2, Under → Bot 6, Over → Bot 1.</p>
+        </div>
+        <span class="au-badge" id="auBadge">STANDBY</span>
+      </div>
+      <div class="au-console">
+        <div class="au-field">
+          <span class="au-lab" id="auTypeLab">Market type</span>
+          <div class="au-types" id="auTypes" role="radiogroup" aria-labelledby="auTypeLab">
+            <button type="button" class="au-type on" data-t="all" role="radio" aria-checked="true"><b>All markets</b><em id="auCnt_all">—</em></button>
+            <button type="button" class="au-type" data-t="s" role="radio" aria-checked="false"><b>1-second indices</b><em id="auCnt_s">—</em></button>
+            <button type="button" class="au-type" data-t="p" role="radio" aria-checked="false"><b>Plain indices</b><em id="auCnt_p">—</em></button>
+            <button type="button" class="au-type" data-t="cur" role="radio" aria-checked="false"><b>Current market</b><em id="auCnt_cur">—</em></button>
+          </div>
+        </div>
+        <div class="au-go">
+          <button type="button" class="au-scan" id="auScan" aria-busy="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1.1"/></svg><span id="auScanTxt">DEEP SCAN</span></button>
+        </div>
+      </div>
+      <div class="au-prog" id="auProg" hidden><i id="auProgBar"></i></div>
+      <div class="au-res">
+        <div class="au-status" id="auStatus" role="status" aria-live="polite">Choose a market type, then press DEEP SCAN.</div>
+        <div class="au-sum" id="auSum" hidden></div>
+        <div class="au-grid" id="auGrid"></div>
+        <div class="au-empty" id="auEmpty"><b>No scan yet</b>Select a market type above and press DEEP SCAN — the AI will read every market of that type and show the signals it finds.</div>
       </div>
     </div>
   </div>
@@ -5171,6 +5456,9 @@ async function loadSymbols(){
   }).join("");
   if (!syn.some(s => symKey(s) === state.symbol)) state.symbol = symKey(syn[0]);
   sel.value = state.symbol;
+  /* Round 161: the AUTOMATE market-type counters read the same symbol list. */
+  auSyncTypes();
+  if (tabShownName() === "automate") auRender();
   /* Round 124: the recovery note names the market the legs go out on, and the market list only exists once
      active_symbols answers — after sign-in. Repaint here so the card is correct the moment the markets arrive. */
   b11RecPaint(bot11);
@@ -5911,7 +6199,263 @@ async function setSigScanAll(on){
   sigScanUi();
 }
 
+/* ================= ROUND 161 · AUTOMATE — pick a market type, press DEEP SCAN, read every signal =================
+   The DEEP SCAN engine is read-only by construction: it only READS the same tick streams the Signal Center reads
+   (sigDigitsFor -> digitHeatConsensus -> digitSignalPlanFor) and paints one card per market of the chosen type.
+   It never quotes, never buys, never starts a bot and never changes the current market — the feeds it opens are the
+   shared sweep feeds, closed again the moment the tab is left (syncReleaseFeeds keeps bot4/bot5's own feeds).
+   Round 162: the LOAD button on a produced signal card is wired to auLoadSignal(), which lives AFTER this block
+   (next to the signal rendering) and simply calls fireSignal() + runSignalBot(), the Signal Center's RUN BOT flow. */
+const au = { type: "all", on: false, rows: [], at: 0, read: 0, targets: 0, done: false, partial: false, timer: null };
+const AU_TYPES = { all: "all markets", s: "1-second indices", p: "plain indices", cur: "the current market" };
+function auAllSyms(){
+  const sel = $("#symbolSelect");
+  return sel ? Array.from(sel.options).map(o => o.value).filter(Boolean) : [];
+}
+function auTargets(type){
+  const t = type || au.type, all = auAllSyms();
+  if (t === "s") return all.filter(s => /^1HZ/.test(s));
+  if (t === "p") return all.filter(s => /^R_/.test(s));
+  if (t === "cur") return state.symbol ? [state.symbol] : [];
+  return all;
+}
+function auSyncTypes(){
+  const all = auAllSyms();
+  const n1 = all.filter(s => /^1HZ/.test(s)).length, np = all.filter(s => /^R_/.test(s)).length;
+  const put = (id, v) => { const el = $("#" + id); if (el) el.textContent = v; };
+  put("auCnt_all", all.length ? all.length + " markets" : "—");
+  put("auCnt_s", n1 ? n1 + " markets" : "—");
+  put("auCnt_p", np ? np + " markets" : "—");
+  put("auCnt_cur", state.symbol ? "1 market" : "—");
+  Array.prototype.forEach.call(document.querySelectorAll("#auTypes .au-type"), b => {
+    const on = b.dataset.t === au.type;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-checked", on ? "true" : "false");
+    b.disabled = au.on;
+  });
+}
+function auRowFor(sym){
+  const digs = sigDigitsFor(sym);
+  const n = digs ? digs.length : 0;
+  const base = { sym: sym, label: symLabel(sym), n: n, heat: null, plan: null, conf: 0, current: sym === state.symbol, ok: false };
+  if (n < 30) return base;
+  const h = digitHeatConsensus(digs);
+  if (!h) return base;
+  const plan = digitSignalPlanFor(digs);
+  base.n = h.n; base.heat = h; base.plan = plan; base.conf = plan ? plan.conf : 0; base.ok = true;
+  return base;
+}
+function auSurvey(){
+  const rows = auTargets().map(auRowFor);
+  rows.sort((a, b) => b.conf - a.conf || (b.ok ? 1 : 0) - (a.ok ? 1 : 0) || b.n - a.n);
+  return rows;
+}
+function auPaintBtn(){
+  const b = $("#auScan"), t = $("#auScanTxt");
+  if (b){ b.classList.toggle("busy", au.on); b.disabled = au.on; b.setAttribute("aria-busy", au.on ? "true" : "false"); }
+  if (t) t.textContent = au.on ? "SCANNING…" : "DEEP SCAN";
+}
+function auScanWhy(r){
+  const h = r.heat;
+  if (!h) return "Waiting for ticks — " + r.n + " of the 30 it needs before the AI can read this market";
+  const tops = h.top.map(t => t.d + " " + fmt(t.p, 1) + "%").join(", ");
+  if (!h.topRed) return "The top " + SIG_TOP_N + " digits are not all red bars (" + tops + "), so no side holds enough heat";
+  return "The top " + SIG_TOP_N + " digits split across groups (" + tops + " — even " + h.topIn.even + " · odd " + h.topIn.odd +
+    " · low " + h.topIn.low + " · high " + h.topIn.high + "), so no single side holds all of them";
+}
+function auIcon(){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>'; }
+function auCard(r){
+  const esc = dbotEsc;
+  const h = r.heat;
+  const winsTxt = h && h.wins ? h.wins.join("/") + "-tick windows" : "one tick window";
+  const head = '<div class="au-card-top">' +
+    '<span class="au-mk"><span class="au-mk-ico">' + auIcon() + '</span>' +
+    '<span class="au-mk-txt"><b class="au-mk-name">' + esc(r.label) + '</b>' +
+    '<span class="au-mk-code">' + esc(r.sym) + ' · ' + r.n + ' ticks' + (h ? ' · ' + (h.wins ? h.wins.join("/") + " windows" : "1 window") : '') + '</span></span>' +
+    (r.current ? '<span class="au-cur">CURRENT</span>' : '') + '</span>' +
+    '<span class="au-pill ' + (r.plan ? 'sig' : r.ok ? 'none' : 'wait') + '">' +
+    (r.plan ? 'SIGNAL' : r.ok ? 'NO SETUP' : 'COLLECTING') + '</span>' +
+    '</div>';
+  const open = '<article class="au-card ' + (r.plan ? 'has-sig' : r.ok ? 'none' : 'wait') + '" data-sym="' + esc(r.sym) + '">' + head;
+  if (!r.ok){
+    return open + '<div class="au-body"><div class="au-nosig">Waiting for ticks</div>' +
+      '<div class="au-mini"><i style="width:' + Math.max(4, Math.min(100, Math.round(r.n / 30 * 100))) + '%"></i></div>' +
+      '<div class="au-reason">' + esc(auScanWhy(r)) + '</div></div></article>';
+  }
+  const maxP = Math.max.apply(null, h.pcts.concat([1]));
+  const topSet = {};
+  h.top.forEach(t => { topSet[t.d] = 1; });
+  const bars = h.pcts.map((p, d) => {
+    const hh = Math.max(6, Math.round(p / maxP * 100));
+    const cl = ((p >= DIGIT_HOT_PCT ? 'hot' : '') + (topSet[d] ? ' top' : '')).trim();
+    return '<i' + (cl ? ' class="' + cl + '"' : '') + ' style="height:' + hh + '%" title="Digit ' + d + ' — ' + fmt(p, 1) + '%' +
+      (topSet[d] ? ' · highest ' + SIG_TOP_N : '') + '"></i>';
+  }).join("");
+  const chips = h.top.map(t => '<span class="au-dig' + (t.p >= DIGIT_HOT_PCT ? ' red' : '') + ' top"><b>' + t.d + '</b><em>' + fmt(t.p, 1) + '%</em></span>').join("");
+  const heat = '<div class="au-top" aria-label="Highest digits">' + chips + '</div><div class="au-heat" aria-hidden="true">' + bars + '</div>';
+  if (r.plan){
+    return open + '<div class="au-body"><div class="au-sigrow"><div class="au-sigwrap">' +
+      '<div class="au-siglab">' + esc(r.plan.label) + '</div>' +
+      '<div class="au-sigsub">digit-heat consensus · ' + winsTxt + '</div></div>' +
+      '<div class="au-conf" style="--p:' + r.plan.conf + '" title="Confidence ' + r.plan.conf + '%"><b>' + r.plan.conf + '%</b></div></div>' +
+      heat + '<div class="au-reason">' + esc(r.plan.reason) + '</div>' +
+      '<div class="au-foot"><button type="button" class="au-load" data-au-load="' + esc(r.sym) + '" title="Load ' + esc(r.plan.label) + ' into ' + esc(auBotName(r.plan)) + ' on ' + esc(r.sym) + '">' + auLoadIcon() + '<span>LOAD</span></button>' +
+      '<span class="au-load-hint">\u2192 ' + esc(auBotName(r.plan)) + '</span></div>' +
+      '</div></article>';
+  }
+  return open + '<div class="au-body"><div class="au-nosig">No qualifying signal</div>' + heat +
+    '<div class="au-reason">' + esc(auScanWhy(r)) + '</div></div></article>';
+}
+function auRender(){
+  const grid = $("#auGrid"), sum = $("#auSum"), empty = $("#auEmpty"), status = $("#auStatus"), badge = $("#auBadge"), prog = $("#auProg"), bar = $("#auProgBar");
+  auSyncTypes(); auPaintBtn();
+  const rows = au.rows || [];
+  const found = rows.filter(r => r.plan);
+  const ok = rows.filter(r => r.ok);
+  const total = Math.max(au.targets || 0, rows.length);
+  const typeLab = AU_TYPES[au.type] || au.type;
+  if (grid) grid.innerHTML = rows.map(auCard).join("");
+  if (sum){
+    sum.hidden = !rows.length;
+    const parts = [];
+    if (rows.length){
+      parts.push('<span class="au-sumc"><b>' + ok.length + '</b> of ' + total + (total === 1 ? ' market' : ' markets') + ' analyzed</span>');
+      parts.push(found.length
+        ? '<span class="au-sumc ok"><b>' + found.length + '</b> signal' + (found.length === 1 ? '' : 's') + ' found</span>'
+        : '<span class="au-sumc no">No qualifying signal</span>');
+      if (found.length){
+        const b = found[0];
+        parts.push('<span class="au-sumc best">Best: <b>' + dbotEsc(b.plan.label) + '</b> on ' + dbotEsc(b.label) + ' · ' + b.plan.conf + '%</span>');
+      }
+    }
+    sum.innerHTML = parts.join("");
+  }
+  if (empty) empty.hidden = !!rows.length || au.on;
+  if (badge){
+    badge.className = "au-badge" + (au.on ? " busy" : found.length ? " ok" : rows.length ? " no" : "");
+    badge.textContent = au.on ? "SCANNING…" : !rows.length ? "STANDBY" : found.length
+      ? found.length + (found.length === 1 ? " SIGNAL FOUND" : " SIGNALS FOUND") : "NO SIGNAL";
+  }
+  if (prog) prog.hidden = !au.on;
+  if (bar) bar.style.width = Math.max(6, Math.round((au.read || 0) / Math.max(au.targets || 0, 1) * 100)) + "%";
+  if (status){
+    const live = api.connected && state.symbolsLoaded;
+    if (au.on){
+      status.textContent = "AI is analyzing " + au.targets + " " + (au.targets === 1 ? "market" : "markets") + " (" + typeLab +
+        ") · digit heat across the 1000/500/250/100/50-tick windows · " + (au.read || 0) + " of " + au.targets + " read…";
+    } else if (!rows.length){
+      const n = auTargets().length;
+      status.textContent = n
+        ? "Market type: " + typeLab + " · " + n + (n === 1 ? " market" : " markets") + " ready — press DEEP SCAN to let the AI read " + (n === 1 ? "it" : "them") + "."
+        : "Waiting for the market list — sign in so Deriv sends the live markets, then press DEEP SCAN.";
+    } else if (!ok.length){
+      const lacks = total === 1 ? "This market has not got enough ticks yet (30+ needed)"
+        : "None of the " + total + " markets has enough ticks yet (30+ needed)";
+      status.textContent = lacks + " — press DEEP SCAN again " + (live ? "in a moment." : "once the live ticks fill.");
+    } else {
+      const when = au.at ? new Date(au.at).toLocaleTimeString() : "";
+      status.textContent = (when ? when + " · " : "") + ok.length + " of " + total + " " + (total === 1 ? "market" : "markets") +
+        " analyzed (" + typeLab + ") · " + (found.length
+          ? found.length + (found.length === 1 ? " of them holds" : " of them hold") + " a signal"
+          : "no market holds a signal right now") +
+        (au.partial ? " · partial read — press DEEP SCAN again to refresh" : "");
+    }
+  }
+}
+function auDeepScan(){
+  if (au.on) return;
+  const tg = auTargets();
+  au.targets = tg.length; au.read = 0; au.at = 0; au.done = false; au.partial = false; au.rows = [];
+  au.on = true;
+  auRender();
+  if (!tg.length){ au.on = false; au.done = true; auRender(); return; }
+  const live = () => api.connected && state.symbolsLoaded;
+  if (live()) sweepSync();
+  const MAX = 30;
+  let step = 0;
+  const tick = () => {
+    if (!au.on) return;
+    au.timer = null;
+    step++;
+    if (live()) sweepSync();
+    const rows = auSurvey();
+    au.rows = rows;
+    au.at = Date.now();
+    au.read = rows.filter(r => r.ok).length;
+    const all = au.read >= au.targets;
+    if (all || step >= MAX || (!live() && step >= 2)){
+      au.on = false; au.done = true; au.partial = !all;
+      auRender();
+      return;
+    }
+    auRender();
+    au.timer = setTimeout(tick, 800);
+  };
+  au.timer = setTimeout(tick, 250);
+}
+function auPickType(t){
+  if (au.on || !AU_TYPES[t] || au.type === t) return;
+  au.type = t; au.rows = []; au.at = 0; au.read = 0; au.targets = 0; au.done = false; au.partial = false;
+  auRender();
+}
+function auShow(){
+  if (sigScan.on && api.connected && state.symbolsLoaded) sweepSync();
+  auSyncTypes(); auRender();
+}
+function auHide(){
+  if (au.timer){ clearTimeout(au.timer); au.timer = null; }
+  if (au.on){ au.on = false; au.partial = true; auPaintBtn(); }
+  if (!(sigScan.on && tabShownName() === "signals")) syncReleaseFeeds();
+}
+function auInit(){
+  const types = $("#auTypes"), scan = $("#auScan"); if (!types || !scan) return;
+  types.addEventListener("click", e => { const b = e.target.closest(".au-type"); if (b && !b.disabled) auPickType(b.dataset.t); });
+  scan.addEventListener("click", auDeepScan);
+  const grid = $("#auGrid");
+  if (grid) grid.addEventListener("click", e => { const b = e.target.closest("[data-au-load]"); if (b && !b.disabled) auLoadSignal(b.dataset.auLoad, b); });
+  auSyncTypes(); auRender();
+}
+
 /* ---------- signal rendering ---------- */
+/* ---------- ROUND 162 · AUTOMATE LOAD — hand a produced signal to its bot ----------
+   DEEP SCAN stays read-only; only this handler acts, and it acts exactly like the Signal Center's RUN BOT:
+   fireSignal() puts the AUTOMATE signal (same plan, same market where the heat was measured) on the Signal
+   Center card + history, then runSignalBot() starts the matching bot — EVEN/ODD -> Bot 2, UNDER -> Bot 6,
+   else -> Bot 1. Without a Trade-scoped token runSignalBot() asks to authorize and the signal waits, pending,
+   on the Signal Center card for RUN BOT. Pressing LOAD again on the same pending signal reuses it. */
+let auLoadBusy = false;
+function auLoadIcon(){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4 17.5v1.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/></svg>'; }
+function auBotName(plan){
+  const isEO = plan.type === "DIGITEVEN" || plan.type === "DIGITODD";
+  const isUnder = plan.type === "DIGITUNDER";
+  return isEO ? "Bot 2 · Signal Even/Odd" : isUnder ? "Bot 6 · Under7→Under6" : "Bot 1 · Over3→Under6";
+}
+async function auLoadSignal(sym, btn){
+  if (auLoadBusy || au.on) return;
+  const row = (au.rows || []).find(r => r.sym === sym && r.plan);
+  if (!row) return;
+  auLoadBusy = true;
+  const lbl = btn ? btn.querySelector("span") : null;
+  if (btn) btn.disabled = true;
+  if (lbl) lbl.textContent = "LOADING\u2026";
+  try {
+    let s = signal.active;
+    if (s && s.state === "pending" && s.sym === row.sym && s.type === row.plan.type){
+      s.conf = row.plan.conf; s.plan = row.plan; s.label = row.plan.label;
+      renderSignalHistory(); renderSignalCard();
+    } else {
+      if (s && s.state === "pending") expireSignal("skipped");
+      s = fireSignal(row.plan, row.sym);
+    }
+    await runSignalBot(s);
+  } catch(e){
+    toast("Load failed: " + (e && e.message ? e.message : e), "error");
+  } finally {
+    auLoadBusy = false;
+    if (btn) btn.disabled = false;
+    if (lbl) lbl.textContent = "LOAD";
+  }
+}
 function polar(cx, cy, r, deg){
   const rad = (180 - deg) * Math.PI / 180;
   return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
@@ -15965,7 +16509,8 @@ const MT_STK = { rf: [1, 5, 10, 20, 50, 100], hl: [1, 5, 10, 20, 50, 100], tn: [
   eo: [1, 2, 3, 5, 10, 25], ou: [1, 3, 5, 10, 15, 25], md: [1, 2, 3, 5, 10, 20] };
 const mt = { i: 0, bar: { ou: 3, md: 5 }, barP: {}, barO: {}, barT: {}, side: 0, win: 100, ch: 198,
   unit: "t", len: 5, stake: 10, pays: new Map(), asking: "", wantShape: "",
-  learn: false, builtShape: "", cf: null, cfSym: "", cfAt: 0, cfBusy: false, err: "", placing: false, pur: null, note: "" };
+  learn: false, builtShape: "", cf: null, cfSym: "", cfAt: 0, cfBusy: false, err: "", placing: false, pur: null, note: "",
+  hl: null, hlTimer: null };
 const MT_RING_C = 2 * Math.PI * 26;   // the digit ring's circumference, in viewBox units
 const MT_MIN_MS = 60 * 1000;           // one candle = one clock minute
 const MT_CH_DEF = 198, MT_CH_DEF_M = 164, MT_CH_MIN = 120;   // the chart's height, and the shortest the grip will allow
@@ -16541,6 +17086,41 @@ function mtOff(rec){
   if (rec.subId) api.send({ forget: rec.subId }).catch(() => {});
   rec.reqId = null; rec.subId = null;
 }
+/* Round 160: the market's plain name for the close banner — the #mtSymbol option title is
+   "Volatility 100 (1s) Index (1HZ100V) · 1 tick ~1 s", so the trailing code and tick note come off. */
+function mtMktName(sym){
+  const sel = $("#mtSymbol");
+  const opt = sel && Array.prototype.find.call(sel.options, o => o.value === sym);
+  const raw = opt ? String(opt.title || opt.textContent || "") : "";
+  const nm = raw.replace(/\s*·.*$/, "").replace(/\s*\([0-9A-Z_]+\)\s*$/, "").trim();
+  return nm || symShort(sym, sym);
+}
+/* Paints the win/loss banner and the closed-tick pill from mt.hl; the rings pick up their wl-* class in
+   renderManual's loop. Display only. */
+function mtPaintHl(){
+  const hl = mt.hl;
+  const ban = $("#mtClosed"), tick = $("#mtHlTick");
+  if (ban){
+    if (!hl){ ban.hidden = true; ban.className = ""; }
+    else {
+      ban.hidden = false;
+      ban.className = hl.won ? "win" : "loss";
+      $("#mtcName").textContent = (hl.side ? hl.side + " on " : "") + hl.market;
+      $("#mtcPl").textContent = fmtS(hl.profit) + " " + hl.cur;
+    }
+  }
+  if (tick){
+    if (!hl){ tick.hidden = true; }
+    else {
+      tick.hidden = false;
+      tick.className = "mthl " + (hl.won ? "win" : "loss");
+      $("#mtHlTickTxt").textContent = hl.label + " - " + hl.exit;
+      const d = $("#mtHlTickDig");
+      d.hidden = !hl.digit || hl.digit === "—";
+      d.textContent = hl.digit || "";
+    }
+  }
+}
 function mtSettle(rec, c){
   if (rec.done) return;
   rec.done = true;
@@ -16561,6 +17141,15 @@ function mtSettle(rec, c){
   playCash(won);
   renderActivity(); renderSummary();
   toast(rec.name + " · contract " + rec.id + " " + (won ? "WON " : "LOST ") + fmtS(num(c.profit)) + " " + rec.cur, won ? "success" : "error");
+  /* Round 160: the reference clip's close highlight — teal ring + "+" banner on a win, crimson + "−" on a loss */
+  if (mt.hlTimer){ clearTimeout(mt.hlTimer); mt.hlTimer = null; }
+  const pl = rec.plan || {}, hu = pl.unit || "t", hd = pl.duration || 1;
+  const isDig = String(e.type || "").indexOf("DIGIT") === 0;
+  mt.hl = { won: won, profit: num(c.profit), exit: e.exit, side: rec.name,
+    digit: isDig ? ((e.digit && e.digit !== "—") ? e.digit : lastDigitChar(e.exit)) : "—",
+    market: mtMktName(pl.symbol || state.symbol), cur: rec.cur || mtCur(), at: Date.now(),
+    label: hu === "t" ? "Tick " + hd : hd + " " + (hd > 1 ? (MT_UNIT_LAB[hu] || "ticks") : (MT_UNIT_ONE[hu] || "tick")) };
+  mt.hlTimer = setTimeout(() => { mt.hlTimer = null; mt.hl = null; renderManual(); }, 5200);
   mtPaintOpens(); renderManual();
 }
 /* Sell at Deriv's quoted exit price. closeContract carries the contract id as a NUMBER (Round 128) and keeps
@@ -16778,7 +17367,24 @@ function buildManual(){
   $("#mtSymbol").addEventListener("change", e => { changeSymbol(e.target.value, { byUser: true }); mtCf(); renderManual(); });
   $("#mtBarrier").addEventListener("click", e => {
     const chip = e.target.closest(".mtchip"); if (!chip) return;
-    mt.bar[mtFam().id] = +chip.dataset.d; mtSave(); renderManual();
+    setBarDigit(+chip.dataset.d);
+  });
+  /* Round 161: tapping a digit ring sets the barrier digit for the digit-barrier types (Over/Under 1–8,
+     Matches/Differs 0–9) — the same mt.bar the chips under the ticket write, so both stay in step. Under the
+     direction contracts the rings are read-only and carry no role, so clicks there do nothing. */
+  function setBarDigit(d){
+    const f = mtFam();
+    if (!f.bar || f.bar.kind !== "digit") return;
+    if (!Number.isInteger(d) || d < f.bar.lo || d > f.bar.hi) return;
+    if (mt.bar[f.id] === d) return;
+    mt.bar[f.id] = d; mtSave(); renderManual();
+  }
+  const ringFrom = e => { const t = e.target; return t && t.closest ? t.closest("#mtDigits .mtd") : null; };
+  rings.addEventListener("click", e => { const el = ringFrom(e); if (el) setBarDigit(+el.id.slice(4)); });
+  rings.addEventListener("keydown", e => {
+    if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+    const el = ringFrom(e); if (!el || el.getAttribute("role") !== "button") return;
+    e.preventDefault(); setBarDigit(+el.id.slice(4));
   });
   $("#mtBarType").addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b || b.dataset.b === (mt.barT[mtFam().id] || "abs")) return;
@@ -16959,7 +17565,12 @@ function renderManual(){
   const rf = mtIsRf();
   $("#mtDigits").hidden = rf;
   $("#mtChartBox").hidden = !rf;
+  /* Round 161: for the digit-barrier types the rings double as the barrier picker (tap a ring -> mt.bar). */
+  const digitsBar = !rf && !!(f.bar && f.bar.kind === "digit");
+  const barD = digitsBar ? mt.bar[f.id] : null;
+  const hintEl = $("#mtRingHint");
   if (rf){
+    if (hintEl) hintEl.hidden = true;
     drawMtChart();
     const seen = Math.min(state.prices.length, mt.win);
     $("#mtWinText").textContent = seen > 1
@@ -16978,13 +17589,32 @@ function renderManual(){
     if (enough && i === rank[0]) cls.push("hot");
     else if (enough && i === rank[9]) cls.push("cold");
     if (i === last) cls.push("cur");
+    if (mt.hl && mt.hl.digit !== "—" && String(i) === String(mt.hl.digit)) cls.push(mt.hl.won ? "wl-win" : "wl-loss");
+    const dis = digitsBar && (i < f.bar.lo || i > f.bar.hi);
+    if (digitsBar){
+      if (i === barD) cls.push("baron");
+      cls.push(dis ? "bardis" : "barpick");
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", dis ? "-1" : "0");
+      el.setAttribute("aria-pressed", i === barD ? "true" : "false");
+      el.setAttribute("aria-disabled", dis ? "true" : "false");
+      el.setAttribute("aria-label", "Digit " + i + ", " + (digs.length ? fmt(pcts[i], 1) + "%" : "no ticks yet") +
+        (i === barD ? ", selected barrier digit" : dis ? ", not sold as a barrier for " + f.name : ", select as barrier digit"));
+    } else if (el.hasAttribute("role")){
+      ["role", "tabindex", "aria-pressed", "aria-disabled", "aria-label"].forEach(a => el.removeAttribute(a));
+    }
     el.className = cls.join(" ");
     el.querySelector(".prg").setAttribute("stroke-dasharray",
       (digs.length ? MT_RING_C * Math.min(pcts[i], 100) / 100 : 0).toFixed(1) + " " + MT_RING_C.toFixed(1));
     $("#mtdp_" + i).textContent = digs.length ? fmt(pcts[i], 1) + "%" : "—";
     el.title = "Digit " + i + " — " + counts[i] + " of " + digs.length + " ticks (" + fmt(pcts[i], 1) +
       "%, expected 10%)" + (i === last ? " · the current digit" : "") +
-      (enough && i === rank[0] ? " · hottest" : enough && i === rank[9] ? " · coldest" : "");
+      (enough && i === rank[0] ? " · hottest" : enough && i === rank[9] ? " · coldest" : "") +
+      (digitsBar ? (i === barD ? " · selected as the barrier digit" : dis ? " · not sold as a barrier for " + f.name : " · tap to set it as the barrier digit") : "");
+  }
+  if (hintEl){
+    hintEl.hidden = !digitsBar;
+    hintEl.textContent = digitsBar ? "Tap a digit ring to set the " + f.name + " barrier · digits " + f.bar.lo + "–" + f.bar.hi : "";
   }
   $("#mtWinText").textContent = digs.length
     ? "Last digits of the last " + digs.length + " ticks · " + state.tickCount + " ticks this session"
@@ -17035,6 +17665,7 @@ function renderManual(){
   st.innerHTML = msg;
   st.hidden = !msg;
   mtPaintBarErr(f, sel);
+  mtPaintHl();
   mtPaintOpens();
   if (mtShapeKey() !== mt.wantShape){ mt.wantShape = mtShapeKey(); mtAsk(); }
   if (!mt.cf && api.connected && state.account) mtCf();
@@ -17112,6 +17743,7 @@ function init(){
     if (b.dataset.tab === "sync"){ renderBot(bot8); renderBot(bot9); }   // cards + charts + desk state (renderSync runs from those branches)
     if (b.dataset.tab === "eostrat") renderBot(bot10);
     if (b.dataset.tab === "manual") renderManual();   // Round 144 — the desk repaints and re-prices on open
+    if (b.dataset.tab === "automate") auShow(); else auHide();   // Round 161 — AUTOMATE repaints on open and releases its sweep feeds on leave
     if (b.dataset.tab === "differs") renderBot(bot12);   // Round 97 — the DIFFERS BOT card paints its window read on open
     if (b.dataset.tab === "rf") renderBot(bot3);   // the moved card + the desk header (renderRf runs from that branch)
     if (b.dataset.tab === "allinone"){ renderBot(bot5); renderAio(); aioStartTimer(); }
@@ -17159,7 +17791,7 @@ function init(){
     cv.addEventListener("mousemove", e => { const r = cv.getBoundingClientRect(); b._hover = { x: e.clientX - r.left, y: e.clientY - r.top }; drawBotChart(b); });
     cv.addEventListener("mouseleave", () => { b._hover = null; drawBotChart(b); });
   });
-  buildDist(); buildComps(); readSignalCfg(); renderGaugeZones(); buildManual();
+  buildDist(); buildComps(); readSignalCfg(); renderGaugeZones(); buildManual(); auInit();
   // window buttons
   $$("#winBtns .wbtn").forEach(b => b.addEventListener("click", () => {
     $$("#winBtns .wbtn").forEach(x => x.classList.toggle("active", x === b));
