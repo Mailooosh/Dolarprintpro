@@ -2273,23 +2273,6 @@ html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:
   color:var(--text);font:500 14px var(--mono);text-align:center}
 .mtstk .mt-cur{font:500 13px var(--font);color:var(--odtxt)}
 .mtstk .mtchip{min-width:31px;padding:5px 0;font-size:12.5px}
-/* The payout summary is the old #summaryPanel: bordered white box, label/value rows split by a hairline. */
-.mtqt{padding:4px 11px;border-radius:var(--odrad);background:var(--card);border:1px solid var(--odl)}
-.mtqt-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:6px 0;
-  border-bottom:1px solid var(--odl-soft);color:var(--odtxt);font:400 12.5px var(--font)}
-.mtqt-row:last-child{border-bottom:0}
-.mtqt-row b{color:var(--text);font:600 13px var(--mono)}
-.mtqt-row.big b{font-size:17px;color:var(--odb)}
-.mtqt-row .up{color:var(--odg)}
-.mtqt-row .down{color:var(--odr)}
-/* Purchase: $brand-btn flat rectangle, the darker $brand-btn-active on hover, and the old disabled pair
-   (#f2f2f2 on #dedede) instead of a greyed-out pill. */
-.mtpur{display:block;width:100%;margin-top:12px;padding:11px 14px;border:0;border-radius:var(--odrad);cursor:pointer;
-  background:var(--odg);color:#fff;font:700 18px var(--font);text-transform:none;transition:background .12s}
-.mtpur:hover:not(:disabled){background:var(--odg-lo)}
-.mtpur:disabled{background:var(--odl-soft);color:var(--odl);cursor:not-allowed;border:1px solid var(--odl)}
-[data-theme=dark] .mtpur:disabled{background:var(--well);color:var(--dim)}
-.mtpur-sub{display:block;margin-top:2px;font:400 11.5px var(--font);opacity:.85;letter-spacing:normal;text-transform:none}
 .mtop{margin-top:10px;padding:10px 12px;border-radius:var(--odrad);background:var(--card);border:1px solid var(--odl)}
 /* Settled rows wear tradeConf.scss's own chips verbatim: .won{background:rgba(46,136,54,.196)} and
    .lost{background:rgba(204,0,0,.098)}; the open row takes the .info tint from binary-bot's _panel.scss. */
@@ -2336,8 +2319,225 @@ html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:
      market dropdown on its own full-width row above the trade panel, which is what this does now. */
   .mtmarket select{flex:1 1 100%;width:100%;min-width:0;max-width:100%}
   .mtdirtabs .mtbuy{padding:5px 10px}
-  .mtpur{padding:10px;font-size:16.5px}
-  .mtqt-row{font-size:12.5px}
+}
+/* ============ ROUND 157 · MANUAL TRADER — the modern dark Deriv screen ============
+   Restyle only (user: "design my manual trader like this one" + the dark phone screenshot): dark card, market
+   strip with chevron, two rows of digit rings, and the sheet ticket with the trade-type row, the 0-9 barrier
+   grid, the "N ticks / 10.00 USD / Stake" strips and the teal Over / red Under payout buttons. Every id,
+   handler, quote and order rule is untouched — only the skin and the flex order of the existing blocks change. */
+#mtCard{--m-bg:#0c0e12;--m-card:#1b202b;--m-line:#232936;--m-txt:#f4f6fa;--m-mut:#9aa1ae;--m-dim:#6f7684;
+  --m-teal:#00c9a5;--m-red:#ff3b4b;--m-blue:#2f7bff;
+  --chart-grid:#2b3140;--chart-axis:#4a5263;--chart-label:#b3bac8;--chart-cross:#c9cfda;
+  --chart-chip-bg:#0f1218;--chart-chip-text:#eef1f6;--chart-water:rgba(12,14,18,.86);--green:#17c3a2;--red:#ff3b4b;
+  max-width:540px;margin:0 auto;padding:0;background:var(--m-bg);border:0;border-radius:24px;color:var(--m-txt);
+  box-shadow:0 22px 60px rgba(3,8,20,.48);overflow:hidden}
+#mtCard .mtinner{padding:14px 12px 16px;color:var(--m-txt);letter-spacing:normal}
+#mtCard .mthead{margin:0 2px 12px;padding:0 0 9px;border-bottom:1px solid var(--m-line);gap:8px 10px}
+#mtCard .mthead .mth-k{color:#fff;font:700 12px var(--font);letter-spacing:.1em}
+#mtCard .mthead .mth-k::before{background:var(--m-teal);width:3px;border-radius:2px;top:1px;bottom:1px}
+#mtCard .mthead .mth-sub{color:var(--m-dim);font:400 10.5px/1.45 var(--font)}
+#mtCard .mthead .mth-badge{padding:3px 10px;border-radius:999px;background:#1b2231;border:1px solid var(--m-line);
+  color:var(--m-mut);font:600 10.5px var(--font)}
+#mtCard .mthead .mth-badge.real{background:var(--m-red);border-color:var(--m-red);color:#fff}
+#mtCard .mthead .mth-badge.demo{background:#12304a;border-color:#1d4666;color:#7fd4ff}
+#mtCard .mthead .mth-badge.off{background:transparent;color:var(--m-dim)}
+/* market strip: the whole card is the picker (the native select lies transparent over it) */
+#mtCard .mtmarket{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:12px;min-height:78px;
+  padding:12px 42px 12px 12px;border-radius:14px;background:var(--m-card);border:0;cursor:pointer}
+#mtCard .mtmarket:has(#mtSymbol:focus-visible){outline:2px solid var(--m-blue);outline-offset:1px}
+#mtCard .mtmarket .mtmk-ico{width:48px;height:48px;border-radius:12px;background:linear-gradient(160deg,#2a3346,#1a2133);
+  border:1px solid #34405a}
+#mtCard .mtmarket .mtmk-ico svg{width:30px;height:26px;stroke:#2fe0b9;stroke-width:1.7}
+#mtCard .mtmarket .mtmk-ico svg path:nth-child(2n){stroke:#ff5a67}
+#mtCard .mtmarket .mtmk-name{color:#fff;font:700 20px/1.25 var(--font);letter-spacing:-.01em}
+#mtCard .mtmarket .mtmk-quote{margin-top:4px;gap:5px;font:500 14px var(--mono);color:var(--m-mut)}
+#mtCard .mtmarket .mtmk-price{min-width:0;padding:0;border-radius:0;background:transparent!important;color:#dfe3ea;font-weight:600}
+#mtCard .mtmarket .mtmk-delta{color:var(--m-mut)}
+#mtCard .mtmarket .mtmk-dir{font-size:13px}
+#mtCard .mtmarket .mtmk-dir.up{color:#2fe0b9}
+#mtCard .mtmarket .mtmk-dir.down{color:var(--m-red)}
+#mtCard .mtmarket select#mtSymbol{position:absolute;inset:0;width:100%;height:100%;min-width:0;max-width:none;margin:0;
+  padding:0;border:0;opacity:0;background:transparent;cursor:pointer;font-size:16px}
+#mtCard .mtmk-chev{position:absolute;right:19px;top:50%;width:10px;height:10px;border-right:2px solid #cfd4de;
+  border-bottom:2px solid #cfd4de;transform:translateY(-70%) rotate(45deg);pointer-events:none}
+/* one vertical screen: rings / chart on top, the sheet under them, open contracts last */
+#mtCard .mtgrid{display:flex;flex-direction:column;gap:0;align-items:stretch;margin-top:4px}
+#mtCard .mtgrid .mtleft{display:contents}
+#mtCard #mtDigits{order:1}
+#mtCard #mtChartBox{order:1}
+#mtCard .mtwinrow{order:2;margin:6px 0 0;color:var(--m-dim);font:400 11px var(--font)}
+#mtCard .mtwinrow select{background:#171b24;border:1px solid var(--m-line);color:#aab1be;border-radius:8px;padding:3px 6px;min-height:0}
+#mtCard .mtticket{order:3;display:flex;flex-direction:column;margin-top:14px;padding:10px 13px 15px;border-radius:18px;
+  background:#171b23;border:1px solid var(--m-line)}
+#mtCard .mtticket::before{content:"";flex:0 0 auto;width:58px;height:5px;border-radius:3px;background:#3a4152;margin:0 auto 12px}
+#mtCard .mtticket > *{order:50}
+#mtCard #mtLearn{order:1}
+#mtCard #mtLearnText{order:2}
+#mtCard .mttype{order:3}
+#mtCard #mtBarrierSec{order:4}
+#mtCard .mtsec-dur{order:5}
+#mtCard .mtsec-stk{order:6}
+#mtCard .mtsec-dir{order:7}
+#mtCard #mtRead{order:10}
+#mtCard #mtOpens{order:4;margin-top:12px}
+/* digit rings */
+#mtCard .mtdigits{width:100%;gap:20px 4px;max-width:460px;margin:18px auto 8px}
+#mtCard .mtd{max-width:82px;gap:1px}
+#mtCard .mtd .trk{stroke:#3a4150;stroke-width:4.6}
+#mtCard .mtd .prg{stroke:#3a4150;stroke-width:4.6;stroke-linecap:round}
+#mtCard .mtd.hot .prg{stroke:var(--m-teal)}
+#mtCard .mtd.cold .prg{stroke:var(--m-red)}
+#mtCard .mtd b{font:700 clamp(19px,5vw,24px)/1 var(--font);color:#fff}
+#mtCard .mtd span{font:500 clamp(11px,2.7vw,13.5px)/1.25 var(--mono);color:#c9ced8}
+#mtCard .mtd.cur::before{content:"";position:absolute;inset:12%;border-radius:50%;box-shadow:none;
+  background:radial-gradient(circle at 50% 30%,#5563b4 0%,#3d4a98 55%,#2d3676 100%)}
+#mtCard .mtd.cur b,#mtCard .mtd.cur span{position:relative;z-index:1}
+#mtCard .mtd .mtcaret{bottom:-15px;border-left:6px solid transparent;border-right:6px solid transparent;
+  border-bottom:9px solid var(--m-red)}
+/* chart (Rise / Fall) */
+#mtCard .mtchart-head .mtch-k{color:#fff}
+#mtCard .mtch-tools button{background:#202634;border-color:#303849;color:#cfd4de}
+#mtCard .mtch-tools button:hover{background:#2a3244;color:#fff}
+#mtCard .mtch-tools #mtChPx,#mtCard .mtch-tools #mtChReset{color:#aab1be}
+#mtCard .mtchart canvas{background:#0f1218;border:1px solid var(--m-line);border-radius:10px}
+#mtCard .mtchart-head .mtch-meta{color:#8b92a0}
+#mtCard .mtchart-foot{color:#8b92a0}
+#mtCard .mtchart-foot b{color:#eef1f6}
+#mtCard .mtgrip-bar i{background:#3a4150}
+#mtCard .mtgrip-txt{color:var(--m-dim)}
+#mtCard .mtgrip:hover i,#mtCard .mtgrip:focus-visible i,#mtCard .mtgrip.busy i{background:var(--m-teal)}
+#mtCard .mtgrip:hover .mtgrip-txt,#mtCard .mtgrip:focus-visible .mtgrip-txt,#mtCard .mtgrip.busy .mtgrip-txt{color:var(--m-teal)}
+/* sheet: learn link, trade-type carousel */
+#mtCard .mtlearn{align-self:flex-start;padding:0;margin:0 0 12px;background:none;border:0;color:#f1f3f7;
+  font:500 14.5px var(--font);text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:1px;
+  text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.45)}
+#mtCard .mtlearn:hover{color:#fff;text-decoration-color:#fff}
+#mtCard .mtlearntext{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#0f1218;border:1px solid var(--m-line);
+  color:#b9c0cc;font:400 12.5px/1.6 var(--font)}
+#mtCard .mtlearntext b{color:#fff}
+#mtCard .mttype{gap:8px;padding:8px 6px 8px 10px;border-radius:10px;background:#0f1218;border:1px solid #202633}
+#mtCard .mttype .mttype-ico{gap:4px;color:#ff4a57}
+#mtCard .mttype .mttype-ico svg{width:26px;height:26px}
+#mtCard .mttype .mttype-name{color:#fff;font:700 20px/1.3 var(--font);letter-spacing:-.01em}
+#mtCard .mtarrow{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#e3e7ee;
+  font:600 24px/1 var(--font);padding:0 0 2px}
+#mtCard .mtarrow:hover{background:#1e2431;color:#fff}
+#mtCard .mtsec{margin-top:12px}
+#mtCard .mtsec-dir .mtsec-lab,#mtCard .mtsec-dur .mtsec-lab{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* barrier: all ten digits, two rows of five (a barrier Deriv will not sell stays in place, disabled) */
+#mtCard #mtBarrier{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:0}
+#mtCard #mtBarrier[hidden]{display:none}
+#mtCard #mtBarrier .mtchip{min-height:48px;padding:0;border:0;border-radius:8px;background:#272c38;color:#f2f4f8;
+  font:500 20px var(--font);display:flex;align-items:center;justify-content:center}
+#mtCard #mtBarrier .mtchip:hover:not(:disabled){background:#313848;color:#fff}
+#mtCard #mtBarrier .mtchip.on{background:#707784;color:#fff}
+#mtCard #mtBarrier .mtchip.dis,#mtCard #mtBarrier .mtchip:disabled{background:#1a1e27;color:#454c5b;cursor:not-allowed}
+#mtCard #mtBarLab{color:#aab1be;font:500 12.5px var(--font);margin-bottom:7px}
+/* duration strip: "N ticks" on the left, unit switcher on the right */
+#mtCard .mtsec-dur{display:flex;flex-wrap:wrap;align-items:center;padding:10px 12px;border-radius:10px;background:#0f1218;
+  border:1px solid #202633}
+#mtCard .mtsec-dur .mtdu{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}
+#mtCard .mtdu input{order:1;width:auto;min-width:1.1ch;max-width:96px;field-sizing:content;min-height:0;padding:0;text-align:left;background:transparent;border:0;
+  color:#fff;font:700 21px var(--mono)}
+@supports not (field-sizing:content){#mtCard .mtdu input{width:56px}}
+#mtCard .mtdu-word{order:2;color:#fff;font:700 20px var(--font)}
+#mtCard .mtdu .mtunit{order:3;margin-left:auto;border:1px solid #242a36;border-radius:8px;background:#181c25}
+#mtCard .mtdu .mtunit button{padding:5px 9px;color:#8f96a4;font:600 11px var(--font)}
+#mtCard .mtdu .mtunit button.on{background:var(--m-blue);color:#fff}
+#mtCard #mtDurLim{order:4;flex:1 1 100%;text-align:right;color:var(--m-dim);font-size:10.5px}
+#mtCard .mtdu input::-webkit-outer-spin-button,#mtCard .mtdu input::-webkit-inner-spin-button,
+#mtCard .mtstk input::-webkit-outer-spin-button,#mtCard .mtstk input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+#mtCard .mtdu input[type=number],#mtCard .mtstk input[type=number]{-moz-appearance:textfield;appearance:textfield}
+#mtCard #mtDurChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#mtCard #mtDurChips[hidden]{display:none}
+/* stake strip: "10.00 USD" on the left, "Stake" on the right */
+#mtCard .mtsec-stk{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;padding:10px 13px;border-radius:10px;
+  background:#0f1218;border:1px solid #202633}
+#mtCard .mtsec-stk .mtstk{order:1;flex:1 1 auto;display:flex;align-items:center;gap:7px;min-width:0}
+#mtCard .mtstk input{order:1;width:auto;min-width:2ch;max-width:120px;field-sizing:content;min-height:0;padding:0;text-align:left;background:transparent;border:0;
+  color:#fff;font:700 21px var(--mono)}
+@supports not (field-sizing:content){#mtCard .mtstk input{width:84px}}
+#mtCard .mtstk .mt-cur{order:2;color:#fff;font:700 18px var(--font)}
+#mtCard .mtstk .mtdu-lim{order:3;color:var(--m-dim);font-size:10.5px}
+#mtCard .mtsec-stk .mtsec-lab{order:2;margin:0;color:#8d94a2;font:500 16px var(--font);white-space:nowrap}
+#mtCard #mtStkChips{order:3;flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#mtCard #mtStkChips[hidden]{display:none}
+#mtCard #mtDurChips .mtchip,#mtCard #mtStkChips .mtchip{min-width:0;min-height:0;padding:4px 11px;border:0;
+  border-radius:999px;background:#202634;color:#aab1be;font:500 12px var(--mono)}
+#mtCard #mtDurChips .mtchip:hover,#mtCard #mtStkChips .mtchip:hover{background:#2a3140;color:#fff}
+#mtCard #mtDurChips .mtchip.on,#mtCard #mtStkChips .mtchip.on{background:#2b4a8f;color:#fff}
+/* price barrier (Higher/Lower, Touch/No Touch) keeps the same dark strip look */
+#mtCard #mtBarRow{margin-top:0}
+#mtCard #mtBarRow .mtunit{border:1px solid #242a36;background:#181c25}
+#mtCard #mtBarRow .mtunit button{color:#8f96a4}
+#mtCard #mtBarRow .mtunit button.on{background:var(--m-blue);color:#fff}
+#mtCard .mtbar input{background:#0f1218;border:1px solid #242a36;border-radius:8px;color:#fff}
+#mtCard .mtbar .mtdu-lim{color:var(--m-dim);font-size:10.5px}
+#mtCard .mtbar.mterr{margin-top:8px;padding:7px 10px;border-radius:8px;background:#3a1b21;border:1px solid #5c2933;
+  color:#ff9aa4;font:400 12px var(--font)}
+/* direction buttons: teal over / red under, payout band along the bottom */
+#mtCard .mtsec-dir{margin-top:14px}
+#mtCard .mtdirtabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0;border-bottom:0}
+#mtCard .mtdirtabs .mtbuy{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;padding:0;
+  border:0;border-radius:10px;overflow:hidden;background:#2a3140;color:#fff;transition:opacity .15s,filter .15s}
+#mtCard .mtdirtabs .mtbuy.mta{background:linear-gradient(180deg,#14c3a2,#0ba889);color:#fff}
+#mtCard .mtdirtabs .mtbuy.mtb{background:linear-gradient(180deg,#ff4654,#e12a3a);color:#fff}
+#mtCard .mtdirtabs .mtbuy .mtb-top{gap:9px;padding:13px 8px 9px;color:#fff;font:700 20px var(--font)}
+#mtCard .mtdirtabs .mtbuy .mtb-top svg{width:20px;height:20px}
+#mtCard .mtdirtabs .mtbuy .mtb-pay{width:100%;justify-content:space-between;gap:6px;padding:7px 12px 8px;
+  background:rgba(0,0,0,.17);color:#fff;font:500 13px var(--font);opacity:1}
+#mtCard .mtdirtabs .mtbuy .mtb-pay span{text-transform:none;opacity:.95}
+#mtCard .mtdirtabs .mtbuy .mtb-pay b{color:#fff;font:700 14px var(--mono)}
+#mtCard .mtdirtabs .mtbuy.on{opacity:1;filter:none;box-shadow:0 8px 18px rgba(0,0,0,.38)}
+/* Round 158: both sides stay fully lit — each is a buy button, so neither one is dimmed as "unselected". */
+#mtCard .mtdirtabs .mtbuy:not(.on){opacity:1;filter:none}
+#mtCard .mtdirtabs .mtbuy:hover:not(:disabled){filter:brightness(1.07)}
+#mtCard .mtdirtabs .mtbuy + .mtbuy::before{content:none}
+#mtCard .mtdirtabs .mtbuy:disabled{opacity:.35}
+/* Round 158: the order line under the buy buttons — silent until there is something to say */
+#mtCard .mtread{margin-top:10px;padding:8px 11px;border-radius:8px;background:#0f1218;border:1px solid #202633;
+  color:#c3c9d4;font:400 12px/1.5 var(--font)}
+#mtCard .mtread[hidden]{display:none}
+#mtCard .mtread b{color:#e6e9ef;font-weight:600}
+#mtCard .mtread .down{color:#ff6270}
+/* open / settled contracts on this desk */
+#mtCard .mtop{background:#141923;border:1px solid #232a38;border-radius:12px;color:#dfe3ea}
+#mtCard .mtop.live{border-color:rgba(47,123,255,.45);box-shadow:inset 3px 0 0 var(--m-blue);background:rgba(47,123,255,.09)}
+#mtCard .mtop.won{border-color:rgba(0,201,165,.4);box-shadow:inset 3px 0 0 var(--m-teal);background:rgba(0,201,165,.1)}
+#mtCard .mtop.lost{border-color:rgba(255,59,75,.36);box-shadow:inset 3px 0 0 var(--m-red);background:rgba(255,59,75,.09)}
+#mtCard .mtop-h b{color:#fff}
+#mtCard .mtop-h span{color:#8b92a0}
+#mtCard .mtop-h .mtop-st{color:#cfd4de;background:#1b202b;border-color:#333a48}
+#mtCard .mtop.won .mtop-st{color:#2fe0b9;border-color:rgba(0,201,165,.4)}
+#mtCard .mtop.lost .mtop-st{color:#ff6270;border-color:rgba(255,59,75,.4)}
+#mtCard .mtop-grid div,#mtCard .mtop-grid i{color:#8b92a0}
+#mtCard .mtop-grid b{color:#eef1f6}
+#mtCard .mtop-grid b.up{color:#2fe0b9}
+#mtCard .mtop-grid b.down{color:#ff6270}
+#mtCard .mtop-sell{border-color:#2f7bff;color:#7fb0ff}
+#mtCard .mtop-sell:hover:not(:disabled){background:rgba(47,123,255,.14);color:#fff}
+#mtCard .mtop-sell:disabled{border-color:#2a3140;color:#6f7684}
+#mtCard .mtop-note{color:#8b92a0}
+#mtCard .mtop-note.link{color:#7fb0ff}
+#mtCard .mtsess{background:#12161f;border:1px solid var(--m-line);color:#8b92a0}
+#mtCard .mtsess b{color:#eef1f6}
+#mtCard .mtsess .up{color:#2fe0b9}
+#mtCard .mtsess .down{color:#ff6270}
+#mtCard .note{margin:16px 2px 0;padding:0;background:transparent;border:0;color:#6b7280;font:400 11px/1.65 var(--font)}
+#mtCard .note b{color:#9aa1ae}
+@media (max-width:700px){
+  #tab_manual .wrap{padding-left:10px;padding-right:10px}
+  #mtCard{border-radius:20px}
+  #mtCard .mtinner{padding:12px 10px 14px}
+  #mtCard .mtmarket{min-height:72px;padding:10px 38px 10px 10px}
+  #mtCard .mtmarket .mtmk-name{font:700 18.5px/1.25 var(--font)}
+  #mtCard .mtmarket .mtmk-quote{font-size:13px}
+  #mtCard .mttype .mttype-name{font:700 18px/1.3 var(--font)}
+  #mtCard .mtdirtabs .mtbuy .mtb-top{font:700 18px var(--font);padding:11px 6px 8px}
+  #mtCard .mtdirtabs .mtbuy .mtb-pay{padding:6px 10px 7px;font-size:12px}
+  #mtCard .mtdirtabs .mtbuy .mtb-pay b{font-size:13px}
+  #mtCard #mtBarrier .mtchip{min-height:44px;font-size:18px}
 }
 </style>
 <script>
@@ -3059,7 +3259,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
       <div class="mtinner">
         <div class="mthead">
           <span class="mth-k">MANUAL TRADER</span>
-          <span class="mth-sub">Deriv's manual trade screen on your own live feed — pick the market, the trade type, the duration and the stake, then purchase.</span>
+          <span class="mth-sub">Deriv's manual trade screen on your own live feed — pick the market, the trade type, the duration and the stake, then press the side you want: one press buys it.</span>
           <span class="mth-badge" id="mtBadge">Sign in to trade</span>
         </div>
         <div class="mtmarket">
@@ -3068,7 +3268,8 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
             <div class="mtmk-name" id="mtMarket">Not signed in</div>
             <div class="mtmk-quote"><span class="mtmk-price" id="mtPrice">—</span><span class="mtmk-delta" id="mtDelta"></span><span class="mtmk-dir" id="mtDir"></span></div>
           </div>
-          <select id="mtSymbol" title="The market this desk trades — the same choice as the dropdown in the header"></select>
+          <select id="mtSymbol" title="The market this desk trades — the same choice as the dropdown in the header" aria-label="Market"></select>
+          <span class="mtmk-chev" aria-hidden="true"></span>
         </div>
         <div class="mtgrid">
           <div class="mtleft">
@@ -3109,7 +3310,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
               <span class="mttype-name" id="mtTypeName">Even / Odd</span>
               <button class="mtarrow" id="mtNext" type="button" title="Next trade type" aria-label="Next trade type">&#187;</button>
             </div>
-            <div class="mtsec">
+            <div class="mtsec mtsec-dir">
               <span class="mtsec-lab" id="mtDirLab">Direction</span>
               <div class="mtdirtabs">
                 <button class="mtbuy mta" id="mtBuyA" type="button">
@@ -3136,16 +3337,17 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
               </div>
               <div class="mtbar" id="mtBarErr" hidden></div>
             </div>
-            <div class="mtsec">
+            <div class="mtsec mtsec-dur">
               <span class="mtsec-lab">Duration</span>
               <div class="mtdu">
                 <span class="mtunit" id="mtUnit"></span>
                 <input type="number" id="mt_dur" min="1" step="1" value="5" title="Contract length — the closing tick decides a digit contract">
+                <span class="mtdu-word" id="mtDurWord">ticks</span>
                 <span class="mtdu-lim" id="mtDurLim"></span>
               </div>
               <div class="mtbarrier" id="mtDurChips"></div>
             </div>
-            <div class="mtsec">
+            <div class="mtsec mtsec-stk">
               <span class="mtsec-lab">Stake</span>
               <div class="mtstk">
                 <input type="number" id="mt_stake" value="10.00" min="0.35" step="0.05" title="Stake per contract">
@@ -3154,12 +3356,10 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
               </div>
               <div class="mtbarrier" id="mtStkChips"></div>
             </div>
-            <div class="mtqt" id="mtQuote"></div>
-            <button class="mtpur" id="mtPurchase" type="button" disabled>Purchase<span class="mtpur-sub" id="mtPurSub">pick a direction</span></button>
-            <div class="mtread" id="mtRead">—</div>
+            <div class="mtread" id="mtRead" hidden></div>
           </div>
         </div>
-        <div class="note">The desk is laid out the way Deriv's own DTrader panel is: the contract, the direction, the barrier, the duration and the stake, then <b>Buy price / Payout / Profit / Return</b> read straight off Deriv's proposal for that exact contract, then one <b>Purchase</b> press. <b>It places a real order on whichever account the header shows</b> — demo or live — exactly as DTrader does, and the contract appears below with its live exit price while it is on the market. Deriv sells a <b>digit</b> contract in ticks only, and only for the synthetic indices this desk is built around; the duration units and the barrier range the panel offers are read from Deriv's own <b>contracts_for</b> answer for the market you picked, so nothing here asks for a contract the exchange would refuse. Digit contracts cannot be sold early on Deriv at all — they settle at expiry — while <b>Rise / Fall</b>, <b>Higher / Lower</b> and <b>Touch / No Touch</b> carry a sell button whenever Deriv quotes one. The rings are the last digits of this market's live tick stream, the same ticks every bot reads; under the direction contracts they give their place to the price chart, which stays resizable by its grip, its bottom edge and the buttons in its head.</div>
+        <div class="note">The desk is laid out the way Deriv's own DTrader panel is: the contract, the direction, the barrier, the duration and the stake, then <b>the two big direction buttons are the buy buttons</b> — one press on <b>Even / Odd</b> (or on either side of whichever trade type is picked, with its payout on the band) quotes that exact contract on Deriv and sends the buy at once, exactly as DTrader does, and the contract appears below with its live exit price while it is on the market. <b>It places a real order on whichever account the header shows</b> — demo or live — and the line under the buttons says so when the ticket or Deriv refuses one. Deriv sells a <b>digit</b> contract in ticks only, and only for the synthetic indices this desk is built around; the duration units and the barrier range the panel offers are read from Deriv's own <b>contracts_for</b> answer for the market you picked, so nothing here asks for a contract the exchange would refuse. Digit contracts cannot be sold early on Deriv at all — they settle at expiry — while <b>Rise / Fall</b>, <b>Higher / Lower</b> and <b>Touch / No Touch</b> carry a sell button whenever Deriv quotes one. The rings are the last digits of this market's live tick stream, the same ticks every bot reads; under the direction contracts they give their place to the price chart, which stays resizable by its grip, its bottom edge and the buttons in its head.</div>
       </div>
     </div>
   </div>
@@ -16548,9 +16748,10 @@ function buildManual(){
     MT_RING_C.toFixed(1) + '"/></svg><b>' + i + '</b><span id="mtdp_' + i + '">—</span><i class="mtcaret"></i></div>').join("");
   $("#mt_win").value = String(mt.win);
   $("#mt_stake").value = mt.stake.toFixed(2);
-  /* The two direction tabs choose the side (Deriv's trade_type_tabs); the order itself goes out from the one
-     Purchase button, so picking a side can never spend money by itself. */
-  const pick = d => { mt.side = d; mt.err = ""; mtSave(); renderManual(); };
+  /* Round 158: one press on a side buys that side at once — the direction buttons are the buy buttons, like
+     the Over / Under buttons on Deriv's own screen. mtPlace still guards every order (in-flight lock, sign-in,
+     barrier, stake cap and the duplicate-buy ledger), so a second press while one is in flight never doubles it. */
+  const pick = d => { mt.side = d; mt.err = ""; mtSave(); renderManual(); mtPlace(); };
   $("#mtBuyA").addEventListener("click", () => pick(0));
   $("#mtBuyB").addEventListener("click", () => pick(1));
   const move = d => { mt.i = (mt.i + d + MT_FAMS.length) % MT_FAMS.length; mtFit(); mtSave(); renderManual(); };
@@ -16602,7 +16803,6 @@ function buildManual(){
     const b = e.target.closest("[data-sell]"); if (b) { mtSell(b.dataset.sell); return; }
     const d = e.target.closest("[data-forget]"); if (d) mtForget(d.dataset.forget);
   });
-  $("#mtPurchase").addEventListener("click", () => { mtPlace(); });
   /* The chart's own height. Three ways in, because a thin bar is easy to miss and can end up behind the pinned
      run bar: the strip under the chart, the bottom edge of the chart itself, and the buttons in its head. The
      caption counts the pixels while you drag, and the head shows the height it settled on. Only the desk's own
@@ -16661,9 +16861,15 @@ function mtBuildBarrier(f){
   if (f.bar.kind === "digit"){
     row.hidden = false; pr.hidden = true;
     lab.textContent = "Barrier digit";
+    /* Round 157: the grid shows all ten digits in two rows of five like the reference screen; a digit Deriv
+       will not sell as a barrier for this contract stays in place but disabled. */
     const on = mt.bar[f.id], chips = [];
-    for (let d = f.bar.lo; d <= f.bar.hi; d++)
-      chips.push('<button type="button" class="mtchip' + (d === on ? " on" : "") + '" data-d="' + d + '">' + d + "</button>");
+    for (let d = 0; d <= 9; d++){
+      const dis = d < f.bar.lo || d > f.bar.hi;
+      chips.push('<button type="button" class="mtchip' + (d === on ? " on" : "") + (dis ? " dis" : "") +
+        '" data-d="' + d + '"' + (dis ? " disabled" : "") + ' title="' +
+        (dis ? "Deriv does not sell " + dbotEsc(f.name) + " on barrier " + d : "Barrier digit " + d) + '">' + d + "</button>");
+    }
     row.innerHTML = chips.join("");
     row.title = f.id === "md" ? "The digit the closing tick is compared with"
       : "OVER wins on every digit above this one, UNDER on every digit below it";
@@ -16704,6 +16910,8 @@ function mtPaintDur(){
   inp.min = c.lo; inp.max = c.hi;
   if (document.activeElement !== inp) inp.value = String(mt.len);
   inp.title = "Contract length in " + (MT_UNIT_LAB[mt.unit] || "ticks") + " — Deriv allows " + c.lo + " to " + c.hi;
+  const wEl = $("#mtDurWord");
+  if (wEl) wEl.textContent = mt.len === 1 ? (MT_UNIT_ONE[mt.unit] || "tick") : (MT_UNIT_LAB[mt.unit] || "ticks");
   $("#mtDurLim").textContent = "Deriv sells " + c.lo + "–" + c.hi + " " + (MT_UNIT_LAB[mt.unit] || "");
   const quick = (MT_CHIPS[mt.unit] || []).filter(v => v >= c.lo && v <= c.hi);
   chips.innerHTML = quick.map(v => '<button type="button" class="mtchip' + (v === mt.len ? " on" : "") +
@@ -16788,7 +16996,11 @@ function renderManual(){
   badge.className = "mth-badge " + (acct ? (acct.isVirtual ? "demo" : "real") : "off");
   badge.textContent = !acct ? "Sign in to trade" : !api.connected ? "Line down"
     : (acct.isVirtual ? "Demo account" : "REAL account") + " · " + cur;
+  /* Round 159: the tick/stake chip rows, the unit word and the duration box are painted from mt.len and mt.stake,
+     so both belong in the shape key — without them a chip press changed the stored value but repainted nothing
+     (the ticks row looked dead and the old stake chip kept its mark). */
   const shape = f.id + "|" + (bar === null ? "" : bar) + "|" + (mt.learn ? 1 : 0) + "|" + mt.unit + "|" +
+    mt.len + "|" + mt.stake.toFixed(2) + "|" +
     state.symbol + "|" + (mt.cfSym === state.symbol && mt.cf ? 1 : 0);
   if (shape !== mt.builtShape){
     mt.builtShape = shape;
@@ -16811,47 +17023,17 @@ function renderManual(){
     btn.title = t.name + " · " + t.type + (bar === null ? "" : " " + bar) + " · " + mtLenLab() +
       " · stake " + fmt(mt.stake, 2) + " " + cur + " · pays " + fmt(t.pay, 2) +
       "× (" + (t.live ? "Deriv's live quote" : "theoretical at this terminal's measured hold") + ")" +
-      ((mt.side === 1 ? 1 : 0) === si ? " — this is the contract Purchase sends" : " — press to choose this side");
+      " — press once to buy " + t.name + " now";
   };
   paint(0, A, "#mtNameA", "#mtIcoA", "#mtPayA", "#mtBuyA");
   paint(1, B, "#mtNameB", "#mtIcoB", "#mtPayB", "#mtBuyB");
-  /* Deriv's contract details, taken from the proposal it just priced for exactly this shape. With basis
-     "stake" the buy price IS the stake, so the payout and the profit line both come from Deriv's own numbers. */
-  const q = mt.pays.get(mtPayKey(sel, bar));
-  const ask = round2(mt.stake);
-  const payv = q ? q.payout : sel.payout;
-  const prof = round2(payv - ask);
-  const roi = ask > 0 ? round2(prof / ask * 100) : 0;
-  $("#mtQuote").innerHTML = '<div class="mtqt-row"><span>Buy price</span><b>' + fmt(ask, 2) + " " + cur + "</b></div>" +
-    '<div class="mtqt-row"><span>Payout</span><b>' + fmt(payv, 2) + " " + cur + "</b></div>" +
-    '<div class="mtqt-row"><span>Net Profit</span><b class="' + (prof >= 0 ? "up" : "down") + '">' + fmtS(prof) + " " + cur + "</b></div>" +
-    '<div class="mtqt-row big"><span>Return</span><b>' + fmt(roi, 2) + "%</b></div>" +
-    '<div class="mtqt-row"><span>' + (mtIsTime() ? "Exit at" : "Contract ends") + '</span><b>' + dbotEsc(mtLenLab()) + "</b></div>" +
-    '<div class="mtqt-row"><span>Quote</span><b>' + (q ? "Deriv, " + Math.round((Date.now() - q.at) / 1000) + "s ago" : "theoretical") + "</b></div>";
-  const bad = f.bar && f.bar.kind === "price" ? mtBarErr(sel) : "";
-  const pur = $("#mtPurchase");
-  pur.disabled = !acct || !api.connected || mt.placing || !!bad;
-  pur.innerHTML = (mt.placing ? "Order in flight…" : "Purchase " + dbotEsc(sel.name)) +
-    '<span class="mtpur-sub" id="mtPurSub">' + (mt.placing ? dbotEsc(mt.note || "") :
-      bad ? dbotEsc(bad) : fmt(ask, 2) + " " + cur + " · " + dbotEsc(mtLenLab()) + " · " + (acct ? (acct.isVirtual ? "demo" : "REAL") : "signed out")) + "</span>";
-  const line = t => {
-    if (t.share === null) return "<b>" + t.name + "</b> · " + fmt(t.pay, 2) + "× · payout <b>" +
-      fmt(t.payout, 2) + " " + cur + "</b> — this market has not given enough " +
-      (mtIsTime() ? mtLenLab() + " runs yet for a read" : "ticks yet for a read") + ".";
-    const p = t.share * 100, good = p >= t.be;
-    return "<b>" + t.name + "</b> · " + fmt(t.pay, 2) + "× · payout <b>" + fmt(t.payout, 2) + " " + cur +
-      "</b> · <b>" + fmt(p, 1) + "%</b> of the last " + t.sample + " " + t.sampleLab + " won it · break-even " +
-      fmt(t.be, 1) + "% · EV <span class='" + (good ? "up" : "down") + "'>" + fmtS(t.ev) + " per 1.00</span>";
-  };
-  const quoted = A.live && B.live;
-  $("#mtRead").innerHTML =
-    (mt.err ? '<b class="down">' + dbotEsc(mt.err) + "</b><br>" : "") +
-    "<b>" + f.name + " · " + dbotEsc(sel.name) + "</b><br>" + line(A) + "<br>" + line(B) + "<br>" +
-    (quoted ? "Buy price and payout are Deriv's own quotes for this exact contract."
-      : "No live quote has come back for this shape yet, so the payout is theoretical — the real one is quoted when you press Purchase.") +
-    " " + (!acct ? "<b>Sign in and the desk becomes live.</b>"
-      : acct.isVirtual ? "<b>Purchase buys on your DEMO account.</b>"
-        : "<b>Purchase buys a REAL contract on your live account.</b>");
+  /* Round 158: the direction buttons are the buy buttons — there is no separate Purchase press and no quote
+     table under them. The line below carries only what you need to hear: the order in flight, or why the
+     ticket or Deriv refused it. */
+  const st = $("#mtRead");
+  const msg = mt.err ? '<b class="down">' + dbotEsc(mt.err) + "</b>" : (mt.placing && mt.note ? dbotEsc(mt.note) : "");
+  st.innerHTML = msg;
+  st.hidden = !msg;
   mtPaintBarErr(f, sel);
   mtPaintOpens();
   if (mtShapeKey() !== mt.wantShape){ mt.wantShape = mtShapeKey(); mtAsk(); }
