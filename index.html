@@ -1460,7 +1460,7 @@ input,select,textarea{font-weight:700}
 .dist-panel{padding:0!important;overflow:hidden;border:2px solid #49b9ff!important;border-radius:24px!important;background:radial-gradient(80% 55% at 50% 0,rgba(18,137,255,.3),transparent 70%),linear-gradient(145deg,#0a3675,#061d49 70%)!important;box-shadow:0 0 0 4px rgba(25,145,255,.13),0 22px 50px rgba(0,10,45,.4),inset 0 1px 0 rgba(255,255,255,.2)!important;color:#eef7ff}
 .dist-panel>h3{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:0;padding:20px 24px 18px;background:linear-gradient(110deg,#062a77,#0878ed 58%,#063590);border-bottom:1px solid #59c9ff;color:#fff;font:900 clamp(19px,2vw,27px) var(--font);letter-spacing:-.025em;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 .dist-panel>h3::before{content:"";width:30px;height:30px;flex:none;border:3px solid #c8efff;border-radius:50%;background:radial-gradient(circle,#1aa9ff 0 24%,transparent 26%),conic-gradient(from 20deg,#fff 0 3deg,transparent 3deg 42deg,#fff 42deg 45deg,transparent 45deg 90deg,#fff 90deg 93deg,transparent 93deg 132deg,#fff 132deg 135deg,transparent 135deg);box-shadow:0 0 15px rgba(100,220,255,.4)}
-.dist-panel .wbtns{order:3;width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:5px}
+.dist-panel .wbtns{order:3;width:100%;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:5px}
 .dist-panel .wbtn{min-height:47px;padding:9px 12px;border:1px solid #58baff;border-radius:13px;background:linear-gradient(180deg,#164f9b,#082c66);color:#d8edff;font:900 16px var(--font);box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 5px 10px rgba(0,13,55,.25);transition:transform .15s,background .15s,box-shadow .15s}
 .dist-panel .wbtn:hover{transform:translateY(-1px);background:linear-gradient(180deg,#2174cf,#0a3d89)}
 .dist-panel .wbtn.active{border-color:#fff3a5;background:linear-gradient(180deg,#ffe77c,#e6a918);color:#132750;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 18px rgba(255,210,70,.32),0 5px 10px rgba(0,13,55,.25)}
@@ -1803,7 +1803,7 @@ nav.tabs,html[data-theme="light"] nav.tabs{background:#fff;border:0;box-shadow:0
 .distfreq i{width:8px;height:8px;border-right:2px solid #7f97b8;border-bottom:2px solid #7f97b8;transform:translateY(-2px) rotate(45deg)}
 #distMeta{display:none}
 .dwin{padding:16px 20px 0}
-.dwin .wbtns,.dist-panel .dwin .wbtns{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0;order:0;width:auto}
+.dwin .wbtns,.dist-panel .dwin .wbtns{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:0;order:0;width:auto}
 .dwin .wbtn,.dist-panel .dwin .wbtn{min-height:48px;border:1px solid var(--gloss-line);border-radius:999px;background:linear-gradient(180deg,#fff,#f6fafe);color:#14396e;font:800 15px var(--font);box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(13,60,130,.08)}
 .dwin .wbtn:hover{background:linear-gradient(180deg,#fff,#eef6ff)}
 .dwin .wbtn.active,.dist-panel .dwin .wbtn.active{background:linear-gradient(180deg,#2b8cff,#0a55d8);border-color:#0a55d8;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 14px rgba(10,85,216,.28)}
@@ -1888,7 +1888,7 @@ nav.tabs,html[data-theme="light"] nav.tabs{background:#fff;border:0;box-shadow:0
   .distfreq{padding:8px 12px;font-size:11.5px;gap:8px}
   .dwin{padding:12px 12px 0}
   .dist-panel .dwin .wbtns{gap:6px}
-  .dist-panel .dwin .wbtn{min-height:42px;padding:5px 4px;font-size:14px;border-radius:999px}
+  .dist-panel .dwin .wbtn{min-height:42px;padding:5px 2px;font-size:13px;border-radius:999px}
   #distCircles{gap:16px 10px;padding:26px 12px 8px}
   .dist-panel .dcirc{border-width:2px}
   .dist-panel .dcirc b{font-size:20px}
@@ -2411,7 +2411,7 @@ html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:
   border-bottom:10px solid var(--m-red)}
 /* ============ ROUND 161 · the digit rings are barrier buttons ============
    For the digit-barrier trade types the rings of MANUAL TRADER are the barrier picker: tapping a ring sets the
-   same mt.bar digit the chips under the ticket set. Sits BEFORE the Round 160 win/loss highlight block so a
+   mt.bar digit used for the order. Sits BEFORE the Round 160 win/loss highlight block so a
    closed contract's teal / crimson ring still paints over the selected ring. */
 #mtCard .mtd.barpick{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
 #mtCard .mtd.barpick:hover{transform:translateY(-2px)}
@@ -2500,14 +2500,7 @@ html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:
 #mtCard .mtsec{margin-top:12px}
 #mtCard .mtsec-dir .mtsec-lab,#mtCard .mtsec-dur .mtsec-lab{position:absolute;width:1px;height:1px;margin:-1px;padding:0;
   overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-/* barrier: all ten digits, two rows of five (a barrier Deriv will not sell stays in place, disabled) */
-#mtCard #mtBarrier{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:0}
-#mtCard #mtBarrier[hidden]{display:none}
-#mtCard #mtBarrier .mtchip{min-height:48px;padding:0;border:0;border-radius:8px;background:#272c38;color:#f2f4f8;
-  font:500 20px var(--font);display:flex;align-items:center;justify-content:center}
-#mtCard #mtBarrier .mtchip:hover:not(:disabled){background:#313848;color:#fff}
-#mtCard #mtBarrier .mtchip.on{background:#707784;color:#fff}
-#mtCard #mtBarrier .mtchip.dis,#mtCard #mtBarrier .mtchip:disabled{background:#1a1e27;color:#454c5b;cursor:not-allowed}
+/* barrier: digit families set the barrier by tapping the digit rings, so only the price row renders here */
 #mtCard #mtBarLab{color:#aab1be;font:500 12.5px var(--font);margin-bottom:7px}
 /* duration strip: "N ticks" on the left, unit switcher on the right */
 #mtCard .mtsec-dur{display:flex;flex-wrap:wrap;align-items:center;padding:10px 12px;border-radius:10px;background:#0f1218;
@@ -2612,7 +2605,6 @@ html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:
   #mtCard .mtdirtabs .mtbuy .mtb-top{font:700 18px var(--font);padding:11px 6px 8px}
   #mtCard .mtdirtabs .mtbuy .mtb-pay{padding:6px 10px 7px;font-size:12px}
   #mtCard .mtdirtabs .mtbuy .mtb-pay b{font-size:13px}
-  #mtCard #mtBarrier .mtchip{min-height:44px;font-size:18px}
   #mtCard .mthl{font-size:18px;gap:7px}
   #mtCard #mtClosed{padding:11px 13px;gap:10px}
   #mtCard #mtClosed .mtc-line{font-size:12.5px}
@@ -3106,7 +3098,7 @@ html[data-theme="light"] .au-dig.red b{color:#c81e2c}
       <div class="chartwrap"><span class="chartlbl">RUN P/L</span><canvas class="botchart" id="b1_chart"></canvas></div>
       <div class="scrollx"><table class="tbl"><thead><tr><th>Time</th><th>Type</th><th>Buy price</th><th>Payout</th><th>Result</th><th>Exit</th><th>P/L</th></tr></thead><tbody id="b1_recent"></tbody></table></div>
       <div class="note" id="b1_expo"></div>
-      <div class="note"><b>Strategy:</b> main trade = DIGIT OVER 3 (wins on digits 4–9, ~60% probability). After any loss the bot switches to <b>DIGIT UNDER 6</b> (wins on 0–5) and multiplies the stake by the <b>martingale factor</b> for each consecutive loss. UNDER 6 pays about 1.65×, so the ladder wins back short losing runs in full; deeper runs are cut off by the limits below. It resets to base after a recovery win, after the max recovery steps, or when the next stake would exceed the cap. <b>After every loss it also holds 3s</b>, analyses every market it has data for, and will not place the next trade until the digits that just beat it (0–3 after an OVER 3 loss, 6–9 after an UNDER 6 loss) have been touched <b>3 or more times in the last 100 ticks</b> — the analysis only informs the entry, the bot always keeps trading the market you selected. Decisions run on a ~0.5 second heartbeat.</div>
+      <div class="note"><b>Strategy:</b> main trade = DIGIT OVER 3 (wins on digits 4–9, ~60% probability). After any loss the bot switches to <b>DIGIT UNDER 6</b> (wins on 0–5) and multiplies the stake by the <b>martingale factor</b> for each consecutive loss. UNDER 6 pays about 1.65×, so the ladder wins back short losing runs in full; deeper runs are cut off by the limits below. It resets to base after a recovery win, after the max recovery steps, or when the next stake would exceed the cap. <b>After every loss there is no hold and no entry gate:</b> the UNDER 6 recovery order at the ladder stake goes out on the very next cycle once the losing contract settles — the same instant cadence as a win, and it always keeps trading the market you selected.</div>
     </div>
 
     <div class="panel botcard blkstyle" id="card_b2">
@@ -3140,7 +3132,7 @@ html[data-theme="light"] .au-dig.red b{color:#c81e2c}
       <div class="chips" id="b2_chips"></div>
       <div class="chartwrap"><span class="chartlbl">RUN P/L</span><canvas class="botchart" id="b2_chart"></canvas></div>
       <div class="scrollx"><table class="tbl"><thead><tr><th>Time</th><th>Type</th><th>Buy price</th><th>Payout</th><th>Result</th><th>Exit</th><th>P/L</th></tr></thead><tbody id="b2_recent"></tbody></table></div>
-      <div class="note"><b>Strategy:</b> this bot <b>never picks a side itself</b> and the tile/card START button does <b>not</b> start trading. It only begins when you press <b>RUN BOT</b> on an EVEN/ODD digit-heat signal in the AI Signal Center; from then on it stays running and trades <b>every new EVEN/ODD signal</b> — one contract per signal, never the same signal twice, signals up to the <b>Signal max age</b> below — until you press STOP or your take-profit / stop-loss is reached. No loss-switching, no self-decided direction.</div>
+      <div class="note"><b>Strategy:</b> this bot <b>never picks a side itself</b> and the tile/card START button does <b>not</b> start trading. It only begins when you press <b>RUN BOT</b> on an EVEN/ODD digit-heat signal in the AI Signal Center; from then on it stays running and trades <b>every new EVEN/ODD signal</b> — one contract per signal, never the same signal twice, signals up to the <b>Signal max age</b> below — until you press STOP or your take-profit / stop-loss is reached. <b>After a loss it does not wait for a new signal:</b> it re-enters the <b>same side</b> (EVEN or ODD) at the next martingale stake on the very next cycle and keeps running that ladder until a win closes the run; a win puts it back <b>on watch</b> for the next EVEN/ODD signal. No loss-switching, no self-decided direction.</div>
       <div class="note" id="b2_expo"></div>
     </div>
 
@@ -3223,7 +3215,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
       <div class="chartwrap"><span class="chartlbl">RUN P/L</span><canvas class="botchart" id="b6_chart"></canvas></div>
       <div class="scrollx"><table class="tbl"><thead><tr><th>Time</th><th>Type</th><th>Buy price</th><th>Payout</th><th>Result</th><th>Exit</th><th>P/L</th></tr></thead><tbody id="b6_recent"></tbody></table></div>
       <div class="note" id="b6_expo"></div>
-      <div class="note"><b>Strategy:</b> main trade = <b>DIGIT UNDER 7</b> (wins on digits 0–6, ~70% probability) at your base stake. After any loss it switches to <b>DIGIT UNDER 6</b> (wins on 0–5) and multiplies the stake by the <b>martingale factor</b> for each further loss, until a win closes the run and it returns to UNDER 7 at the base stake. The ladder resets early if the next stake would exceed the <b>stake cap</b> or the run passes <b>max recovery steps</b>. This is the bot the AI Signal Center runs for <b>UNDER 6</b> digit-heat signals. <b style="color:var(--amber)">Martingale sizing can lose a full ladder in a losing streak — the exposure figure above is the real worst case.</b></div>
+      <div class="note"><b>Strategy:</b> main trade = <b>DIGIT UNDER 7</b> (wins on digits 0–6, ~70% probability) at your base stake. After any loss it switches to <b>DIGIT UNDER 6</b> (wins on 0–5) and multiplies the stake by the <b>martingale factor</b> for each further loss, until a win closes the run and it returns to UNDER 7 at the base stake. The ladder resets early if the next stake would exceed the <b>stake cap</b> or the run passes <b>max recovery steps</b>. This is the bot the AI Signal Center runs for <b>UNDER 6</b> digit-heat signals. <b>No hold between trades:</b> each order leaves the moment the previous contract settles, and the next ladder stake is pre-quoted ahead of the settlement. <b style="color:var(--amber)">Martingale sizing can lose a full ladder in a losing streak — the exposure figure above is the real worst case.</b></div>
     </div>
 
     <div class="panel botcard blkstyle" id="card_b7">
@@ -3324,6 +3316,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
       <span class="r" id="distMeta"></span>
     </h3>
     <div class="dwin"><span class="wbtns" id="winBtns">
+        <button class="wbtn" data-w="10">10</button>
         <button class="wbtn" data-w="25">25</button>
         <button class="wbtn" data-w="50">50</button>
         <button class="wbtn active" data-w="100">100</button>
@@ -3568,7 +3561,6 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
             </div>
             <div class="mtsec" id="mtBarrierSec">
               <span class="mtsec-lab" id="mtBarLab">Barrier</span>
-              <div class="mtbarrier" id="mtBarrier"></div>
               <div class="mtbar" id="mtBarRow" hidden>
                 <span class="mtunit" id="mtBarType">
                   <button type="button" class="on" data-b="abs" title="The barrier as a price on this market's scale">Absolute</button>
@@ -3665,7 +3657,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
         <span class="sub" id="b12_sub">Idle — it ranks the digits over the window you set below and buys DIGITDIFF against the coldest one.</span>
       </div>
       <div class="cfg">
-        <label>Last ticks (ranking window)<input type="number" id="b12_win" value="50" min="20" max="500" step="5" title="THE OPTION YOU ASKED FOR: how many of the most recent ticks on this market the AI ranks. It ranks all ten digits over exactly this window and the LEAST appearing one becomes the DIGITDIFF barrier. Set it to the same number as the dashboard tick selector (25/50/100/500/1000) and that digit IS the one the entry-point row paints RED. It waits until at least 60% of this many ticks have actually arrived rather than ranking noise out of eight ticks."></label>
+        <label>Last ticks (ranking window)<input type="number" id="b12_win" value="50" min="20" max="500" step="5" title="THE OPTION YOU ASKED FOR: how many of the most recent ticks on this market the AI ranks. It ranks all ten digits over exactly this window and the LEAST appearing one becomes the DIGITDIFF barrier. Set it to the same number as the dashboard tick selector (10/25/50/100/250/500/1000) and that digit IS the one the entry-point row paints RED. It waits until at least 60% of this many ticks have actually arrived rather than ranking noise out of eight ticks."></label>
         <label>Base stake<input type="number" id="b12_stake" value="0.50" min="0.35" step="0.05" title="Every main DIGITDIFF contract costs this. Recovery contracts multiply it by the ladder factor."></label>
         <label>Duration (ticks)<input type="number" id="b12_dur" value="1" min="1" max="10" step="1" title="Contract length — the exit tick's last digit decides it. 1 tick = the very next quote."></label>
         <label>Recovery pick<select id="b12_rec" title="What it buys after a loss. AI FAVOURITE (default) = the best expected value of EVEN, ODD and OVER 3 measured on the SAME window (share × payout − 1) — that is what 'ai picks the favorite one of them' means here. Best of EVEN / ODD and OVER 3 force your own side. Same DIFFERS ladder keeps buying the cold digit at the bigger stake — honest warning: DIFFERS pays ≈1.03×, so a win returns only ≈0.03 per 1.00 staked and one loss needs the NEXT stake at ≈33× the loss to be worth recovering. The other three options exist because that asymmetry is exactly what recovery is for."><option value="ai" selected>AI favourite · EVEN / ODD / OVER 3</option><option value="eo">EVEN or ODD — the better parity</option><option value="ov3">OVER 3 always</option><option value="diff">No switch — DIFFERS again, stake laddered</option></select></label>
@@ -3690,7 +3682,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
       <div class="chartwrap"><span class="chartlbl">RUN P/L</span><canvas class="botchart" id="b12_chart"></canvas></div>
       <div class="scrollx"><table class="tbl"><thead><tr><th>Time</th><th>Type</th><th>Buy price</th><th>Payout</th><th>Result</th><th>Exit</th><th>P/L</th></tr></thead><tbody id="b12_recent"></tbody></table></div>
       <div class="note" id="b12_expo"></div>
-      <div class="note"><b>What it does (your words, 2 Nov):</b> "ai picks the least appearing digit which is redbar and if it goes a loss then it will recover with even odd/OVER 3 ai picks the favorite one of them … and add option of the where i can set the last ticks".<br><b>Main trade — DIGITDIFF on the coldest digit.</b> Over the <b>Last ticks</b> window you set, the ten digits are ranked by share, ties broken by digit index — the <b>same sort the entry-point row colours with</b> — so the digit it buys is the one painted <b style="color:#ff7d84">red</b> down there whenever <b>Last ticks</b> equals the dashboard window (the 25/50/100/500/1000 selector above); at any other length it is the least appearing digit of <b>your</b> window, which that row may colour differently, and the read-out under the stats says which of the two you are looking at. A DIGITDIFF contract wins when the exit digit is <b>anything except</b> that digit, so a digit sitting at 6% of the window gives the contract <b>94% of the exits</b>. It buys <b>one</b> contract every cycle on the coldest digit, re-ranked each cycle.<br><b>On a loss — recovery on the AI's favourite.</b> It stops diffing and buys ONE of <b>EVEN</b>, <b>ODD</b> or <b>OVER 3</b>, and "the favourite" is the one with the best <b>expected value on the same window</b> — measured share × that contract's payout − 1 — the way every other AI read in this terminal compares money instead of vibes. Its stake is the martingale ladder; the first win closes the run and it returns to DIGITDIFF at base stake. The payout it prices with is the <b>live read-only quote</b> for your market (nothing is bought to quote it); until that answer lands it falls back to this terminal's measured theoretical multiples — <b>≈1.86×</b> for EVEN/ODD (break-even <b>53.76%</b>) and <b>≈1.55×</b> for OVER 3 (break-even <b>64.52%</b>).<br><b style="color:var(--amber)">The honest part about the main trade:</b> DIFFERS is a ~90% contract that pays only ≈<b>1.03×</b> — a win returns about <b>0.03 per 1.00</b> staked while a loss costs the whole <b>1.00</b>. Picking the <b>coldest</b> digit genuinely improves it (at a 6% digit the edge is ≈94% × 1.03 = <b>−0.03</b> per 1.00 against <b>−0.07</b> for a flat 90% pick), but it does <b>not</b> turn it positive, and that 30-to-1 win/loss ratio is why a DIFFERS-only ladder cannot recover a losing run at any sane multiplier (one loss needs the next stake ≈<b>33×</b>). Use the recovery leg for that — it is the reason you asked for it.<br><b>Every number here is a timing rule, not an edge.</b> Tick digits are independent: the last 50 ticks do not cause the next one. These rules decide <b>which digit</b> and <b>when</b>, and the stake ladder decides <b>how much</b> — they cannot change what a contract pays.<br><b>Limits:</b> take profit and stop loss are measured on the run since you pressed RUN, and the bot also refuses an entry whose next stake would breach your stop loss. The <b>ENTRY POINT</b> row above works here too — touch a digit and nothing is bought until that digit lands, which by your rule of 3 Nov is <b>only while that market is running faster than its own pace</b> (the chip on the row says <b>EVERY ENTRY</b> for the Round 95 behaviour). STOP, a market switch or a logout end the run.</div>
+      <div class="note"><b>What it does (your words, 2 Nov):</b> "ai picks the least appearing digit which is redbar and if it goes a loss then it will recover with even odd/OVER 3 ai picks the favorite one of them … and add option of the where i can set the last ticks".<br><b>Main trade — DIGITDIFF on the coldest digit.</b> Over the <b>Last ticks</b> window you set, the ten digits are ranked by share, ties broken by digit index — the <b>same sort the entry-point row colours with</b> — so the digit it buys is the one painted <b style="color:#ff7d84">red</b> down there whenever <b>Last ticks</b> equals the dashboard window (the 10/25/50/100/250/500/1000 selector above); at any other length it is the least appearing digit of <b>your</b> window, which that row may colour differently, and the read-out under the stats says which of the two you are looking at. A DIGITDIFF contract wins when the exit digit is <b>anything except</b> that digit, so a digit sitting at 6% of the window gives the contract <b>94% of the exits</b>. It buys <b>one</b> contract every cycle on the coldest digit, re-ranked each cycle.<br><b>On a loss — recovery on the AI's favourite.</b> It stops diffing and buys ONE of <b>EVEN</b>, <b>ODD</b> or <b>OVER 3</b>, and "the favourite" is the one with the best <b>expected value on the same window</b> — measured share × that contract's payout − 1 — the way every other AI read in this terminal compares money instead of vibes. Its stake is the martingale ladder; the first win closes the run and it returns to DIGITDIFF at base stake. The payout it prices with is the <b>live read-only quote</b> for your market (nothing is bought to quote it); until that answer lands it falls back to this terminal's measured theoretical multiples — <b>≈1.86×</b> for EVEN/ODD (break-even <b>53.76%</b>) and <b>≈1.55×</b> for OVER 3 (break-even <b>64.52%</b>).<br><b style="color:var(--amber)">The honest part about the main trade:</b> DIFFERS is a ~90% contract that pays only ≈<b>1.03×</b> — a win returns about <b>0.03 per 1.00</b> staked while a loss costs the whole <b>1.00</b>. Picking the <b>coldest</b> digit genuinely improves it (at a 6% digit the edge is ≈94% × 1.03 = <b>−0.03</b> per 1.00 against <b>−0.07</b> for a flat 90% pick), but it does <b>not</b> turn it positive, and that 30-to-1 win/loss ratio is why a DIFFERS-only ladder cannot recover a losing run at any sane multiplier (one loss needs the next stake ≈<b>33×</b>). Use the recovery leg for that — it is the reason you asked for it.<br><b>Every number here is a timing rule, not an edge.</b> Tick digits are independent: the last 50 ticks do not cause the next one. These rules decide <b>which digit</b> and <b>when</b>, and the stake ladder decides <b>how much</b> — they cannot change what a contract pays.<br><b>Limits:</b> take profit and stop loss are measured on the run since you pressed RUN, and the bot also refuses an entry whose next stake would breach your stop loss. The <b>ENTRY POINT</b> row above works here too — touch a digit and nothing is bought until that digit lands, which by your rule of 3 Nov is <b>only while that market is running faster than its own pace</b> (the chip on the row says <b>EVERY ENTRY</b> for the Round 95 behaviour). STOP, a market switch or a logout end the run.</div>
     </div>
   </div>
 </section>
@@ -6088,7 +6080,7 @@ async function runSignalBot(s){
   const mult = isEO ? cfg2().mult : isUnder ? cfg6().mult : 0;
   toast("Signal → " + bot.name + " now running on " + state.symbol + " (" + s.label + ") · base stake " + fmt(stake) +
         (mult > 1 ? " ×" + fmt(mult) + " martingale on losses" : "") +
-        " · trades every new " + (isEO ? "EVEN/ODD" : "digit-heat") + " signal until you stop it", "success", 9000);
+        " · " + (isEO ? "after a loss it re-enters the same side at the next stake until a win, then watches for the next EVEN/ODD signal" : "trades every new digit-heat signal until you stop it"), "success", 9000);
 }
 
 /* ================= all-market digit-heat scan (Signal Center) =================
@@ -7377,7 +7369,22 @@ async function openPosition(plan, ticket){
   /* The current Options API session rejects a one-off proposal id at buy time
      ("Unknown contract proposal"), which is why even the fallback path asks WITH subscribe:1. */
   let pr = null, propSubId = null, propReqId = null, warm = false;
-  const w = propWarm.get(key);
+  let w = propWarm.get(key);
+  /* Round 163: after a loss the loop starts warming the NEXT stake's shape (warmHint) and the very next
+     cycle orders it a few milliseconds later. The old code threw that in-flight quote away and paid the
+     two-trip path again on every stake change. If the quote for THIS exact shape is already on its way and
+     nothing is holding the background tier back, give it a short moment to land — the same request Deriv
+     was already sent, one round trip less per recovery entry. Any failure or timeout falls through to the
+     exact old two-trip path below; nothing about WHAT is bought changes here. */
+  if (propOn() && w && !w.id && w.inflight && w.sent && Date.now() - w.sent < PROP_FRESH_MS &&
+      paceCoolMs(api.prop) <= 0 && paceBudgetLine(api.prop, Date.now(), PACE_ORDER_RESERVE) <= Date.now()){
+    const until = Math.min(Date.now() + 750, w.sent + PROP_FRESH_MS);
+    while (Date.now() < until && w.inflight && !w.id && propWarm.get(key) === w){
+      if (!tradeActive(ticket)) throw stoppedTrade();
+      await sleep(25);
+    }
+    w = propWarm.get(key);
+  }
   if (propOn() && w && w.id && api.pending.has(w.reqId) && Date.now() - w.at < PROP_FRESH_MS){
     pr = { id: w.id, ask_price: w.ask, payout: w.payout };
     warm = true; w.id = null; w.used = Date.now();     // spent — the buy kills the stream, re-quoted below
@@ -9537,7 +9544,7 @@ function phaseLine(b, p){
   if (p === "placing") return b.busy ? (b.virtualLeft > 0 ? "RUNNING — virtual contract in progress" : "RUNNING — an order is on Deriv")
                                      : "RUNNING — waiting for entry";
   if (p === "closing") return "CLOSING — the contract on Deriv is being settled";
-  if (p === "running") return "RUNNING" + (b._entryWhy ? " — " + b._entryWhy : (b.busy ? "" : " — waiting for entry"));
+  if (p === "running") return "RUNNING" + (b._entryWhy ? " — " + b._entryWhy : (b.busy ? "" : (b.recoveryNote && b.recoveryNote() ? " — " + b.recoveryNote() : " — waiting for entry")));
   return "STOPPED";
 }
 /* The card's one-line version of the same phase — the strip is narrow, so the word is the status and the
@@ -9555,7 +9562,7 @@ function phaseCard(b, p){
   if (p === "error") return "ERROR — retry in " + Math.max(1, Math.round(failBackoff(b.failStreak) / 1000)) + "s, the run is NOT stopped";
   if (p === "closing") return b.running ? "RUNNING — closing the open contract on Deriv" : "Stopped — closing the open contract on Deriv";
   if (p === "placing") return b.virtualLeft > 0 ? "RUNNING — virtual contract in progress" : "RUNNING — an order is on Deriv";
-  if (p === "running") return b.busy ? "RUNNING" : "RUNNING — waiting for entry";
+  if (p === "running") return b.busy ? "RUNNING" : (b.recoveryNote && b.recoveryNote() ? "RUNNING — " + b.recoveryNote() : "RUNNING — waiting for entry");
   return "Bot stopped";
 }
 /* A run identity that survives the interruption it used to be erased by: the journal, the monitor and the
@@ -10063,12 +10070,15 @@ class BaseBot {
         this.bookSettled(res, plan);
         /* Round 100: a martingale step moves the stake, and a moved stake is a NEW order shape — left alone,
            every recovery entry pays two Deriv trips again. cfg() only reads the card, so asking it for the
-           next stake has no side effects; a wrong guess is one background stream nobody uses, gone in 12 s. */
+           next stake has no side effects; a wrong guess is one background stream nobody uses, gone in 12 s.
+           Round 163: the bot's own warmHint() predicts the shape it will ACTUALLY order next (e.g. Bot 6
+           goes UNDER 7 → UNDER 6 on a loss, Bot 1 goes OVER 3 → UNDER 6), instead of assuming the same
+           type at the multiplied stake — the old guess warmed shapes those bots never buy. */
         if (!res.virtual && propOn() && this.cfg){
           const lim = this.cfg() || {};
-          const nxt = Object.assign({}, plan);
-          nxt.stake = res.won ? +lim.stake : Math.min(round2(+plan.stake * (+lim.mult || 1)), +lim.maxStake || Infinity);
-          if (round2(nxt.stake) !== round2(plan.stake)) warmProposal(nxt, plan.symbol || state.symbol);
+          let hint = null;
+          try { hint = this.warmHint(plan, res, lim); } catch(e){ hint = null; }
+          if (hint) warmProposal(hint, hint.symbol || plan.symbol || state.symbol);
         }
         this.sys((res.virtual ? "VIRTUAL " : "") + (res.won ? "WON " : "LOST ") + plan.type + (plan.barrier != null ? " " + plan.barrier : "") + " · exit digit " + lastDigitChar(res.exit) + " · " + fmtS(res.profit) + (res.fast ? " · ⚡ 1 TRIP" : " · quoted 2 TRIP"));
         if (this.checkLimits()) break;
@@ -10130,6 +10140,16 @@ class BaseBot {
   }
   onStart(){ /* override */ }
   onStop(){ /* override */ }
+  /* The shape this bot will order next, for the background pre-quote cache (null = nothing new to warm;
+     the shape it just traded is already re-quoted at buy time). The default is Round 100's generic guess;
+     the recovery bots override it because their next order changes type/barrier, not just stake. */
+  recoveryNote(){ return ""; }   // Round 163: one line when the next order is a recovery re-entry, so the run bar / monitor never says "waiting for entry" mid-recovery
+  warmHint(plan, res, lim){
+    const n = Object.assign({}, plan);
+    n.stake = res.won ? +lim.stake : Math.min(round2(+plan.stake * (+lim.mult || 1)), +lim.maxStake || Infinity);
+    if (!(n.stake > 0) || round2(n.stake) === round2(plan.stake)) return null;
+    return n;
+  }
   afterLimitStop(reason, kind){ /* override — fires only when the bot stopped ITSELF on TP / SL / win streak (kind "tp" | "sl" | "streak"), never on a manual STOP, stopAllBots or a market switch */ }
   cfg(){ return { tp: 0, sl: 0 }; /* override */ }
   planNext(){ return null; /* override */ }
@@ -10140,82 +10160,34 @@ class BaseBot {
   holdMs(){ return BOT_STEP_MS; }
   describe(){ return ""; /* override */ }
 }
-/* ---- Bot 1 post-loss behaviour (user rule, 2026-10-15): after ANY losing contract the bot holds
-   for B1_HOLD_MS, analyses every market it has a feed for, and will not place the next trade until
-   the digit group that just beat it has been touched at least B1_TOUCH_MIN times over the last
-   B1_TOUCH_WIN ticks (the same window the AI digit-heat signal measures). The analysis only informs
-   the re-entry — Bot 1 keeps trading the symbol you selected, it never moves to another market. ---- */
-const B1_HOLD_MS = 3000;
-const B1_TOUCH_WIN = 100;
-const B1_TOUCH_MIN = 3;
-function losingSetFor(type, barrier){
-  const set = new Set();
-  if (type === "DIGITOVER"){ for (let d = 0; d <= barrier; d++) set.add(d); }          // OVER 3 loses on 0-3
-  else if (type === "DIGITUNDER"){ for (let d = barrier; d <= 9; d++) set.add(d); }    // UNDER 6 loses on 6-9
-  return set;
-}
-function losingSideSurvey(set){
-  const rows = [];
-  for (const sym of scanSymbols()){
-    const prices = feedPrices(sym);
-    if (!prices || prices.length < 30) continue;
-    const digits = prices.slice(-B1_TOUCH_WIN).map(q => digitOfQ(q, feedPip(sym)));
-    const touches = digits.filter(d => set.has(d)).length;
-    rows.push({ sym, n: digits.length, touches, pct: round2(touches / digits.length * 100), current: sym === state.symbol });
-  }
-  rows.sort((a, b) => b.pct - a.pct);
-  return rows;
-}
+/* ---- Round 163 (user rule: "over 3 under 6 recovery bot is stopping and waiting for entry when getting
+   a loss … i dont want the bot to wait for entry gate let it run through"): the old post-loss 3s hold,
+   the all-market survey and the losing-side touch gate are gone. After a losing contract the very next
+   loop cycle places the UNDER 6 recovery order at the ladder stake — the same immediate cadence a
+   winning OVER 3 trade already had. ---- */
 class Over3Bot extends BaseBot {
   constructor(){ super("b1", "Over 3 → Under 6 Recovery Bot", "Bot 1 · Over3→Under6");
-    this.mode = "MAIN"; this.runLosses = 0; this.runLossAmt = 0; this.nextStake = null;
-    this.hold = null; this.sweepHeld = false; }
+    this.mode = "MAIN"; this.runLosses = 0; this.runLossAmt = 0; this.nextStake = null; }
   cfg(){ return cfg1(); }
-  onStart(){ this.resetRun(); this.hold = null; }
-  onStop(){ this.hold = null; this.releaseSweep(); }
-  beginHold(plan){
-    const set = losingSetFor(plan.type, plan.barrier);
-    if (!set.size) return;
-    this.hold = { until: Date.now() + B1_HOLD_MS, set, label: Array.from(set).join("–"), surveyed: false, waited: 0 };
-    if (!scan.feeds.size && !sweep.feeds.size){ this.sweepHeld = true; sweepSync(); }   // borrow the all-volatility feeds for the analysis
-    this.sys("Loss — holding " + (B1_HOLD_MS / 1000) + "s and analysing every market; will not re-enter until digits " +
-      this.hold.label + " (the side that just beat it) are touched " + B1_TOUCH_MIN + "+ times in the last " + B1_TOUCH_WIN + " ticks");
-  }
-  releaseSweep(){
-    if (!this.sweepHeld) return;
-    this.sweepHeld = false;
-    if (!(bot4.running && bot4.sweepOn()) && !bot5.running) sweepCloseAll();
-  }
-  runAnalysis(){
-    const rows = losingSideSurvey(this.hold.set);
-    this.hold.best = rows.length ? rows[0].sym + " " + fmt(rows[0].pct, 1) + "%" : "no market data yet";
-    const top = rows.slice(0, 3).map(r => r.sym + " " + fmt(r.pct, 1) + "% (" + r.touches + "/" + r.n + ")").join(" · ");
-    this.sys("All-market analysis — digits " + this.hold.label + " as a share of the last " + B1_TOUCH_WIN +
-      " ticks, hottest first: " + (top || "nothing yet (only " + state.symbol + " has a stream — turn the Scanner or Bot 4/5 sweep on for all markets)") +
-      (rows.length ? " · " + rows.length + " markets read" : "") + " · re-entry stays on " + state.symbol);
-  }
+  onStart(){ this.resetRun(); }
   planNext(){
     const c = cfg1();
-    if (this.hold){
-      if (Date.now() < this.hold.until) return null;                 // the 3s hold is still running
-      if (!this.hold.surveyed){ this.hold.surveyed = true; this.runAnalysis(); }
-      const digits = state.digits.slice(-B1_TOUCH_WIN);
-      const touches = digits.filter(d => this.hold.set.has(d)).length;
-      if (touches < B1_TOUCH_MIN){
-        this.hold.waited++;
-        if (this.hold.waited === 1 || this.hold.waited % 5 === 0)
-          this.sys("Still waiting — digits " + this.hold.label + " touched only " + touches + " of the last " +
-            digits.length + " ticks (needs " + B1_TOUCH_MIN + ")");
-        return null;
-      }
-      this.sys("Clear to re-enter — digits " + this.hold.label + " touched " + touches + " of the last " + digits.length +
-        " ticks · hottest market was " + this.hold.best);
-      this.releaseSweep();
-      this.hold = null;
-    }
     if (this.mode === "MAIN") return { type: "DIGITOVER", barrier: 3, stake: c.stake, duration: c.dur, source: this.source };
     const stake = this.nextStake != null ? this.nextStake : c.stake;
     return { type: "DIGITUNDER", barrier: 6, stake, duration: c.dur, source: this.source };
+  }
+  /* the shape the next loop cycle will actually order — the loop warms THIS one instead of guessing */
+  warmHint(plan, res, lim){
+    const n = this.mode === "MAIN"
+      ? { type: "DIGITOVER", barrier: 3, stake: +lim.stake, duration: lim.dur }
+      : { type: "DIGITUNDER", barrier: 6, stake: this.nextStake != null ? this.nextStake : +lim.stake, duration: lim.dur };
+    if (n.type === plan.type && n.barrier === plan.barrier && round2(n.stake) === round2(plan.stake) && n.duration === plan.duration) return null;
+    return n;
+  }
+  recoveryNote(){
+    if (this.mode !== "RECOVERY") return "";
+    const c = cfg1();
+    return "Recovery step " + this.runLosses + "/" + c.steps + " — next UNDER 6 at " + fmt(this.nextStake != null ? this.nextStake : c.stake) + ", no entry gate";
   }
   onSettled(res, plan){
     const c = cfg1();
@@ -10236,42 +10208,27 @@ class Over3Bot extends BaseBot {
           this.sys("Next recovery stake " + fmt(this.nextStake) + " exceeds cap " + c.maxStake + " (−" + fmt(this.runLossAmt) + ") — resetting");
           toast(this.name + ": stake cap hit, run reset (−" + fmt(this.runLossAmt) + ")", "warn");
           this.resetRun();
+        } else {
+          this.sys("Loss on " + (plan && plan.type === "DIGITOVER" ? "OVER 3" : "UNDER 6") + " — going straight to UNDER 6 recovery step " + this.runLosses + "/" + c.steps + " at " + fmt(this.nextStake) + " (no hold, no entry gate)");
         }
       }
-      this.beginHold(plan);
     }
   }
   resetRun(){ this.mode = "MAIN"; this.runLosses = 0; this.runLossAmt = 0; this.nextStake = null; }
   preview(){
     const c = cfg1();
-    if (this.hold){
-      const stake = this.nextStake != null ? this.nextStake : c.stake;
-      return this.hold.until > Date.now()
-        ? { label: "HOLD · ANALYSING MARKETS", cls: "mode-wait", stake }
-        : { label: "HOLD · LOSING-SIDE GATE", cls: "mode-wait", stake };
-    }
     if (this.mode === "MAIN") return { label: "MAIN · OVER 3", cls: "mode-main", stake: c.stake };
     return { label: "RECOVERY · UNDER 6 · step " + this.runLosses + "/" + c.steps, cls: "mode-rec", stake: this.nextStake };
   }
-  holdText(){
-    if (!this.hold) return "";
-    const left = Math.max(0, this.hold.until - Date.now());
-    if (left > 0) return "Holding " + (left / 1000).toFixed(1) + "s after the loss · analysing every market · ";
-    const digits = state.digits.slice(-B1_TOUCH_WIN);
-    const touches = digits.filter(d => this.hold.set.has(d)).length;
-    return "Waiting for the gate — digits " + this.hold.label + " touched " + touches + "/" + digits.length +
-      " ticks (needs " + B1_TOUCH_MIN + ") · ";
-  }
   subText(){
     const c = cfg1();
-    const head = this.holdText();
-    if (this.mode === "MAIN") return head + "Next: DIGITOVER 3 · " + fmt(c.stake) + " · " + c.dur + " tick" + (c.dur > 1 ? "s" : "");
-    return head + "Recovery step " + this.runLosses + "/" + c.steps + " · next stake " + fmt(this.nextStake || 0) + " (×" + fmt(c.mult) + " ladder) · run loss " + fmt(this.runLossAmt);
+    if (this.mode === "MAIN") return "Next: DIGITOVER 3 · " + fmt(c.stake) + " · " + c.dur + " tick" + (c.dur > 1 ? "s" : "");
+    return "Recovery step " + this.runLosses + "/" + c.steps + " · next DIGITUNDER 6 stake " + fmt(this.nextStake || 0) + " (×" + fmt(c.mult) + " ladder) · run loss " + fmt(this.runLossAmt);
   }
   describe(){
     const c = cfg1();
     const ladder = Array.from({ length: Math.min(4, c.steps) }, (_, i) => fmt(round2(c.stake * Math.pow(c.mult, i + 1)))).join(" → ");
-    return "<div class='note' style='margin:0'><b>Main:</b> DIGITOVER 3 on " + state.symbol + " — stake " + fmt(c.stake) + ", " + c.dur + " tick(s).<br><b>On loss:</b> switch to DIGITUNDER 6 and multiply the stake by <b>×" + fmt(c.mult) + "</b> for each consecutive loss (from " + fmt(c.stake) + ": " + ladder + "), max " + c.steps + " recovery steps, stake cap " + fmt(c.maxStake) + ". UNDER 6 pays about 1.65×, so a ladder needs ≈2.54 to win back a deep losing run in full — at ×" + fmt(c.mult) + " short runs are recovered outright and deeper ones are cut off by the steps/cap limits.<br><b>After every loss:</b> hold " + (B1_HOLD_MS / 1000) + "s, analyse all the markets, then re-enter only once the digits that just beat it (" + (this.hold ? this.hold.label : "0–3 after an OVER 3 loss, 6–9 after an UNDER 6 loss") + ") have been touched " + B1_TOUCH_MIN + "+ times in the last " + B1_TOUCH_WIN + " ticks. It never switches market by itself.<br><b>Cadence:</b> one decision every ~0.5 second.<br><b>Session limits:</b> " + limitsText(c) + "</div>";
+    return "<div class='note' style='margin:0'><b>Main:</b> DIGITOVER 3 on " + state.symbol + " — stake " + fmt(c.stake) + ", " + c.dur + " tick(s).<br><b>On loss:</b> switch to DIGITUNDER 6 and multiply the stake by <b>×" + fmt(c.mult) + "</b> for each consecutive loss (from " + fmt(c.stake) + ": " + ladder + "), max " + c.steps + " recovery steps, stake cap " + fmt(c.maxStake) + ". UNDER 6 pays about 1.65×, so a ladder needs ≈2.54 to win back a deep losing run in full — at ×" + fmt(c.mult) + " short runs are recovered outright and deeper ones are cut off by the steps/cap limits.<br><b>After every loss:</b> no hold and no entry gate — the UNDER 6 recovery order at the ladder stake goes out on the very next cycle after the loss settles, the same instant cadence as a win. It never switches market by itself.<br><b>Cadence:</b> the next order leaves the moment the previous contract settles.<br><b>Session limits:</b> " + limitsText(c) + "</div>";
   }
 }
 function cfg6(){
@@ -10294,6 +10251,25 @@ class Under7Bot extends BaseBot {
   onStart(){ this.resetRun(); }
   stakeFor(c){ return round2(c.stake * Math.pow(c.mult, this.lossStreak)); }
   mainPlan(c){ return { type: "DIGITUNDER", barrier: 7, stake: c.stake, duration: c.dur, source: this.source }; }
+  /* the shape the next loop cycle will actually order (Round 163): without this the loop warmed
+     UNDER 7 at the multiplied stake — a shape this bot never buys — and every recovery entry paid two trips */
+  warmHint(plan, res, lim){
+    let n;
+    if (this.mode === "MAIN") n = { type: "DIGITUNDER", barrier: 7, stake: +lim.stake, duration: lim.dur };
+    else {
+      const s = this.stakeFor(lim);
+      n = (this.lossStreak > lim.steps || s > lim.maxStake)
+        ? { type: "DIGITUNDER", barrier: 7, stake: +lim.stake, duration: lim.dur }
+        : { type: "DIGITUNDER", barrier: 6, stake: s, duration: lim.dur };
+    }
+    if (n.type === plan.type && n.barrier === plan.barrier && round2(n.stake) === round2(plan.stake) && n.duration === plan.duration) return null;
+    return n;
+  }
+  recoveryNote(){
+    if (this.mode !== "RECOVERY") return "";
+    const c = cfg6();
+    return "Recovery step " + this.lossStreak + "/" + c.steps + " — next UNDER 6 at " + fmt(Math.min(this.stakeFor(c), c.maxStake)) + ", no entry gate";
+  }
   planNext(){
     const c = cfg6();
     if (this.mode === "MAIN") return this.mainPlan(c);
@@ -11152,7 +11128,7 @@ class SignalEvenOddBot extends BaseBot {
      It never trades before you press RUN BOT, and once started it keeps adopting every NEW
      EVEN/ODD signal (one contract each) until you stop it or your TP/SL is reached. */
   constructor(){ super("b2", "AI Signal Even/Odd Bot", "Bot 2 · Signal Even/Odd");
-    this.side = null; this.armed = null; this.lossStreak = 0; this.sigTraded = 0;
+    this.side = null; this.armed = null; this.recover = null; this.lossStreak = 0; this.sigTraded = 0;
     this.lastSigId = null; this.lastLabel = ""; this.lastSigAt = 0; this.startAt = 0; }
   cfg(){ return cfg2(); }
   static sigType(row){
@@ -11164,14 +11140,15 @@ class SignalEvenOddBot extends BaseBot {
   }
   onStart(){
     const c = cfg2();
-    this.side = null; this.lossStreak = 0; this.sigTraded = 0;
+    this.side = null; this.recover = null; this.lossStreak = 0; this.sigTraded = 0;
     this.lastSigId = null; this.lastLabel = ""; this.lastSigAt = 0;
     this.startAt = Date.now();
     /* RUN BOT arms the pressed signal so it is the very next contract; START on the tile only
        puts the bot on watch, and from then on each NEW EVEN/ODD signal is adopted by itself. */
-    if (this.armed) this.sys("RUN BOT armed " + this.armed.label + " — then it keeps trading new EVEN/ODD signals");
+    if (this.armed) this.sys("RUN BOT armed " + this.armed.label + " — after a loss it re-enters the same side until a win, then trades each new EVEN/ODD signal");
     else this.sys("On watch — it will trade every new EVEN/ODD signal until you stop it (max age " + c.maxAge + "s)");
   }
+  onStop(){ this.recover = null; this.side = null; }
   arm(s){   // RUN BOT hands the signal straight to the bot
     if (!s) return;
     this.armed = { id: s.id, type: s.type, label: s.label, t: s.firedAt || Date.now() };
@@ -11196,12 +11173,36 @@ class SignalEvenOddBot extends BaseBot {
     return null;   // idle — the loop re-checks on the 1s heartbeat
   }
   stakeFor(c){ return round2(Math.max(c.stake, c.stake * Math.pow(c.mult, this.lossStreak))); }
+  /* (Round 163) the shape the next loop cycle will actually order: after a loss that is the SAME
+     side at the next martingale stake, so the loop pre-quotes it instead of the generic guess. */
+  warmHint(plan, res, lim){
+    if (!this.recover) return null;
+    let stake = this.stakeFor(lim);
+    if (stake > lim.maxStake) stake = +lim.stake;
+    const n = { type: this.recover.type, stake, duration: lim.dur };
+    if (n.type === plan.type && round2(n.stake) === round2(plan.stake) && n.duration === plan.duration) return null;
+    return n;
+  }
+  recoveryNote(){
+    if (!this.recover) return "";
+    const c = cfg2();
+    const s = this.stakeFor(c);
+    return "Recovery step " + Math.max(1, this.lossStreak) + " — re-entering " + (this.recover.label || "EVEN/ODD") + " at " + fmt(s > c.maxStake ? c.stake : s) + " on the next cycle, no signal wait";
+  }
   planNext(){
     const c = cfg2();
-    const sig = this.takeSignal(c);
-    if (!sig) return null;   // idle — the loop re-checks on the 1s heartbeat
-    this.lastSigId = sig.id; this.lastLabel = sig.label || (sig.type === "DIGITEVEN" ? "EVEN" : "ODD");
-    this.lastSigAt = sig.t || Date.now(); this.sigTraded++;
+    let sig;
+    if (this.recover){
+      /* Round 163 ("i dont want the bot to wait for entry gate let it run through"): after a loss the bot
+         does NOT go back on watch — it re-enters the SAME side it just traded at the next martingale
+         stake on the very next cycle, and keeps going until a win closes the run. */
+      sig = { id: this.recover.id, type: this.recover.type, label: this.recover.label, t: Date.now(), recovery: true };
+    } else {
+      sig = this.takeSignal(c);
+      if (!sig) return null;   // idle — the loop re-checks on the 1s heartbeat
+      this.lastSigId = sig.id; this.lastLabel = sig.label || (sig.type === "DIGITEVEN" ? "EVEN" : "ODD");
+      this.lastSigAt = sig.t || Date.now(); this.sigTraded++;
+    }
     this.side = sig.type;
     let stake = this.stakeFor(c);
     if (stake > c.maxStake){
@@ -11209,46 +11210,63 @@ class SignalEvenOddBot extends BaseBot {
       toast(this.name + ": stake cap hit, martingale reset", "warn");
       this.lossStreak = 0; stake = this.stakeFor(c);
     }
-    this.sys("AI signal " + this.lastLabel + " (" + sig.id + ", " + Math.max(0, Math.round((Date.now() - this.lastSigAt) / 1000)) + "s old) → DIGIT " +
-      (sig.type === "DIGITEVEN" ? "EVEN" : "ODD") + " · stake " + fmt(stake));
+    if (sig.recovery){
+      this.sys("Recovery re-entry — DIGIT " + (sig.type === "DIGITEVEN" ? "EVEN" : "ODD") + " again at stake " + fmt(stake) + " (step " + this.lossStreak + ", no waiting for a new signal)");
+    } else {
+      this.sys("AI signal " + this.lastLabel + " (" + sig.id + ", " + Math.max(0, Math.round((Date.now() - this.lastSigAt) / 1000)) + "s old) → DIGIT " +
+        (sig.type === "DIGITEVEN" ? "EVEN" : "ODD") + " · stake " + fmt(stake));
+    }
     renderBot(this);
     return { type: sig.type, stake, duration: c.dur, source: this.source };
   }
-  onSettled(res){
+  onSettled(res, plan){
+    const c = cfg2();
     if (res.won){
-      if (this.lossStreak) this.sys("Win — martingale streak reset, next stake back to base " + fmt(cfg2().stake));
+      if (this.lossStreak) this.sys("Win — martingale streak reset, next stake back to base " + fmt(c.stake));
       this.lossStreak = 0;
+      this.recover = null;
+      this.side = null;   // this run is closed — stay running and look for the next signal
+      this.sys("Run closed — watching for the next EVEN/ODD signal from the AI Signal Center");
     } else {
       this.lossStreak++;
-      this.sys("Loss — martingale step " + this.lossStreak + ", next signal stakes " + fmt(Math.min(this.stakeFor(cfg2()), cfg2().maxStake)));
+      const type = (plan && plan.type) || this.side || (this.recover && this.recover.type) || "DIGITEVEN";
+      const t = type === "DIGITODD" ? "DIGITODD" : "DIGITEVEN";
+      this.recover = { id: this.lastSigId, type: t, label: t === "DIGITEVEN" ? "EVEN" : "ODD" };
+      this.side = t;
+      this.sys("Loss — martingale step " + this.lossStreak + " — re-entering " + this.recover.label + " immediately at " + fmt(Math.min(this.stakeFor(c), c.maxStake)) + " (no entry wait)");
     }
-    this.side = null;   // this signal is done — stay running and wait for the next one
-    this.sys("Waiting for the next EVEN/ODD signal from the AI Signal Center");
   }
   preview(){
     const c = cfg2();
     const s = this.stakeFor(c);
+    const stake = s > c.maxStake ? c.stake : s;
+    if (this.recover){
+      const even = this.recover.type === "DIGITEVEN";
+      return { label: "RECOVERY · " + (even ? "EVEN" : "ODD"), cls: "mode-rec", stake };
+    }
     const side = this.side || (this.armed && this.armed.type);
-    if (!side) return { label: this.running ? "ON WATCH · AI SIGNAL" : "IDLE · RUN BOT", cls: "mode-wait", stake: s > c.maxStake ? c.stake : s };
+    if (!side) return { label: this.running ? "ON WATCH · AI SIGNAL" : "IDLE · RUN BOT", cls: "mode-wait", stake };
     const even = side === "DIGITEVEN";
-    return { label: (this.side ? "SIGNAL · " : "ARMED · ") + (even ? "EVEN" : "ODD"), cls: even ? "mode-even" : "mode-odd", stake: s > c.maxStake ? c.stake : s };
+    return { label: (this.side ? "SIGNAL · " : "ARMED · ") + (even ? "EVEN" : "ODD"), cls: even ? "mode-even" : "mode-odd", stake };
   }
   subText(){
     const c = cfg2();
     const nx = fmt(Math.min(this.stakeFor(c), c.maxStake));
+    if (this.recover) return "Recovery step " + this.lossStreak + " — re-enters DIGIT " + this.recover.label + " at " + nx + " on the next cycle (no waiting for a new signal) · " + c.dur + " tick" + (c.dur > 1 ? "s" : "");
     if (this.side) return "Trading DIGIT " + (this.side === "DIGITEVEN" ? "EVEN" : "ODD") + " from AI signal " + (this.lastLabel || "") + " · " + nx + " · " + c.dur + " tick" + (c.dur > 1 ? "s" : "");
     if (this.running) return "ON WATCH — next EVEN/ODD signal it trades automatically · signals up to " + c.maxAge + "s old · next stake " + nx + " · loss streak " + this.lossStreak;
     return "Idle — press RUN BOT on an EVEN/ODD signal in the AI Signal Center to start it · next stake " + nx + " · loss streak " + this.lossStreak;
   }
   sigStatus(){
     if (!this.running) return "Signal watch: bot stopped — press RUN BOT on an EVEN/ODD signal in the AI Signal Center to start it.";
+    if (this.recover) return "Signal watch: <b>RECOVERY</b> — re-entering <b>" + this.recover.label + "</b> at the martingale stake (step " + this.lossStreak + ") until a win closes the run; no waiting for a new signal.";
     if (this.armed) return "Signal watch: <b>" + (this.armed.label || "EVEN/ODD") + "</b> armed by RUN BOT (" + this.armed.id + ") — it trades on the next cycle.";
     const last = this.lastSigId ? "last traded " + this.lastLabel + " (" + this.lastSigId + ")" : "nothing traded yet this run";
     return "Signal watch: <b>ON WATCH</b> — every new EVEN/ODD signal (up to " + cfg2().maxAge + "s old) is traded automatically until you STOP · " + last + ".";
   }
   describe(){
     const c = cfg2();
-    return "<div class='note' style='margin:0'><b>Strategy:</b> trades ONLY the side the AI Signal Center's digit heat provides — <b>DIGIT EVEN / DIGIT ODD</b> on " + state.symbol + ", " + c.dur + " tick(s), base stake " + fmt(c.stake) + ". <b>It never starts itself:</b> the first trade happens when you press RUN BOT on an EVEN/ODD signal — the START button on the tile/card does not start trading. After that it stays running and trades <b>every new EVEN/ODD signal</b> (one contract each, never the same signal twice, signals up to " + c.maxAge + "s old) until you press STOP or your limits are reached.<br><b>Staking:</b> " + (c.mult > 1 ? "martingale ×" + fmt(c.mult) + " per consecutive loss, cap " + fmt(c.maxStake) + ", reset on a win" : "flat stakes") + ".<br><b>Session limits:</b> " + limitsText(c) + "</div>";
+    return "<div class='note' style='margin:0'><b>Strategy:</b> trades ONLY the side the AI Signal Center's digit heat provides — <b>DIGIT EVEN / DIGIT ODD</b> on " + state.symbol + ", " + c.dur + " tick(s), base stake " + fmt(c.stake) + ". <b>It never starts itself:</b> the first trade happens when you press RUN BOT on an EVEN/ODD signal — the START button on the tile/card does not start trading. After that it stays running and trades <b>every new EVEN/ODD signal</b> (one contract each, never the same signal twice, signals up to " + c.maxAge + "s old) until you press STOP or your limits are reached.<br><b>After a loss (Round 163):</b> no waiting for a new signal — it re-enters the <b>same side</b> at the next martingale stake on the very next cycle and keeps running the ladder until a win closes the run; a win puts it back <b>on watch</b> for the next EVEN/ODD signal.<br><b>Staking:</b> " + (c.mult > 1 ? "martingale ×" + fmt(c.mult) + " per consecutive loss, cap " + fmt(c.maxStake) + ", reset on a win" : "flat stakes") + ".<br><b>Session limits:</b> " + limitsText(c) + "</div>";
   }
 }
 /* ================= Bot 3 · the reversal read (user rule of 25 Oct) =================
@@ -12907,7 +12925,8 @@ function runPopStatus(b){
   const stray = runPopStrays(b);
   if (stray.length && !b.running) return { phase: "open", text: "Stopped — " + stray.length + " contract" + (stray.length > 1 ? "s" : "") +
     " from the stopped run " + (stray.length > 1 ? "are" : "is") + " still settling at expiry. RUN starts a fresh one." };
-  return { phase: "idle", text: b.running ? "Running — waiting for entry" : "Bot is not running" };
+  const recNote = b.running && b.recoveryNote ? b.recoveryNote() : "";
+  return { phase: "idle", text: b.running ? (recNote ? "Running — " + recNote : "Running — waiting for entry") : "Bot is not running" };
 }
 function runPopHtml(id, html){
   const el = $("#" + id);
@@ -14799,7 +14818,7 @@ function renderBot(b){
     if (c.mult > 1){
       let s = c.stake, total = 0, steps = 0;
       while (s <= c.maxStake && steps < 20){ total += s; s = round2(s * c.mult); steps++; }
-      $("#b2_expo").innerHTML = "<b>Worst-case martingale exposure ≈ " + fmt(round2(total)) + " " + cur + "</b> — " + steps + " consecutive losing signals at ×" + fmt(c.mult) + " before the stake cap " + fmt(c.maxStake) + " forces a reset to base. One trade per AI signal, so losses only stack when signals keep losing. Martingale amplifies losses quickly; keep the base stake small.";
+      $("#b2_expo").innerHTML = "<b>Worst-case martingale exposure ≈ " + fmt(round2(total)) + " " + cur + "</b> — " + steps + " consecutive losses at ×" + fmt(c.mult) + " before the stake cap " + fmt(c.maxStake) + " forces a reset to base. After a loss the bot re-enters the same side on the very next cycle, so a losing run stacks the ladder back to back. Martingale amplifies losses quickly; keep the base stake small.";
     } else {
       $("#b2_expo").innerHTML = "<b>Flat stakes (×1)</b> — no martingale; each AI signal risks " + fmt(c.stake) + " " + cur + ".";
     }
@@ -17365,13 +17384,9 @@ function buildManual(){
     mt.stake = round2(clampFloat(e.target.value, lim.lo, lim.hi, lim.dft));
     e.target.value = mt.stake.toFixed(2); mtSave(); renderManual(); });
   $("#mtSymbol").addEventListener("change", e => { changeSymbol(e.target.value, { byUser: true }); mtCf(); renderManual(); });
-  $("#mtBarrier").addEventListener("click", e => {
-    const chip = e.target.closest(".mtchip"); if (!chip) return;
-    setBarDigit(+chip.dataset.d);
-  });
   /* Round 161: tapping a digit ring sets the barrier digit for the digit-barrier types (Over/Under 1–8,
-     Matches/Differs 0–9) — the same mt.bar the chips under the ticket write, so both stay in step. Under the
-     direction contracts the rings are read-only and carry no role, so clicks there do nothing. */
+     Matches/Differs 0–9) — the ring row is the only barrier picker (Round 164 deleted the chip grid under
+     the ticket). Under the direction contracts the rings are read-only and carry no role, so clicks there do nothing. */
   function setBarDigit(d){
     const f = mtFam();
     if (!f.bar || f.bar.kind !== "digit") return;
@@ -17457,31 +17472,14 @@ function buildManual(){
   window.addEventListener("resize", () => { if (!$("#mtChartBox").hidden) mtChSet(mt.ch, false); });
   renderManual();
 }
-/* The barrier section. A digit family gets Deriv's digit row; a price family gets the two-part control
-   DTrader shows — the barrier_type_selector (absolute price or +/- offset in ticks) over a number box —
-   because HIGHER/LOWER and TOUCH/NO TOUCH are sold both ways. */
+/* The barrier section. Only a price family (HIGHER/LOWER, TOUCH/NO TOUCH) shows it — the two-part control
+   DTrader shows (the barrier_type_selector: absolute price or +/- offset in ticks) over a number box.
+   A digit family sets its barrier digit by tapping the rings above the ticket, so the section stays hidden. */
 function mtBuildBarrier(f){
-  const sec = $("#mtBarrierSec"), row = $("#mtBarrier"), pr = $("#mtBarRow"), lab = $("#mtBarLab"), errEl = $("#mtBarErr");
-  if (!f.bar){ sec.hidden = true; return; }
+  const sec = $("#mtBarrierSec"), pr = $("#mtBarRow"), lab = $("#mtBarLab");
+  if (!f.bar || f.bar.kind === "digit"){ sec.hidden = true; pr.hidden = true; return; }
   sec.hidden = false;
-  if (f.bar.kind === "digit"){
-    row.hidden = false; pr.hidden = true;
-    lab.textContent = "Barrier digit";
-    /* Round 157: the grid shows all ten digits in two rows of five like the reference screen; a digit Deriv
-       will not sell as a barrier for this contract stays in place but disabled. */
-    const on = mt.bar[f.id], chips = [];
-    for (let d = 0; d <= 9; d++){
-      const dis = d < f.bar.lo || d > f.bar.hi;
-      chips.push('<button type="button" class="mtchip' + (d === on ? " on" : "") + (dis ? " dis" : "") +
-        '" data-d="' + d + '"' + (dis ? " disabled" : "") + ' title="' +
-        (dis ? "Deriv does not sell " + dbotEsc(f.name) + " on barrier " + d : "Barrier digit " + d) + '">' + d + "</button>");
-    }
-    row.innerHTML = chips.join("");
-    row.title = f.id === "md" ? "The digit the closing tick is compared with"
-      : "OVER wins on every digit above this one, UNDER on every digit below it";
-    return;
-  }
-  row.hidden = true; row.innerHTML = ""; pr.hidden = false;
+  pr.hidden = false;
   lab.textContent = f.id === "tn" ? "Barrier (price to touch)" : "Barrier";
   const kind = mt.barT[f.id] || "abs", rel = kind === "rel";
   Array.prototype.forEach.call($("#mtBarType").querySelectorAll("button"), b => b.classList.toggle("on", b.dataset.b === kind));
