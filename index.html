@@ -2661,7 +2661,13 @@ html[data-theme="dark"] #mtCard{--well:#f5f9ff;--hair:rgba(19,26,35,.1);--hair2:
 .au-type.on{background:linear-gradient(135deg,#0a6fe8,#0b9fd8);border-color:#5cc6ff;color:#fff;box-shadow:0 8px 22px rgba(10,111,232,.35)}
 .au-type.on em{color:rgba(255,255,255,.86)}
 .au-type:disabled{opacity:.6;cursor:default}
-.au-go{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;min-width:220px}
+.au-go{flex:0 0 auto;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;min-width:220px}
+.au-botset{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 18px;border-radius:14px;
+  border:1px solid var(--line2);background:var(--panel2);color:var(--text);cursor:pointer;font:800 12px var(--font);letter-spacing:.1em;
+  transition:border-color .15s,transform .12s ease}
+.au-botset svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.au-botset:hover{border-color:var(--dv);transform:translateY(-1px)}
+.au-botset:focus-visible{outline:2px solid var(--dv);outline-offset:2px}
 .au-scan{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border:0;border-radius:16px;
   cursor:pointer;color:#fff;font:800 14px var(--font);letter-spacing:.12em;
   background:linear-gradient(120deg,#0b7bff 0%,#00b3c9 100%);
@@ -2754,6 +2760,79 @@ html[data-theme="light"] .au-dig.red b{color:#c81e2c}
 .au-empty{padding:22px 10px 6px;text-align:center;color:var(--dim);font:500 13px/1.6 var(--font)}
 .au-empty[hidden]{display:none}
 .au-empty b{display:block;margin-bottom:4px;color:var(--text);font:700 16px var(--font)}
+/* ============ ROUND 166/167 · AUTOMATE BOT — built-in bot settings popup; Round 167: every setting in ONE plain white section, entry point last, compact sizes ============ */
+#auBotModal{z-index:1200;padding:14px}
+.au-mcard{width:min(760px,96vw);max-height:92vh;max-height:92dvh;overflow:auto;padding:12px 12px 14px;border-radius:18px;
+  background:var(--panel);border:1px solid var(--line2);box-shadow:0 24px 90px rgba(0,10,45,.45);color:var(--text)}
+.au-mhead{display:flex;align-items:flex-start;gap:10px;padding:0 2px 8px}
+.au-mhead-txt{min-width:0;flex:1 1 auto}
+.au-mkick{display:block;font:800 9.5px var(--font);letter-spacing:.18em;text-transform:uppercase;color:var(--dv)}
+.au-mtitle{margin:3px 0;font:800 clamp(17px,2vw,21px)/1.15 var(--font);color:var(--text)}
+.au-msub{margin:0;color:var(--muted);font:500 11.5px/1.5 var(--font)}
+.au-mx{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);background:var(--panel2);color:var(--text);font:700 16px/1 var(--font);cursor:pointer}
+.au-mx:hover{border-color:var(--dv)}
+.au-mx:focus-visible{outline:2px solid var(--dv);outline-offset:2px}
+/* Round 167: the Automate Bot card is ONE plain white settings section — trade fields, recovery, wins-in-a-row and the
+   entry point row all sit on the same white card surface with one neutral colour, no coloured panels, no gradients and no
+   borders between them; the entry point row keeps its untouched styling and is placed last. */
+#card_aub.panel.botcard{padding:0;overflow:hidden;border:0!important;border-radius:20px;background:#fff!important;box-shadow:var(--glass-s);color:var(--navy)}
+#card_aub.panel.botcard:hover{box-shadow:var(--glass-s)}
+#card_aub::before{display:none}
+#card_aub>#aub_runbar{margin:0;padding:8px 16px;background:#fff;border:0;border-radius:0;color:var(--ink2)}
+#card_aub>#aub_runbar .rstate,#card_aub>#aub_runbar .rmeta,#card_aub>#aub_runbar .rmeta b{color:var(--ink2);font-weight:700}
+#card_aub>.botrun{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;padding:6px 12px 2px;background:transparent;border:0}
+#card_aub>.botrun .sub{flex:1 1 200px;min-width:0;color:var(--ink2);font:600 11.5px/1.45 var(--font)}
+#aub_sect{margin:8px 12px 10px!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important}
+#aub_sect>div:first-child{display:flex!important;align-items:baseline!important;gap:4px 10px!important;margin:0!important;padding:0 4px 8px;border:0;border-radius:0;background:transparent;box-shadow:none}
+#aub_sect>div:first-child span{color:var(--navy)!important;font:800 12.5px var(--font)!important;letter-spacing:.06em!important}
+#aub_sect>div:first-child span+span{display:none}
+#card_aub #aub_sect>.cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0!important;padding:0 4px 10px!important;border:0;border-radius:0;background:transparent!important}
+#card_aub #aub_sect>.cfg>label{display:flex;flex-direction:column;gap:3px;margin:0;color:var(--ink2);font:700 11.5px var(--font);letter-spacing:0;text-transform:none}
+#card_aub #aub_sect>.cfg input,#card_aub #aub_sect>.cfg select{width:100%;max-width:170px;min-height:32px;padding:4px 9px;border:1px solid #b5c9df;border-radius:8px;background:#fff;color:#10264c;box-shadow:inset 0 1px 2px rgba(15,54,104,.05);font:700 13px var(--font)}
+#card_aub #aub_sect>.cfg input:focus,#card_aub #aub_sect>.cfg select:focus{border-color:#137ce6;box-shadow:0 0 0 3px rgba(19,124,230,.14)}
+#card_aub #aub_recPanel{margin:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#card_aub #aub_recPanel>div:first-child{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px!important;padding:0 4px 10px!important;background:transparent!important;align-items:end!important}
+#card_aub #aub_recPanel>div:first-child>label{flex-direction:column!important;align-items:stretch!important;gap:3px!important;min-width:0!important;margin:0!important;color:var(--ink2)!important;font:700 11.5px var(--font)!important;letter-spacing:0!important}
+#card_aub #aub_recPanel>div:first-child>label:first-child{grid-column:1/-1;flex-direction:row!important;align-items:center!important;gap:8px!important;color:var(--navy)!important;font-size:12.5px!important}
+#card_aub #aub_recPanel>div:first-child>label:first-child span span{color:var(--dim)!important}
+#card_aub #aub_recPanel input,#card_aub #aub_recPanel select{width:100%!important;max-width:170px;min-width:0!important;height:32px!important;min-height:32px;padding:4px 9px;border:1px solid #b5c9df;border-radius:8px;background:#fff;color:#10264c;font:700 13px var(--font)!important;box-shadow:inset 0 1px 2px rgba(15,54,104,.05)}
+#card_aub #aub_recPanel>div:first-child>label:first-child input{width:17px!important;height:17px!important;min-height:0;flex:none;accent-color:#137ce6!important}
+#card_aub #aub_recState{grid-column:1/-1;justify-self:start;padding:3px 9px!important;border:1px solid var(--line2)!important;background:transparent!important;color:var(--dim)!important;font:800 10px var(--font)!important;letter-spacing:.06em!important}
+#card_aub #aub_recNote{display:none}
+#card_aub #aub_wsPanel{display:flex!important;gap:8px 12px!important;align-items:center!important;flex-wrap:wrap!important;margin:0!important;padding:0 4px 8px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink2)}
+#card_aub #aub_wsPanel>label{gap:8px!important;min-width:0!important;color:var(--navy)}
+#card_aub #aub_wsPanel>label span span{color:var(--dim)!important}
+#card_aub #aub_wsPanel>label>span>span:first-child{font-size:12.5px!important;font-weight:800!important;letter-spacing:.05em!important}
+#card_aub #aub_wsPanel>label>span>span+span{font-size:10.5px!important}
+#card_aub #aub_wsPanel>label input{width:17px!important;height:17px!important;flex:none;accent-color:#137ce6!important}
+#card_aub #aub_wsPanel .btn,#card_aub #aub_wsPanel input{border-color:#b5c9df;background:#fff;color:#10264c}
+#card_aub #aub_wsPanel input{height:32px!important;min-height:32px;font-size:14px!important}
+#card_aub #aub_wsPanel .btn{width:30px!important;height:32px!important;min-height:0!important;font-size:15px!important}
+#card_aub #aub_wsState{padding:3px 9px!important;border-color:var(--line2)!important;background:transparent!important;color:var(--dim)!important;font-size:10px!important}
+#card_aub #aub_wsNote{display:none!important}
+#card_aub .entryrow{border:0;background:var(--tint);border-radius:14px}
+#card_aub>.b11bar{padding:4px 6px 2px;background:transparent;border:0}
+#card_aub #auBotGo{border:1px solid #6dcaff;border-radius:9px;background:linear-gradient(180deg,#197edc,#0753ad);color:#fff;font:900 12.5px var(--font);padding:7px 14px;min-height:34px}
+#card_aub>.b11bar .sub{display:none}
+#card_aub>.b11run{margin:10px 12px;padding:9px 12px;border:0;border-radius:12px;background:var(--tint);color:var(--ink2);font-size:12px;font-weight:600}
+#card_aub>.b11run .b11kv span{color:var(--ink3)}
+#card_aub>.b11run .b11kv b{color:var(--navy);font-weight:800}
+#card_aub>.dbot{margin:0 12px 12px!important;overflow:hidden;border:0!important;border-radius:14px;background:#fff;box-shadow:none}
+#card_aub>.dbot .drunbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px;background:var(--brand);border:0}
+#card_aub #aub_toggle{grid-column:1/-1;width:100%;min-height:48px;border:1px solid #67f39c;border-radius:12px;background:linear-gradient(180deg,#27dd6b,#079c3b);color:#fff;font:900 17px var(--font);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 6px 15px rgba(0,74,30,.28)}
+#card_aub #aub_toggle.btn-red{border-color:#ff9ca3;background:linear-gradient(180deg,#ff5c67,#c71325)}
+#card_aub>.dbot .dstrip{min-width:0;color:var(--ink2)}
+#card_aub>.dbot .dstripmsg{color:var(--navy);font-weight:700}
+#card_aub #aub_reset{align-self:center;border:1px solid #d5e5f7;border-radius:10px;background:linear-gradient(180deg,#fff,#e4effb);color:#12366d;font-weight:900}
+#card_aub>.dbot .dsub{background:#fff;border-bottom:0}
+#card_aub>.dbot .dsub button{color:#476486;font-weight:800}
+#card_aub>.dbot .dsub button.on{color:#075fc4;border-bottom-color:#0878e7}
+#card_aub>.dbot .dpane{background:#f4f8fd}
+#card_aub>.dbot .dgrid .stat{border:0!important;background:var(--tint)!important;border-radius:12px}
+#card_aub>.dbot .dgrid .stat.alt{border:0!important;background:transparent!important}
+#card_aub>.note{margin:10px 12px;border:0;border-radius:12px;background:var(--tint);color:#244568;font-weight:600}
+#card_aub #aub_expo{display:none!important}
+#card_aub>.note:empty{display:none}
 @media (max-width:760px){
   .au-wrap{padding-left:10px;padding-right:10px;padding-top:12px}
   .au-shell{border-radius:20px}
@@ -2773,6 +2852,97 @@ html[data-theme="light"] .au-dig.red b{color:#c81e2c}
   .au-res{padding:14px 14px 18px}
   .au-grid{grid-template-columns:1fr}
   .au-siglab{font-size:22px}
+  #auBotModal{padding:0;align-items:stretch}
+  .au-mcard{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0;padding:10px 8px 14px}
+  .au-mhead{padding:2px 4px 8px;gap:8px}
+  .au-msub{font-size:11.5px}
+  #card_aub.panel.botcard{border-radius:16px}
+  #card_aub>#aub_runbar{padding:8px 14px}
+  #card_aub>.botrun{gap:6px 10px;padding:8px 12px 2px}
+  #card_aub>.botrun .sub{flex-basis:100%;font-size:11.5px}
+  #aub_sect{margin:8px 10px 10px!important}
+  #aub_sect>div:first-child{padding:0 4px 8px!important;gap:4px 10px!important}
+  #aub_sect>div:first-child span{font-size:12px!important}
+  #card_aub #aub_sect>.cfg{gap:8px 8px;padding:0 4px 10px!important}
+  #card_aub #aub_sect>.cfg>label{justify-content:flex-end;gap:3px;font-size:11.5px}
+  #card_aub #aub_sect>.cfg input,#card_aub #aub_sect>.cfg select{min-height:34px;padding:4px 8px;font-size:14px;text-overflow:ellipsis;max-width:none}
+  #card_aub #aub_wsPanel{padding:0 4px 8px!important;gap:8px}
+  #card_aub #aub_wsPanel>label{min-width:0!important;flex:1 1 100%}
+  #card_aub #aub_wsNote{display:none!important}
+  #card_aub #aub_recPanel{padding:0!important}
+  #card_aub #aub_recPanel>div:first-child{gap:8px 8px!important;padding:0 4px 10px!important}
+  #card_aub #aub_recPanel>div:first-child>label{font-size:11.5px!important}
+  #card_aub #aub_recPanel>div:first-child>label:first-child{font-size:12px!important;flex-wrap:wrap}
+  #card_aub #aub_recPanel input,#card_aub #aub_recPanel select{height:36px!important;min-height:36px;font-size:14px!important;max-width:none}
+  #card_aub #aub_recState{font-size:9.5px}
+  #card_aub>.b11bar{padding:4px 10px 2px;gap:8px}
+  #card_aub>.b11run{margin:8px 10px}
+  #card_aub>.dbot{margin:0 10px 10px!important}
+  #card_aub>.dbot .drunbar{padding:10px;gap:8px}
+  #card_aub #aub_toggle{min-height:46px;font-size:16px}
+  #card_aub>.note{margin:8px 10px}
+}
+/* ============ ROUND 169 · CUSTOM BOT (Bot 11) takes the Automate Bot settings look — one plain white sheet, plain navy
+   section label, compact 2-col fields, neutral recovery and wins rows, entry point last — and the Automate Bot popup
+   ENDS at its SAVE & CONTINUE → DEEP SCAN bar: the run read-out, run panel, stats, chart, trades table and exposure
+   under that bar stay in the DOM for the bot code but are never shown. ============ */
+#card_b11.panel.botcard{padding:0;overflow:hidden;border:0!important;border-radius:20px;background:#fff!important;box-shadow:var(--glass-s);color:var(--navy)}
+#card_b11.panel.botcard:hover{box-shadow:var(--glass-s)}
+#b11_sect{margin:8px 12px 10px!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important}
+#b11_sect>div:first-child,html[data-theme="light"] #b11_sect>div:first-child{display:flex!important;align-items:baseline!important;gap:4px 10px!important;margin:0!important;padding:0 4px 8px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;border-bottom:0!important}
+#b11_sect>div:first-child span{color:var(--navy)!important;font:800 12.5px var(--font)!important;letter-spacing:.06em!important}
+#b11_sect>div:first-child span+span{display:none!important}
+#card_b11 #b11_sect>.cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0!important;padding:0 4px 10px!important;border:0!important;border-radius:0!important;background:#fff!important}
+#card_b11 #b11_sect>.cfg>label{display:flex;flex-direction:column;gap:3px;margin:0;color:var(--ink2);font:700 11.5px var(--font);letter-spacing:0;text-transform:none}
+#card_b11 #b11_sect>.cfg input,#card_b11 #b11_sect>.cfg select{width:100%;max-width:170px;min-height:32px;padding:4px 9px;border:1px solid #b5c9df;border-radius:8px;background:#fff;color:#10264c;box-shadow:inset 0 1px 2px rgba(15,54,104,.05);font:700 13px var(--font)}
+#card_b11 #b11_sect>.cfg input:focus,#card_b11 #b11_sect>.cfg select:focus{border-color:#137ce6;box-shadow:0 0 0 3px rgba(19,124,230,.14)}
+#card_b11 #b11_sect>.cfg>label:has(#b11_followvol){grid-column:1/-1;flex-direction:row;align-items:center;gap:8px;padding-top:0;color:var(--navy);font-size:12.5px;font-weight:800}
+#card_b11 #b11_sect>.cfg>label:has(#b11_followvol) input{width:17px!important;height:17px!important;min-height:0;flex:none;accent-color:#137ce6!important}
+#card_b11 #b11_recPanel{margin:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#card_b11 #b11_recPanel>div:first-child{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px!important;padding:0 4px 10px!important;background:transparent!important;align-items:end!important}
+#card_b11 #b11_recPanel>div:first-child>label{flex-direction:column!important;align-items:stretch!important;gap:3px!important;min-width:0!important;margin:0!important;color:var(--ink2)!important;font:700 11.5px var(--font)!important;letter-spacing:0!important}
+#card_b11 #b11_recPanel>div:first-child>label:first-child{grid-column:1/-1;flex-direction:row!important;align-items:center!important;gap:8px!important;color:var(--navy)!important;font-size:12.5px!important}
+#card_b11 #b11_recPanel>div:first-child>label:first-child span span{color:var(--dim)!important}
+#card_b11 #b11_recPanel>div:first-child>label:first-child span span+span{display:none!important}
+#card_b11 #b11_wsPanel>label>span>span+span{display:none!important}
+#card_b11 #b11_recPanel input,#card_b11 #b11_recPanel select{width:100%!important;max-width:170px;min-width:0!important;height:32px!important;min-height:32px;padding:4px 9px;border:1px solid #b5c9df;border-radius:8px;background:#fff;color:#10264c;font:700 13px var(--font)!important;box-shadow:inset 0 1px 2px rgba(15,54,104,.05)}
+#card_b11 #b11_recPanel>div:first-child>label:first-child input{width:17px!important;height:17px!important;min-height:0;flex:none;accent-color:#137ce6!important}
+#card_b11 #b11_recState{grid-column:1/-1;justify-self:start;padding:3px 9px!important;border:1px solid var(--line2)!important;background:transparent!important;color:var(--dim)!important;font:800 10px var(--font)!important;letter-spacing:.06em!important}
+#card_b11 #b11_recNote{display:none!important}
+#card_b11 #b11_wsPanel{display:flex!important;gap:8px 12px!important;align-items:center!important;flex-wrap:wrap!important;margin:0!important;padding:0 4px 8px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--ink2)}
+#card_b11 #b11_wsPanel>label{gap:8px!important;min-width:0!important;color:var(--navy)}
+#card_b11 #b11_wsPanel>label span span{color:var(--dim)!important}
+#card_b11 #b11_wsPanel>label>span>span:first-child{font-size:12.5px!important;font-weight:800!important;letter-spacing:.05em!important}
+#card_b11 #b11_wsPanel>label input{width:17px!important;height:17px!important;flex:none;accent-color:#137ce6!important}
+#card_b11 #b11_wsPanel .btn,#card_b11 #b11_wsPanel input{border-color:#b5c9df;background:#fff;color:#10264c}
+#card_b11 #b11_wsPanel input{height:32px!important;min-height:32px;font-size:14px!important}
+#card_b11 #b11_wsPanel .btn{width:30px!important;height:32px!important;min-height:0!important;font-size:15px!important}
+#card_b11 #b11_wsState{padding:3px 9px!important;border-color:var(--line2)!important;background:transparent!important;color:var(--dim)!important;font-size:10px!important}
+#card_b11 #b11_wsNote{display:none!important}
+#card_b11>.b11bar{padding:4px 6px 2px;background:transparent;border:0}
+#card_b11 #b11_create{border:1px solid #6dcaff;border-radius:9px;background:linear-gradient(180deg,#197edc,#0753ad);color:#fff;font:900 12.5px var(--font);padding:7px 14px;min-height:34px}
+#card_b11>.b11bar .sub{display:none}
+#card_aub>#aub_run,#card_aub>#aub_anchor,#card_aub>#aub_panel,#card_aub>#aub_expo,
+#card_aub>.stats,#card_aub>.chips,#card_aub>.chartwrap,#card_aub>.scrollx{display:none!important}
+@media (max-width:760px){
+  #card_b11.panel.botcard{border-radius:16px}
+  #b11_sect{margin:8px 10px 10px!important}
+  #b11_sect>div:first-child{padding:0 4px 8px!important;gap:4px 10px!important}
+  #b11_sect>div:first-child span{font-size:12px!important}
+  #card_b11 #b11_sect>.cfg{gap:8px 8px;padding:0 4px 10px!important}
+  #card_b11 #b11_sect>.cfg>label{justify-content:flex-end;gap:3px;font-size:11.5px}
+  #card_b11 #b11_sect>.cfg>label:has(#b11_followvol){justify-content:flex-start;flex-wrap:wrap}
+  #card_b11 #b11_sect>.cfg input,#card_b11 #b11_sect>.cfg select{min-height:34px;padding:4px 8px;font-size:14px;text-overflow:ellipsis;max-width:none}
+  #card_b11 #b11_wsPanel{padding:0 4px 8px!important;gap:8px}
+  #card_b11 #b11_wsPanel>label{min-width:0!important;flex:1 1 100%}
+  #card_b11 #b11_wsNote{display:none!important}
+  #card_b11 #b11_recPanel{padding:0!important}
+  #card_b11 #b11_recPanel>div:first-child{gap:8px 8px!important;padding:0 4px 10px!important}
+  #card_b11 #b11_recPanel>div:first-child>label{font-size:11.5px!important}
+  #card_b11 #b11_recPanel>div:first-child>label:first-child{font-size:12px!important;flex-wrap:wrap}
+  #card_b11 #b11_recPanel input,#card_b11 #b11_recPanel select{height:36px!important;min-height:36px;font-size:14px!important;max-width:none}
+  #card_b11 #b11_recState{font-size:9.5px}
+  #card_b11>.b11bar{padding:4px 10px 2px;gap:8px}
 }
 </style>
 <script>
@@ -2978,7 +3148,7 @@ html[data-theme="light"] .au-dig.red b{color:#c81e2c}
       <!-- Round 122 (your rule of 23 Nov): Martingale × moved down into the RECOVERY section, and the STAKE
            CAP FIELD IS DELETED — the bot no longer has one. -->
       <label>Take profit<input type="number" id="b11_tp" value="5" min="0" step="0.5" title="Stop the bot once run P/L reaches +this (0 = off)"></label>
-      <label>Stop loss<input type="number" id="b11_sl" value="10" min="0" step="0.5" title="Stop the bot once run P/L falls to −this (0 = off)"></label>
+      <label>Stop loss<input type="number" id="b11_sl" value="1000" min="0" step="0.5" title="Stop the bot once run P/L falls to −this (0 = off)"></label>
       <label>Move with the volatility I pick<input type="checkbox" id="b11_followvol" checked style="accent-color:var(--green);width:15px;height:15px;cursor:pointer" title="Round 104 (your rule of 6 Nov): everything you change on THIS card — contract type, stake, martingale, recovery, window, duration, TP, SL, the AI floor — is applied to the run by itself, and so is the market in the header: while Bot 11 is trading, switching volatility moves the same run onto the new market and it carries on, holding until that market has enough ticks to name the contract. Untick it to go back to the old rule, where changing the volatility stops Bot 11 and waits for you to press RUN again. Nothing else changes either way"></label>
     </div>
     <!-- Round 124 (your rule of 24 Nov: "create a RECOVERY TYPE inside custom bot 11 where i can choose recovery
@@ -3096,7 +3266,7 @@ html[data-theme="light"] .au-dig.red b{color:#c81e2c}
         <label>Max recovery steps<input type="number" id="b1_steps" value="5" min="1" max="9" step="1"></label>
         <label>Stake cap<input type="number" id="b1_maxstake" value="25" min="1" step="1"></label>
         <label>Take profit<input type="number" id="b1_tp" value="5" min="0" step="0.5" title="Stop the bot once session P/L reaches +this (0 = off)"></label>
-        <label>Stop loss<input type="number" id="b1_sl" value="10" min="0" step="0.5" title="Stop the bot once session P/L falls to −this (0 = off)"></label>
+        <label>Stop loss<input type="number" id="b1_sl" value="1000" min="0" step="0.5" title="Stop the bot once session P/L falls to −this (0 = off)"></label>
       </div>
       <div class="stats">
         <div class="stat"><div class="k">Trades</div><div class="v" id="b1_trades">0</div></div>
@@ -3130,7 +3300,7 @@ html[data-theme="light"] .au-dig.red b{color:#c81e2c}
         <label>Stake cap<input type="number" id="b2_maxstake" value="10" min="1" step="1" title="Martingale stake never exceeds this; the streak resets to base stake instead"></label>
         <label>Signal max age (s)<input type="number" id="b2_maxage" value="30" min="5" max="300" step="5" title="Only trade a signal that fired within this many seconds — older ones are ignored"></label>
         <label>Take profit<input type="number" id="b2_tp" value="5" min="0" step="0.5" title="Stop the bot once session P/L reaches +this (0 = off)"></label>
-        <label>Stop loss<input type="number" id="b2_sl" value="10" min="0" step="0.5" title="Stop the bot once session P/L falls to −this (0 = off)"></label>
+        <label>Stop loss<input type="number" id="b2_sl" value="1000" min="0" step="0.5" title="Stop the bot once session P/L falls to −this (0 = off)"></label>
       </div>
       <div class="stats">
         <div class="stat"><div class="k">Trades</div><div class="v" id="b2_trades">0</div></div>
@@ -3164,7 +3334,7 @@ html[data-theme="light"] .au-dig.red b{color:#c81e2c}
         <label>Martingale ×<input type="number" id="b4_mult" value="1" min="1" step="0.1" title="Stake multiplier applied after each loss (1 = flat stakes, no martingale)"></label>
         <label>Stake cap<input type="number" id="b4_maxstake" value="10" min="1" step="1" title="Martingale stops climbing here and resets to the base stake"></label>
         <label>Take profit<input type="number" id="b4_tp" value="5" min="0" step="0.5" title="Stop the bot once run P/L reaches +this (0 = off)"></label>
-        <label>Stop loss<input type="number" id="b4_sl" value="10" min="0" step="0.5" title="Stop the bot once run P/L falls to −this (0 = off)"></label>
+        <label>Stop loss<input type="number" id="b4_sl" value="1000" min="0" step="0.5" title="Stop the bot once run P/L falls to −this (0 = off)"></label>
       </div>
       <label style="display:flex;gap:7px;align-items:flex-start;color:var(--muted);font-size:12px;cursor:pointer;user-select:none;margin:2px 0 6px">
         <input type="checkbox" id="b4_sweepOn" checked style="accent-color:var(--green);width:15px;height:15px;cursor:pointer;flex:0 0 auto;margin-top:2px">
@@ -3213,7 +3383,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
         <label>Max recovery steps<input type="number" id="b6_steps" value="5" min="1" max="9" step="1" title="Consecutive recovery losses before the run is abandoned and the ladder resets"></label>
         <label>Stake cap<input type="number" id="b6_maxstake" value="200" min="1" step="1" title="Martingale stake never exceeds this; the run resets to base stake instead"></label>
         <label>Take profit<input type="number" id="b6_tp" value="20" min="0" step="0.5" title="Stop the bot once run P/L reaches +this (0 = off)"></label>
-        <label>Stop loss<input type="number" id="b6_sl" value="50" min="0" step="0.5" title="Stop the bot once run P/L falls to −this (0 = off)"></label>
+        <label>Stop loss<input type="number" id="b6_sl" value="1000" min="0" step="0.5" title="Stop the bot once run P/L falls to −this (0 = off)"></label>
       </div>
       <div class="stats">
         <div class="stat"><div class="k">Trades</div><div class="v" id="b6_trades">0</div></div>
@@ -3251,7 +3421,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
         <label>Min hot share %<input type="number" id="b7_minpct" value="15" min="10" max="60" step="0.5" title="The LEADER of the window (top-ranked digit) must make up at least this share before a cycle is accepted — 10% is a completely flat market and 15% is the single-leg break-even strike rate for the ~6.66x payout. While 'Hunt one locked digit' is ticked this gate applies ONCE, to the entry that names the digit; after that the locked digit is bought every cycle whatever its share. Unticked, every cycle passes through it"></label>
         <label>Max hot share %<input type="number" id="b7_maxpct" value="22" min="16" max="60" step="0.5" title="Refuse the cycle when the leader is TOO hot. Measured over 10,000 real ticks: a hottest-of-50 digit repeats on the next tick only 9.3% of the time once its share reaches 22%, and 6.9% at 24% — an over-heated window is a streak running out, not a trend. Like the min, this gates the FIRST entry while the hunt is locked, and every cycle when it is not"></label>
         <label>Take profit<input type="number" id="b7_tp" value="5" min="0" step="0.5" title="Stop the bot once run P/L reaches +this (0 = off)"></label>
-        <label>Stop loss<input type="number" id="b7_sl" value="10" min="0" step="0.5" title="Stop the bot once run P/L falls to −this (0 = off)"></label>
+        <label>Stop loss<input type="number" id="b7_sl" value="1000" min="0" step="0.5" title="Stop the bot once run P/L falls to −this (0 = off)"></label>
       </div>
       <div class="stats">
         <div class="stat"><div class="k">Trades</div><div class="v" id="b7_trades">0</div></div>
@@ -3291,7 +3461,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
         <label>Martingale ×<input type="number" id="b3_mult" value="2" min="1" step="0.1" title="Stake multiplier applied after each loss (1 = flat stakes, no martingale)"></label>
         <label>Stake cap<input type="number" id="b3_maxstake" value="10" min="1" step="1" title="Martingale stops climbing here and resets to the base stake"></label>
         <label>Take profit<input type="number" id="b3_tp" value="5" min="0" step="0.5" title="Stop the bot once run P/L reaches +this (0 = off — runs until you stop it)"></label>
-        <label>Stop loss<input type="number" id="b3_sl" value="10" min="0" step="0.5" title="Stop the bot once run P/L falls to −this (0 = off)"></label>
+        <label>Stop loss<input type="number" id="b3_sl" value="1000" min="0" step="0.5" title="Stop the bot once run P/L falls to −this (0 = off)"></label>
       </div>
       <div class="stats">
         <div class="stat"><div class="k">Trades</div><div class="v" id="b3_trades">0</div></div>
@@ -3463,7 +3633,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
           <label>Under · main barrier<input type="number" id="b10_unmain" value="7" min="1" max="9" step="1" title="Main UNDER campaign: win when the closing digit is below this (digits 0-6 for the default 7)"></label>
           <label>Over · recovery barrier<input type="number" id="b10_ovrec" value="4" min="1" max="8" step="1" title="Recovery rung after a loss. Always forced HARDER than the main barrier (at least main + 1), so the payout climbs to cover the ladder — OVER 4 needs digits 5-9"></label>
           <label>Under · recovery barrier<input type="number" id="b10_unrec" value="6" min="1" max="8" step="1" title="Recovery rung after a loss. Always forced HARDER than the main barrier (at most main − 1), so the payout climbs — UNDER 6 needs digits 0-5"></label>
-          <label>Stop loss<input type="number" id="b10_sl" value="10" min="0" step="0.5" title="Announcement level only on this bot (0 = silent): when the session P/L falls to −this the AI says the amount once and the bot KEEPS TRADING with the ladder still climbing. It does not stop the bot — press STOP yourself to protect the balance"></label>
+          <label>Stop loss<input type="number" id="b10_sl" value="1000" min="0" step="0.5" title="Announcement level only on this bot (0 = silent): when the session P/L falls to −this the AI says the amount once and the bot KEEPS TRADING with the ladder still climbing. It does not stop the bot — press STOP yourself to protect the balance"></label>
           <label>Take profit<input type="number" id="b10_tp" value="5" min="0" step="0.5" title="One of the two limits that stop this bot (0 = off) — the other is the WINS-IN-A-ROW STOP panel on the bot desk. When the session P/L — every run since you pressed START, the Net P/L on this card — reaches +this, the bot stops for good with the green win popup and the amount spoken. Nothing resumes it automatically: a new run needs a fresh START press"></label>
         </div>
       </div>
@@ -3617,8 +3787,13 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
 <!-- ============ ROUND 161 · AUTOMATE — market type -> DEEP SCAN -> every signal the AI finds ============
      DEEP SCAN is read-only: it only reads the same tick streams the Signal Center reads (sigDigitsFor / digitHeatConsensus /
      digitSignalPlanFor) and paints the result cards; it never quotes, never buys, never starts a bot.
-     ROUND 162 · LOAD on a produced signal hands that exact signal to the Signal Center and runs its matching bot on
-     the market where the heat was measured (EVEN/ODD -> Bot 2, UNDER -> Bot 6, else -> Bot 1). -->
+     ROUND 162 · LOAD on a produced signal runs a bot on the market where the heat was measured.
+     ROUND 166 ("i want automate to use its inbuild bot and i want first bot settings to pop up like a custom bot before
+     i press deep scan and design the settings like custom bot"): AUTOMATE now has its OWN built-in bot (AutomateBot, id
+     "aub", card #card_aub inside #auBotModal). Coming onto this tab the first time opens the bot's settings popup, built
+     like the custom Bot 11 card (SETTINGS · AUTOMATE BOT blue block, amber RECOVERY row, green WINS-IN-A-ROW row, RUN
+     bar, stats, chart, journal). After that BOT SETTINGS reopens it. LOAD on a DEEP SCAN signal locks that signal into
+     the Automate Bot (auLoadSignal -> botAub.lockSignal + botAub.start) instead of routing through the Signal Center. -->
 <section class="tabpanel" id="tab_automate">
   <div class="wrap au-wrap">
     <div class="au-shell">
@@ -3627,7 +3802,6 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
         <div class="au-head">
           <span class="au-kicker">AUTOMATE</span>
           <h2 class="au-title">AI Deep Scan</h2>
-          <p class="au-sub">Pick the market type you want, press <b>DEEP SCAN</b>, and the AI reads the digit heat of every market of that type across the 1000 / 500 / 250 / 100 / 50-tick windows and lists every signal it finds. <b>LOAD</b> on a signal starts its bot on the market where the heat was measured — Even/Odd → Bot 2, Under → Bot 6, Over → Bot 1.</p>
         </div>
         <span class="au-badge" id="auBadge">STANDBY</span>
       </div>
@@ -3642,6 +3816,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
           </div>
         </div>
         <div class="au-go">
+          <button type="button" class="au-botset" id="auBotOpen" title="Open the Automate Bot's own settings — stake, duration, take profit, stop loss, recovery and wins-in-a-row"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg><span>BOT SETTINGS</span></button>
           <button type="button" class="au-scan" id="auScan" aria-busy="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1.1"/></svg><span id="auScanTxt">DEEP SCAN</span></button>
         </div>
       </div>
@@ -3650,7 +3825,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
         <div class="au-status" id="auStatus" role="status" aria-live="polite">Choose a market type, then press DEEP SCAN.</div>
         <div class="au-sum" id="auSum" hidden></div>
         <div class="au-grid" id="auGrid"></div>
-        <div class="au-empty" id="auEmpty"><b>No scan yet</b>Select a market type above and press DEEP SCAN — the AI will read every market of that type and show the signals it finds.</div>
+        <div class="au-empty" id="auEmpty"><b>No scan yet</b>Press DEEP SCAN.</div>
       </div>
     </div>
   </div>
@@ -3679,7 +3854,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
         <label>Max recovery steps<input type="number" id="b12_steps" value="4" min="1" max="9" step="1" title="Consecutive losses the ladder will follow before it gives up and returns to DIGITDIFF at base stake."></label>
         <label>Stake cap<input type="number" id="b12_maxstake" value="25" min="1" step="1" title="No ladder stake goes above this — the run is cut and it restarts at base stake."></label>
         <label>Take profit<input type="number" id="b12_tp" value="5" min="0" step="0.5" title="Stop the bot once the run P/L reaches +this (0 = off)."></label>
-        <label>Stop loss<input type="number" id="b12_sl" value="10" min="0" step="0.5" title="Stop the bot once the run P/L falls to −this (0 = off). It also refuses an entry whose next stake would breach it."></label>
+        <label>Stop loss<input type="number" id="b12_sl" value="1000" min="0" step="0.5" title="Stop the bot once the run P/L falls to −this (0 = off). It also refuses an entry whose next stake would breach it."></label>
       </div>
       <div class="stats">
         <div class="stat"><div class="k">Trades</div><div class="v" id="b12_trades">0</div></div>
@@ -3861,7 +4036,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
           <label>Heat digits (top N)<input type="number" id="b8_top" value="3" min="3" max="4" step="1" title="How many of the HIGHEST digits of the window must all be RED bars (≥11.5% of ticks) and all win the parity being bought, with no RED digit of the losing side's own among the leaders. 3 or 4 — the same rule as the AI Signal Center"></label>
           <label>Danger gate (σ)<input type="number" id="b8_sigma" value="1.5" min="0" max="3" step="0.25" title="The SECOND route in: how far above a coin flip the stronger parity must read before the AI will buy on coverage alone. Measured over 7,208 rolling 100-tick windows across 8 volatility markets: it was above break-even on only 41.4% of them and cleared 1.5σ on 13.6%. A clean RED-digit setup buys without it; 0 = this route off, the heat decides alone"></label>
           <label>Take profit<input type="number" id="b8_tp" value="5" min="0" step="0.5" title="Stop the bot once run P/L reaches +this (0 = off)"></label>
-          <label>Stop loss<input type="number" id="b8_sl" value="10" min="0" step="0.5" title="Stop the bot once run P/L falls to -this (0 = off)"></label>
+          <label>Stop loss<input type="number" id="b8_sl" value="1000" min="0" step="0.5" title="Stop the bot once run P/L falls to -this (0 = off)"></label>
         </div>
         <div class="stats">
           <div class="stat"><div class="k">Trades</div><div class="v" id="b8_trades">0</div></div>
@@ -3899,7 +4074,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
           <label>Heat digits (top N)<input type="number" id="b9_top" value="3" min="3" max="4" step="1" title="How many of the HIGHEST digits of the window must all be RED bars (≥11.5% of ticks) and all win the side the ladder is on, with no RED digit of the rival's own among the leaders — the same rule as the AI Signal Center. Digits 4 and 5 belong to BOTH sides here, so they never count against the loser"></label>
           <label>Require 100-tick edge<input type="checkbox" id="b9_gate" checked title="The SECOND route in: besides a clean RED-digit setup, the side is bought when it covers MORE of the last 100 ticks than its own break-even (64.94% at 1.54×). Measured: only ~19% of 100-tick windows do. A refusal only PAUSES the ladder — the side, step and stake are untouched. Untick it to trade every cycle, including sides below break-even"></label>
           <label>Take profit<input type="number" id="b9_tp" value="5" min="0" step="0.5" title="Stop the bot once run P/L reaches +this (0 = off)"></label>
-          <label>Stop loss<input type="number" id="b9_sl" value="10" min="0" step="0.5" title="Stop the bot once run P/L falls to -this (0 = off). With a martingale ladder this is the control that matters most"></label>
+          <label>Stop loss<input type="number" id="b9_sl" value="1000" min="0" step="0.5" title="Stop the bot once run P/L falls to -this (0 = off). With a martingale ladder this is the control that matters most"></label>
         </div>
         <div class="stats">
           <div class="stat"><div class="k">Trades</div><div class="v" id="b9_trades">0</div></div>
@@ -4110,7 +4285,7 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
         <label>Danger gate (σ)<input type="number" id="b5_sig" value="1.5" min="0" max="3" step="0.25" title="EVEN/ODD SECOND route in: how far above a coin flip the stronger parity must read before the AI buys on coverage alone. A clean RED-digit setup buys without it; 0 = this route off, the heat decides alone"></label>
         <label>RISE/FALL min conf (%)<input type="number" id="b5_rfmin" value="70" min="50" max="95" step="1" title="The RISE/FALL family's own gate: the 5-model ensemble must agree on the direction with at least this much confidence before it is allowed to lead a cycle. 1.80× payout ⇒ 55.6% is break-even, so anything near 50% is noise"></label>
         <label>Take profit<input type="number" id="b5_tp" value="5" min="0" step="0.5" title="Stop the bot once run P/L reaches +this (0 = off)"></label>
-        <label>Stop loss<input type="number" id="b5_sl" value="10" min="0" step="0.5" title="Stop the bot once run P/L falls to -this (0 = off)"></label>
+        <label>Stop loss<input type="number" id="b5_sl" value="1000" min="0" step="0.5" title="Stop the bot once run P/L falls to -this (0 = off)"></label>
       </div>
       <div class="stats">
         <div class="stat"><div class="k">Trades</div><div class="v" id="b5_trades">0</div></div>
@@ -4335,6 +4510,100 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
     </details>
     <div class="mfoot">
       <button class="btn btn-ghost" id="authClose">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ ROUND 166 · AUTOMATE BOT SETTINGS POPUP ============
+     The AUTOMATE tab's own built-in bot (AutomateBot, id "aub"). Designed like the custom Bot 11 card: blue glossy
+     SETTINGS block, amber RECOVERY row, green WINS-IN-A-ROW row, RUN bar, stats, chart and journal. It opens by itself
+     the first time the AUTOMATE tab is shown (before DEEP SCAN is pressed) and again from BOT SETTINGS on the tab. -->
+<div class="modal hidden" id="auBotModal" role="dialog" aria-modal="true" aria-label="Automate Bot settings">
+  <div class="au-mcard">
+    <div class="au-mhead">
+      <div class="au-mhead-txt">
+        <h2 class="au-mtitle">Automate Bot settings</h2>
+      </div>
+      <button type="button" class="au-mx" id="auBotClose" aria-label="Close bot settings" title="Close — your settings are already saved">×</button>
+    </div>
+    <div class="panel botcard blkstyle" id="card_aub">
+      <div class="runbar" id="aub_runbar"><span class="rdot"></span><span class="rstate" id="aub_state">Bot stopped</span><span class="rmeta" id="aub_runmeta"></span></div>
+      <div class="botrun">
+        <button class="btn btn-blue btn-big" id="aub_toggle" type="button">RUN</button>
+        <span class="sub" id="aub_sub">No signal loaded yet — press DEEP SCAN, then LOAD.</span>
+      </div>
+      <div id="aub_sect" style="margin:12px 0 0;padding:14px;background:var(--panel2);border:1px solid var(--line2);border-radius:12px">
+        <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:2px">
+          <span style="font-size:12.5px;font-weight:800;letter-spacing:.06em">SETTINGS · AUTOMATE BOT</span>
+          <span style="color:var(--dim);font-size:10.5px;letter-spacing:.04em"></span>
+        </div>
+        <div class="cfg" style="margin:10px 0 0;padding:0;background:transparent;border-top:0">
+          <label>Stake<input type="number" id="aub_stake" value="0.35" min="0.35" max="100000" step="0.05" title="Base stake per contract — the same base Bot 11 starts from"></label>
+          <label>Duration (ticks)<input type="number" id="aub_dur" value="1" min="1" max="10" step="1" title="Contract length in ticks"></label>
+          <label>Window (ticks)<input type="number" id="aub_win" value="100" min="30" max="500" step="10" title="How many recent ticks the recovery read (and its EV line) is taken from"></label>
+          <label>Take profit<input type="number" id="aub_tp" value="5" min="0" step="0.5" title="Stop the bot once run P/L reaches +this (0 = off)"></label>
+          <label>Stop loss<input type="number" id="aub_sl" value="1000" min="0" step="0.5" title="Stop the bot once run P/L falls to −this (0 = off)"></label>
+        </div>
+        <div id="aub_recPanel" style="margin:12px 0 0;padding:12px 14px;background:transparent;border:1px solid var(--line2);border-left:3px solid var(--amber);border-radius:10px">
+          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+            <label style="display:flex;align-items:center;gap:9px;cursor:pointer;min-width:206px;margin:0">
+              <input type="checkbox" id="aub_recOn" checked style="accent-color:var(--amber);width:16px;height:16px;cursor:pointer;flex:none" title="On: after a loss the next contract is the recovery type you choose below, at the stepped stake, until a win lands and the loaded signal takes over again at base. Off: flat stakes, no recovery contract.">
+              <span>
+                <span style="display:block;font-size:12.5px;font-weight:800;letter-spacing:.05em">RECOVERY · AUTOMATE BOT</span>
+              </span>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;margin:0;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--dim)">Recovery type
+              <select id="aub_recType" style="min-width:158px;height:34px;font-size:12px" title="The contract every recovery leg is bought on, on the market the loaded signal runs. SAME AS THE TRADE just steps the loaded signal; EVEN/ODD buy the parity contract; OVER/UNDER buy a digit contract at the digit prediction beside this; RISE/FALL buy CALL/PUT."><option value="SAME">Same as the trade</option><option value="EVEN">EVEN</option><option value="ODD">ODD</option><option value="OVER">OVER</option><option value="UNDER">UNDER</option><option value="RISE">RISE</option><option value="FALL">FALL</option></select>
+            </label>
+            <label id="aub_recDigitWrap" style="display:none;flex-direction:column;gap:3px;margin:0;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--dim)">Digit prediction
+              <select id="aub_recDigit" style="min-width:88px;height:34px;font-size:12px;text-align:center" title="The digit the recovery buys on. OVER n wins when the exit tick's last digit is above n; UNDER n wins when it is below n. OVER 9 and UNDER 0 can never win, so they are not offered."><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option></select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;margin:0;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--dim)">Martingale ×
+              <input type="number" id="aub_mult" value="2.10" min="1" max="3" step="0.05" style="width:80px;height:34px;text-align:center;font-size:15px;font-weight:800" title="Stake multiplier after each consecutive loss. 1.00 is the same as switching recovery off.">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:3px;margin:0;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--dim)">Max recovery steps
+              <input type="number" id="aub_steps" value="0" min="0" max="50" step="1" style="width:80px;height:34px;text-align:center;font-size:15px;font-weight:800" title="0 = NO LIMIT — the ladder runs as deep as it goes. Any number here cuts a losing run back to the loaded signal at base stake after that many consecutive losses.">
+            </label>
+            <span id="aub_recState" style="font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--dim);border:1px solid var(--line2);border-radius:20px;padding:4px 10px;white-space:nowrap">RECOVERY ON</span>
+          </div>
+          <div id="aub_recNote" style="margin-top:10px;color:var(--muted);font-size:11.5px;line-height:1.55"></div>
+        </div>
+        <div id="aub_wsPanel" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0 0;padding:12px 14px;background:transparent;border:1px solid var(--line2);border-left:3px solid var(--green);border-radius:10px">
+          <label style="display:flex;align-items:center;gap:9px;cursor:pointer;min-width:206px;margin:0">
+            <input type="checkbox" id="aub_wsOn" style="accent-color:var(--green);width:16px;height:16px;cursor:pointer;flex:none" title="Give the Automate Bot its own wins-in-a-row stop instead of following the desk setting. Untick to follow the desk.">
+            <span>
+              <span style="display:block;font-size:12.5px;font-weight:800;letter-spacing:.05em">WINS-IN-A-ROW · AUTOMATE BOT</span>
+            </span>
+          </label>
+          <div style="display:flex;align-items:center;gap:8px">
+            <button class="btn btn-ghost" id="aub_wsMinus" type="button" style="width:32px;height:34px;padding:0;font-size:16px;font-weight:800" title="One win fewer" disabled>−</button>
+            <input type="number" id="aub_ws" value="3" min="0" max="20" step="1" style="width:64px;height:34px;text-align:center;font-size:17px;font-weight:800" title="The Automate Bot's own consecutive-wins stop (0 = off). Used only when the box is ticked." disabled>
+            <button class="btn btn-ghost" id="aub_wsPlus" type="button" style="width:32px;height:34px;padding:0;font-size:16px;font-weight:800" title="One win more" disabled>+</button>
+            <span id="aub_wsState" style="font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--dim);border:1px solid var(--line2);border-radius:20px;padding:4px 10px;white-space:nowrap">DESK · 3</span>
+          </div>
+          <div id="aub_wsNote" style="flex:1;min-width:220px;color:var(--muted);font-size:11.5px;line-height:1.5">Following the desk WINS-IN-A-ROW stop. Tick the box to give the Automate Bot its own number — it banks the run and stops after that many wins in a row, but only while the run is in profit.</div>
+        </div>
+      </div>
+      <div class="b11bar">
+        <button class="btn" id="auBotGo" type="button" title="Saves the settings (they are already saved as you type), closes this popup and returns you to the AUTOMATE desk so you can press DEEP SCAN">SAVE &amp; CONTINUE → DEEP SCAN</button>
+        <span class="sub" id="aub_createSub">Settings save as you type — every change here is kept for this browser.</span>
+      </div>
+      <div class="b11run" id="aub_run">No signal loaded yet.</div>
+      <div id="aub_anchor"></div>
+      <div class="stats">
+        <div class="stat"><div class="k">Trades</div><div class="v" id="aub_trades">0</div></div>
+        <div class="stat"><div class="k">Wins</div><div class="v" id="aub_wins">0</div></div>
+        <div class="stat"><div class="k">Losses</div><div class="v" id="aub_losses">0</div></div>
+        <div class="stat"><div class="k">Win rate</div><div class="v" id="aub_wr">—</div></div>
+        <div class="stat"><div class="k">Net P/L</div><div class="v" id="aub_pl">0.00</div></div>
+        <div class="stat"><div class="k">Next stake</div><div class="v" id="aub_next">0.35</div></div>
+        <div class="stat"><div class="k">Total stake</div><div class="v" id="aub_staked">0.00</div></div>
+        <div class="stat"><div class="k">ROI</div><div class="v" id="aub_roi">—</div></div>
+      </div>
+      <div class="chips" id="aub_chips"></div>
+      <div class="chartwrap"><span class="chartlbl">RUN P/L</span><canvas class="botchart" id="aub_chart"></canvas></div>
+      <div class="scrollx"><table class="tbl"><thead><tr><th>Time</th><th>Type</th><th>Buy price</th><th>Payout</th><th>Result</th><th>Exit</th><th>P/L</th></tr></thead><tbody id="aub_recent"></tbody></table></div>
+      <div class="note" id="aub_expo"></div>
     </div>
   </div>
 </div>
@@ -6211,9 +6480,11 @@ async function setSigScanAll(on){
    (sigDigitsFor -> digitHeatConsensus -> digitSignalPlanFor) and paints one card per market of the chosen type.
    It never quotes, never buys, never starts a bot and never changes the current market — the feeds it opens are the
    shared sweep feeds, closed again the moment the tab is left (syncReleaseFeeds keeps bot4/bot5's own feeds).
-   Round 162: the LOAD button on a produced signal card is wired to auLoadSignal(), which lives AFTER this block
-   (next to the signal rendering) and simply calls fireSignal() + runSignalBot(), the Signal Center's RUN BOT flow. */
-const au = { type: "all", on: false, rows: [], at: 0, read: 0, targets: 0, done: false, partial: false, timer: null };
+   Round 162: the LOAD button on a produced signal card is wired to auLoadSignal().
+   Round 166: AUTOMATE has its OWN built-in bot — AutomateBot (botAub, id "aub", card #card_aub inside #auBotModal).
+   auShow() opens the bot's settings popup the first time the tab is shown (before DEEP SCAN is pressed); auLoadSignal()
+   locks the scanned signal into that bot and starts it. The DEEP SCAN engine itself stays read-only. */
+const au = { type: "all", on: false, rows: [], at: 0, read: 0, targets: 0, done: false, partial: false, timer: null, botSeen: false };
 const AU_TYPES = { all: "all markets", s: "1-second indices", p: "plain indices", cur: "the current market" };
 function auAllSyms(){
   const sel = $("#symbolSelect");
@@ -6349,23 +6620,22 @@ function auRender(){
     const live = api.connected && state.symbolsLoaded;
     if (au.on){
       status.textContent = "AI is analyzing " + au.targets + " " + (au.targets === 1 ? "market" : "markets") + " (" + typeLab +
-        ") · digit heat across the 1000/500/250/100/50-tick windows · " + (au.read || 0) + " of " + au.targets + " read…";
+        ") · " + (au.read || 0) + " of " + au.targets + " read…";
     } else if (!rows.length){
       const n = auTargets().length;
       status.textContent = n
-        ? "Market type: " + typeLab + " · " + n + (n === 1 ? " market" : " markets") + " ready — press DEEP SCAN to let the AI read " + (n === 1 ? "it" : "them") + "."
-        : "Waiting for the market list — sign in so Deriv sends the live markets, then press DEEP SCAN.";
+        ? typeLab + " · " + n + (n === 1 ? " market" : " markets") + " ready — press DEEP SCAN."
+        : "Waiting for the market list — sign in, then press DEEP SCAN.";
     } else if (!ok.length){
-      const lacks = total === 1 ? "This market has not got enough ticks yet (30+ needed)"
+      const lacks = total === 1 ? "Not enough ticks yet (30+ needed)"
         : "None of the " + total + " markets has enough ticks yet (30+ needed)";
       status.textContent = lacks + " — press DEEP SCAN again " + (live ? "in a moment." : "once the live ticks fill.");
     } else {
       const when = au.at ? new Date(au.at).toLocaleTimeString() : "";
-      status.textContent = (when ? when + " · " : "") + ok.length + " of " + total + " " + (total === 1 ? "market" : "markets") +
-        " analyzed (" + typeLab + ") · " + (found.length
-          ? found.length + (found.length === 1 ? " of them holds" : " of them hold") + " a signal"
-          : "no market holds a signal right now") +
-        (au.partial ? " · partial read — press DEEP SCAN again to refresh" : "");
+      status.textContent = (when ? when + " · " : "") + ok.length + " of " + total + " analyzed (" + typeLab + ") · " + (found.length
+          ? found.length + (found.length === 1 ? " signal" : " signals")
+          : "no signal") +
+        (au.partial ? " · partial — press DEEP SCAN again" : "");
     }
   }
 }
@@ -6408,10 +6678,13 @@ function auPickType(t){
 function auShow(){
   if (sigScan.on && api.connected && state.symbolsLoaded) sweepSync();
   auSyncTypes(); auRender();
+  if (!au.botSeen) openAuBotPop();
 }
 function auHide(){
   if (au.timer){ clearTimeout(au.timer); au.timer = null; }
   if (au.on){ au.on = false; au.partial = true; auPaintBtn(); }
+  const m = $("#auBotModal");
+  if (m && !m.classList.contains("hidden")) m.classList.add("hidden");
   if (!(sigScan.on && tabShownName() === "signals")) syncReleaseFeeds();
 }
 function auInit(){
@@ -6420,41 +6693,48 @@ function auInit(){
   scan.addEventListener("click", auDeepScan);
   const grid = $("#auGrid");
   if (grid) grid.addEventListener("click", e => { const b = e.target.closest("[data-au-load]"); if (b && !b.disabled) auLoadSignal(b.dataset.auLoad, b); });
+  const open = $("#auBotOpen"); if (open) open.addEventListener("click", openAuBotPop);
   auSyncTypes(); auRender();
 }
 
 /* ---------- signal rendering ---------- */
-/* ---------- ROUND 162 · AUTOMATE LOAD — hand a produced signal to its bot ----------
-   DEEP SCAN stays read-only; only this handler acts, and it acts exactly like the Signal Center's RUN BOT:
-   fireSignal() puts the AUTOMATE signal (same plan, same market where the heat was measured) on the Signal
-   Center card + history, then runSignalBot() starts the matching bot — EVEN/ODD -> Bot 2, UNDER -> Bot 6,
-   else -> Bot 1. Without a Trade-scoped token runSignalBot() asks to authorize and the signal waits, pending,
-   on the Signal Center card for RUN BOT. Pressing LOAD again on the same pending signal reuses it. */
+/* ---------- ROUND 162 · AUTOMATE LOAD — hand a produced signal to the AUTOMATE bot ----------
+   DEEP SCAN stays read-only; only this handler acts. Round 166: the signal is handed to AUTOMATE's OWN built-in
+   bot — AutomateBot (botAub) — instead of the Signal Center: the matching bot is stopped, the header market is
+   switched to the market where the heat was measured (if needed), the signal is locked into botAub.lockSignal()
+   and botAub.start() begins buying it. Without a Trade-scoped token it asks to authorize and starts nothing. */
 let auLoadBusy = false;
 function auLoadIcon(){ return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4 17.5v1.5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-1.5"/></svg>'; }
-function auBotName(plan){
-  const isEO = plan.type === "DIGITEVEN" || plan.type === "DIGITODD";
-  const isUnder = plan.type === "DIGITUNDER";
-  return isEO ? "Bot 2 · Signal Even/Odd" : isUnder ? "Bot 6 · Under7→Under6" : "Bot 1 · Over3→Under6";
-}
+function auBotName(plan){ return "Automate Bot" + (plan && plan.label ? " · " + plan.label : ""); }
 async function auLoadSignal(sym, btn){
   if (auLoadBusy || au.on) return;
   const row = (au.rows || []).find(r => r.sym === sym && r.plan);
   if (!row) return;
+  if (!canTrade()){ toast("Authorize with a Trade-scoped token first", "warn"); openAuth(); return; }
   auLoadBusy = true;
   const lbl = btn ? btn.querySelector("span") : null;
   if (btn) btn.disabled = true;
   if (lbl) lbl.textContent = "LOADING\u2026";
   try {
-    let s = signal.active;
-    if (s && s.state === "pending" && s.sym === row.sym && s.type === row.plan.type){
-      s.conf = row.plan.conf; s.plan = row.plan; s.label = row.plan.label;
-      renderSignalHistory(); renderSignalCard();
-    } else {
-      if (s && s.state === "pending") expireSignal("skipped");
-      s = fireSignal(row.plan, row.sym);
+    stopAllBots("automate run — handing over to " + botAub.name);
+    const t0 = Date.now();
+    while (anyBotBusy() && Date.now() - t0 < 12000) await sleep(400);
+    const target = row.sym || state.symbol;
+    if (target !== state.symbol){
+      await changeSymbol(target);
+      toast("Signal market → " + target + " · the digit heat was measured there", "info", 7000);
     }
-    await runSignalBot(s);
+    botAub.lockSignal(target, row.plan);
+    renderBot(botAub);
+    await botAub.start({ skipConfirm: true, noVirtual: true });
+    if (!botAub.running){
+      toast("Automate Bot did not start — re-authorize with a Trade-scoped token and try again", "warn", 8000);
+      return;
+    }
+    renderBots();
+    const c = botAub.cfg();
+    toast("Automate Bot now running on " + target + " (" + row.plan.label + ") · base stake " + fmt(c.stake) +
+      (c.recOn && c.mult > 1 ? " ×" + fmt(c.mult) + " martingale on losses" : " · flat stakes"), "success", 9000);
   } catch(e){
     toast("Load failed: " + (e && e.message ? e.message : e), "error");
   } finally {
@@ -8940,6 +9220,7 @@ const CFG_IDS = ["b1_stake","b1_dur","b1_mult","b1_steps","b1_maxstake","b1_tp",
      only when the list actually contains it. b11_recType and b11_recDigit have fixed option lists, so they ride
      the blob. */
   "b11_trade","b11_win","b11_minconf","b11_barrier","b11_dur","b11_stake","b11_mult","b11_steps","b11_tp","b11_sl","b11_followvol","b11_wsOn","b11_ws","b11_recOn","b11_recType","b11_recDigit",
+  "aub_stake","aub_dur","aub_win","aub_tp","aub_sl","aub_mult","aub_steps","aub_recOn","aub_recType","aub_recDigit","aub_wsOn","aub_ws",
   "b12_stake","b12_dur","b12_win","b12_rec","b12_mult","b12_steps","b12_maxstake","b12_tp","b12_sl",
   "sig_stake","sig_min","sig_max","sig_sens","sig_sound","sig_scanall",
   "fastExec","preQuote","virtCount","winStreak","cashSound","aiVoice"];
@@ -9016,6 +9297,18 @@ function loadSettings(){
         "IF streak <= -3 THEN DIGIT OVER 5";
     }
     store.set("dt_b4rules_mig", "1");
+    saveSettings();
+  }
+  /* one-time migration: every bot shipped with stop loss 10 (Bot 6: 50); the user's rule of 31 Dec 2026 is 1000
+     on all bots. A saved old default is raised once — a hand-set value (incl. 0 = off) is left alone. */
+  if (!store.get("dt_sl1000_mig")){
+    CFG_IDS.forEach(id => {
+      if (!/_sl$/.test(id)) return;
+      const el = $("#" + id); if (!el) return;
+      const v = +el.value;
+      if (v === 10 || (id === "b6_sl" && v === 50)) el.value = "1000";
+    });
+    store.set("dt_sl1000_mig", "1");
     saveSettings();
   }
 }
@@ -9446,7 +9739,7 @@ function buildEntryRows(){
   BOTS.forEach(b => {
     const card = $("#card_" + b.id); if (!card) return;
     if (document.getElementById("entry_" + b.id)) return;
-    const anchor = card.querySelector(".cfg") || card.querySelector(".botrun");
+    const anchor = (b.id === "aub" && card.querySelector("#aub_wsPanel")) || card.querySelector(".cfg") || card.querySelector(".botrun");
     if (anchor) anchor.insertAdjacentHTML("afterend", entryRowHtml(b.id));
     else card.insertAdjacentHTML("beforeend", entryRowHtml(b.id));
   });
@@ -12665,6 +12958,336 @@ class CustomRunBot extends BaseBot {
   }
 }
 const B11_LAB_TXT = { eo: "Even/Odd", rf: "Rise/Fall", ou: "Over/Under", md: "Matches/Differs" };
+/* ================= ROUND 166 · AUTOMATE BOT — the AUTOMATE tab's own built-in bot =================
+   User: "i want automate to use its inbuild bot and i want first bot settings to pop up like a custom bot before
+   i press deep scan and design the settings like custom bot". AutomateBot (botAub, id "aub", card #card_aub in
+   #auBotModal) buys the signal a DEEP SCAN LOAD locked in (lockSignal / lock), at the stake, duration and limits
+   set on its own card. Unlike Bot 11 there is no trade/contract picker: the contract IS the loaded signal. The
+   recovery gear (type, digit, martingale, step limit) is the same b11RecOf() ladder Bot 11 uses, and the RUN bar,
+   stats, chart and journal come from the shared BaseBot/buildRunPanels/renderDbot code. */
+function cfgAub(){
+  return {
+    win: clampInt(($("#aub_win") || {}).value, 30, 500, 100),
+    dur: clampInt(($("#aub_dur") || {}).value, 1, 10, 1),
+    stake: clampFloat(($("#aub_stake") || {}).value, 0.35, 100000, 0.35),
+    mult: clampFloat(($("#aub_mult") || {}).value, 1, 3, 2.1),
+    recOn: !!($("#aub_recOn") || {}).checked,
+    steps: clampInt(($("#aub_steps") || {}).value, 0, 50, 0),
+    recType: b11RecType({ recType: ($("#aub_recType") || {}).value }),
+    recDigit: clampInt(($("#aub_recDigit") || {}).value, 0, 9, 5),
+    tp: Math.max(0, +($("#aub_tp") || {}).value || 0),
+    sl: Math.max(0, +($("#aub_sl") || {}).value || 0),
+    wsOn: !!($("#aub_wsOn") || {}).checked,
+    ws: clampInt(($("#aub_ws") || {}).value, 0, 20, 3)
+  };
+}
+class AutomateBot extends BaseBot {
+  constructor(){
+    super("aub", "Automate Bot · Deep Scan", "AUTOMATE · Deep Scan Bot");
+    this.lock = null; this.lossStreak = 0; this.runLossAmt = 0; this.lastRecSig = ""; this.recKey = ""; this.lastWhy = "";
+  }
+  cfg(){ return cfgAub(); }
+  lockSignal(sym, plan){
+    if (!plan) return;
+    this.lock = { sym: sym || state.symbol, type: plan.type, barrier: plan.barrier == null ? null : plan.barrier,
+      label: plan.label || plan.type, conf: plan.conf || 0 };
+  }
+  lockLive(){ return !!(this.lock && this.lock.sym === state.symbol); }
+  streakTarget(){ const c = this.cfg(); return c.wsOn ? clampInt(c.ws, 0, 20, 0) : winStreakStop(); }
+  stakeRaw(c){ return c.recOn && c.mult > 1 ? round2(c.stake * Math.pow(c.mult, this.lossStreak)) : round2(c.stake); }
+  nextStake(c){ return this.stakeRaw(c); }
+  holdMs(){ return BOT_HOLD_MS; }
+  runGapMs(){ return B11_RUN_GAP_MS; }
+  runGapFrom(){ return this.lastRunAt || this.lastBuyAt || 0; }
+  onStart(){ this.lossStreak = 0; this.runLossAmt = 0; this.lastRecSig = ""; this.recKey = ""; this.lastWhy = ""; }
+  startedTxt(){
+    const c = this.cfg(), L = this.lock;
+    return "Automate Bot started on " + state.symbol + " · " + (L
+      ? L.label + " (scanned signal" + (L.conf ? " · " + L.conf + "% confidence" : "") + ") · stake " + fmt(this.nextStake(c))
+      : "no signal loaded");
+  }
+  planNext(){
+    if (!this.running || !this.lock) return null;
+    const c = this.cfg(), L = this.lock;
+    if (L.sym !== state.symbol){
+      if (this.lastWhy !== "sym"){
+        this.lastWhy = "sym";
+        this.sys("Holding — the loaded signal was measured on " + L.sym + " but the header market is " + state.symbol + " · press DEEP SCAN and LOAD a signal on this market");
+        renderBot(this);
+      }
+      return null;
+    }
+    this.lastWhy = "";
+    /* changing the recovery type/digit mid-ladder changes what a rung buys — the ladder starts again at base */
+    const rk = (c.recOn ? "1" : "0") + "|" + c.recType + "|" + c.recDigit;
+    if (this.lossStreak > 0 && this.recKey && this.recKey !== rk){
+      this.sys("Recovery shape changed — ladder reset to base " + fmt(c.stake));
+      this.lossStreak = 0; this.runLossAmt = 0; this.lastRecSig = "";
+    }
+    this.recKey = rk;
+    if (c.recOn && c.steps > 0 && this.lossStreak > c.steps){
+      this.sys("Recovery reached its " + c.steps + " step limit (−" + fmt(this.runLossAmt) + ") — back to base " + fmt(c.stake) + " and the ladder starts again");
+      this.lossStreak = 0; this.runLossAmt = 0; this.lastRecSig = "";
+    }
+    const rec = b11RecOf(c, this.lossStreak);
+    if (rec){
+      const sig = rec.sym + "|" + rec.type + "|" + rec.barrier;
+      if (this.lastRecSig !== sig){
+        this.lastRecSig = sig;
+        this.sys("Recovery leg " + this.lossStreak + " — " + rec.lab + " on " + rec.sym + " at " + fmt(this.stakeRaw(c)) + " (run debt −" + fmt(this.runLossAmt) + ")");
+      }
+      return { type: rec.type, barrier: rec.barrier, symbol: rec.sym, stake: this.stakeRaw(c), duration: c.dur, source: this.source };
+    }
+    this.lastRecSig = "";
+    return { type: L.type, barrier: L.barrier, stake: this.stakeRaw(c), duration: c.dur, source: this.source };
+  }
+  onSettled(res){
+    if (res.won){
+      if (this.lossStreak) this.sys("Ladder closed at step " + this.lossStreak + " — back to base stake");
+      this.lossStreak = 0; this.runLossAmt = 0; this.lastRecSig = "";
+    } else {
+      this.lossStreak++;
+      this.runLossAmt = round2(this.runLossAmt + Math.abs(res.profit));
+    }
+  }
+  onStop(){
+    const step = this.lossStreak, debt = this.runLossAmt;
+    this.lossStreak = 0; this.runLossAmt = 0; this.lastRecSig = ""; this.lastWhy = "";
+    if (!step && !debt) return;
+    this.sys("Ladder cleared with the stop (was step " + step + ", run debt −" + fmt(debt) + ") — the next RUN starts at base stake");
+  }
+  recoveryNote(){
+    const c = this.cfg();
+    if (!this.lossStreak || !c.recOn) return "";
+    const rec = b11RecOf(c, this.lossStreak);
+    return "recovery step " + this.lossStreak + " — next " + (rec ? rec.lab : (this.lock ? this.lock.label : "signal")) + " at " + fmt(this.nextStake(c));
+  }
+  preview(){
+    const c = this.cfg(), L = this.lock;
+    if (!L) return { label: "NO SIGNAL LOADED", cls: "mode-wait", stake: c.stake };
+    if (L.sym !== state.symbol) return { label: "WAITING · SIGNAL MARKET", cls: "mode-wait", stake: c.stake };
+    const rec = b11RecOf(c, this.lossStreak);
+    if (rec) return { label: "RECOVERY STEP " + this.lossStreak + " · " + rec.lab, cls: "mode-rec", stake: this.stakeRaw(c) };
+    const stepping = c.recOn && this.lossStreak > 0;
+    return { label: (stepping ? "RECOVERY STEP " + this.lossStreak + " · " : "TRADE · ") + L.label,
+      cls: stepping ? "mode-rec" : "mode-main", stake: this.stakeRaw(c) };
+  }
+  subText(){
+    const c = this.cfg(), L = this.lock;
+    if (!L) return "No signal loaded yet — press DEEP SCAN, then LOAD.";
+    if (L.sym !== state.symbol) return "The loaded signal (" + L.label + ") was measured on " + L.sym + " — now the header market is " + state.symbol + ". Press DEEP SCAN and LOAD a signal on this market.";
+    const rec = b11RecOf(c, this.lossStreak);
+    if (rec) return "Recovering step " + this.lossStreak + " with " + rec.lab + " on " + rec.sym + " at " + fmt(this.stakeRaw(c)) +
+      " · run debt −" + fmt(this.runLossAmt) + " — a win drops back to " + L.label + " at base " + fmt(c.stake);
+    return "Buys " + L.label + " (" + L.type + (L.barrier != null ? " " + L.barrier : "") + ") on " + state.symbol +
+      (L.conf ? " · signal confidence " + L.conf + "%" : "") + " · next stake " + fmt(this.nextStake(c)) +
+      (c.recOn && this.lossStreak ? " · ladder step " + this.lossStreak + (c.steps > 0 ? "/" + c.steps : "") +
+        " (−" + fmt(this.runLossAmt) + ") next on " + b11RecLadderTxt(c) : "");
+  }
+  describe(){
+    const c = this.cfg(), cur = (state.account && state.account.currency) || "USD", L = this.lock;
+    const rungs = c.recOn ? (c.steps > 0 ? Math.min(c.steps, 40) : 12) : 1;
+    let s = c.stake, total = 0, deep = c.stake;
+    for (let i = 0; i < rungs; i++){ total += s; deep = s; s = round2(s * (c.recOn ? c.mult : 1)); }
+    return "<div class='note' style='margin:0'><b>Contract:</b> " +
+      (L ? "<b>" + L.label + "</b> (" + L.type + (L.barrier != null ? " " + L.barrier : "") + ") on " + L.sym +
+        (L.sym === state.symbol ? "" : " — the header market is now " + state.symbol + ", so nothing is bought until a signal is LOADed there")
+        : "no AUTOMATE signal loaded yet — press DEEP SCAN, then LOAD on a signal card") +
+      "<br><b>Play:</b> one contract every ~0.5 second decision at " + fmt(c.stake) + " " + cur + ", " + c.dur +
+      " tick" + (c.dur > 1 ? "s" : "") + ". " + (c.recOn && c.mult > 1
+        ? "<b>Recovery is ON and there is NO stake cap</b>: a loss multiplies the stake ×" + fmt(c.mult) + " and the ladder keeps stepping" +
+          (c.steps > 0 ? " up to your " + c.steps + "-step limit, then it starts again at base"
+            : " with no step limit either — it only ends when a win lands, TP/SL fires, or you press STOP") +
+          ". A win drops it back to base. <b>What each rung buys:</b> " + b11RecLadderTxt(c) + ". "
+        : "<b>Recovery is OFF</b> — every contract goes out at the base stake " + fmt(c.stake) + " and a loss is never chased. ") +
+      "Over the " + rungs + " rung" + (rungs === 1 ? "" : "s") + " above that is ≈ " + fmt(round2(total)) + " " + cur +
+      " staked in all, deepest single contract " + fmt(round2(deep)) + " " + cur +
+      (c.recOn && c.steps === 0 ? " — with no cap and no step limit it goes deeper still if the losses keep coming." : ".") +
+      "<br><b>Limits:</b> " + limitsText(c, this.stopKinds()) +
+      "<div class='warnstrip' style='margin:10px 0 0'> This places <b>real trades</b> on account <b>" +
+      ((state.account && state.account.loginid) || "—") + "</b> (" + (state.account && state.account.isVirtual ? "DEMO" : "LIVE") + ").</div></div>";
+  }
+}
+const botAub = new AutomateBot();
+/* ---- the AUTOMATE BOT strip painters + modal glue (same shapes as b11WsPaint / b11RecPaint, aub_* ids) ---- */
+function aubWsPaint(){
+  const on = $("#aub_wsOn"), num = $("#aub_ws"), badge = $("#aub_wsState"), note = $("#aub_wsNote"),
+    minus = $("#aub_wsMinus"), plus = $("#aub_wsPlus");
+  if (!on || !badge) return;
+  const own = !!on.checked;
+  const n = clampInt(num ? num.value : 3, 0, 20, 3);
+  const desk = winStreakStop();
+  if (num) num.disabled = !own;
+  if (minus) minus.disabled = !own;
+  if (plus) plus.disabled = !own;
+  const active = own ? n : desk;
+  badge.textContent = own ? (n > 0 ? "OWN · BANKS AT " + n : "OWN · OFF") : (desk > 0 ? "DESK · " + desk : "DESK · OFF");
+  badge.style.color = active > 0 ? "var(--green)" : "var(--dim)";
+  badge.style.borderColor = active > 0 ? "var(--green)" : "var(--line2)";
+  if (note) note.innerHTML = own
+    ? (n > 0
+        ? "The Automate Bot uses <b>its own</b> target: it banks the run and stops after <b>" + n + "</b> win" + (n === 1 ? "" : "s") + " in a row — but only while the run is in profit. The desk setting above is ignored for this bot."
+        : "The Automate Bot's own wins-in-a-row stop is <b>off</b> (0) — it will not stop on a winning streak, only on take profit, stop loss or a manual STOP.")
+    : (desk > 0
+        ? "Following the desk WINS-IN-A-ROW stop above (<b>" + desk + "</b>). Tick the box to give the Automate Bot its own number instead."
+        : "Following the desk WINS-IN-A-ROW stop above, which is currently <b>off</b>. Tick the box to give the Automate Bot its own number instead.");
+}
+function aubRecDigitFill(type){
+  const sel = $("#aub_recDigit"); if (!sel) return 5;
+  const bounds = b11RecDigitBounds(type);
+  if (sel._type !== type){
+    /* first fill keeps the value loadSettings() restored from the static 0-9 list; later rebuilds clamp it */
+    const prev = sel._type ? sel.value : (sel.value || "5");
+    sel._type = type;
+    let html = "";
+    for (let d = bounds[0]; d <= bounds[1]; d++) html += '<option value="' + d + '">' + d + "</option>";
+    sel.innerHTML = html;
+    sel.value = String(clampInt(prev, bounds[0], bounds[1], 5));
+  }
+  const d = clampInt(sel.value, bounds[0], bounds[1], 5);
+  sel.value = String(d);
+  return d;
+}
+function aubRecPaint(b){
+  const on = $("#aub_recOn"), typeSel = $("#aub_recType"), wrap = $("#aub_recDigitWrap"), digitSel = $("#aub_recDigit"),
+    mult = $("#aub_mult"), stepsEl = $("#aub_steps"), badge = $("#aub_recState"), note = $("#aub_recNote");
+  if (!on || !badge) return;
+  const rec = !!on.checked;
+  const type = b11RecType({ recType: typeSel ? typeSel.value : "SAME" });
+  const digit = aubRecDigitFill(type);
+  const ou = type === "OVER" || type === "UNDER";
+  if (wrap) wrap.style.display = rec && ou ? "flex" : "none";
+  [typeSel, digitSel, mult, stepsEl].forEach(el => { if (el) el.disabled = !rec; });
+  const m = clampFloat(mult ? mult.value : 2.1, 1, 3, 2.1);
+  const n = clampInt(stepsEl ? stepsEl.value : 0, 0, 50, 0);
+  const base = clampFloat(($("#aub_stake") || {}).value, 0.35, 100000, 0.35);
+  const sym = state.symbol || "the header market";
+  const leg = b11RecLegTxt(type, digit);
+  badge.textContent = !rec ? "FLAT STAKES" : "×" + fmt(m) + " · " + leg + " · " + (n > 0 ? "MAX " + n : "NO LIMIT");
+  badge.style.color = rec ? "var(--amber)" : "var(--dim)";
+  badge.style.borderColor = rec ? "var(--amber)" : "var(--line2)";
+  if (!note) return;
+  if (!rec){
+    note.innerHTML = "Recovery is <b>off</b> — every contract goes out at the base stake <b>" + fmt(base) +
+      "</b> and a loss is never chased. Tick the box to choose the recovery type that buys back a loss.";
+    return;
+  }
+  const stakes = [];
+  for (let i = 0; i < 6; i++) stakes.push(fmt(round2(base * Math.pow(m, i))));
+  const limits = (n > 0 ? "cut back to base after your <b>" + n + "-step</b> limit" : "<b style='color:var(--amber)'>no step limit</b> — the run ends on a win, TP/SL or STOP") +
+    ", and no stake cap";
+  const now = (b && b.lossStreak ? " <b>Right now:</b> step " + b.lossStreak + ", run debt −" + fmt(b.runLossAmt) + ", next leg <b>" +
+    (b11RecOf(b.cfg(), b.lossStreak) || { lab: "the loaded signal" }).lab + "</b> at " + fmt(b.nextStake(b.cfg())) + "." : "");
+  if (type === "SAME"){
+    note.innerHTML = "Recovery is on, but the type is <b>same as the trade</b> — after a loss the loaded signal is bought again on <b>" +
+      sym + "</b> at <b>×" + fmt(m) + "</b> the stake, until a win drops it back to base. Pick EVEN, ODD, OVER, UNDER, RISE or FALL above to buy a different contract on the way back. Stakes " +
+      stakes.join(" → ") + "… · " + limits + "." + now;
+    return;
+  }
+  let pay = 0;
+  if (state.symbol){
+    if (type === "EVEN" || type === "ODD") pay = synPayOf(state.symbol);
+    else if (type === "OVER") pay = ouPayOf(state.symbol, "DIGITOVER", digit);
+    else if (type === "UNDER") pay = ouPayOf(state.symbol, "DIGITUNDER", digit);
+    else pay = aioPayOf(state.symbol, "RF");
+  }
+  const beTxt = pay > 1 ? " (" + fmt(pay) + "× ⇒ " + fmt(100 / pay, 2) + "% break-even)" : "";
+  const ruleTxt = ou
+    ? type + " " + digit + " wins when the exit tick's last digit is " + (type === "OVER" ? "above " : "below ") + digit + " — "
+    : type === "RISE" ? "RISE buys CALL — the exit tick must be above the entry — "
+    : type === "FALL" ? "FALL buys PUT — the exit tick must be below the entry — "
+    : type + " wins on an exit tick whose last digit is " + (type === "EVEN" ? "even" : "odd") + " — ";
+  note.innerHTML = "After a loss the next contract goes out on <b>" + sym + "</b> as <b>" + leg + "</b>" + beTxt +
+    ", " + ruleTxt + "at <b>×" + fmt(m) + "</b> the stake, again after every further loss, until a win lands and the loaded signal takes over at base. Stakes " +
+    stakes.join(" → ") + "… · " + limits + "." + now;
+}
+/* the locked-signal read-out + the exposure line + the SAVE & CONTINUE hint under the buttons, repainted by renderBot() */
+function renderAubPanels(b){
+  const box = $("#aub_run"), exp = $("#aub_expo"), cs = $("#aub_createSub");
+  if (!box) return;
+  const c = b.cfg(), cur = (state.account && state.account.currency) || "USD";
+  const rungs = c.recOn ? (c.steps > 0 ? Math.min(c.steps, 40) : 12) : 1;
+  let s = c.stake, total = 0, deep = c.stake;
+  for (let i = 0; i < rungs; i++){ total += s; deep = s; s = round2(s * (c.recOn ? c.mult : 1)); }
+  if (exp) exp.innerHTML = (c.recOn && c.mult > 1
+      ? "<b>Recovery exposure over " + rungs + " rung" + (rungs === 1 ? "" : "s") + " ≈ " + fmt(round2(total)) + " " + cur +
+        "</b> — base " + fmt(c.stake) + " then ×" + fmt(c.mult) + " per loss, deepest single contract " + fmt(round2(deep)) + " " + cur +
+        ". Each rung buys " + b11RecLadderTxt(c) + ". " +
+        (c.steps > 0 ? "Your " + c.steps + "-step limit cuts a losing run back to base after that many in a row."
+          : "<b style='color:var(--amber)'>No stake cap and no step limit, so a losing run keeps climbing.</b>") +
+        " Martingale amplifies losses quickly; keep the base stake small."
+      : "<b>Flat stakes</b> — every contract risks " + fmt(c.stake) + " " + cur + ", because recovery is switched off and a loss is never chased.") +
+    (c.sl > 0 ? " Your stop loss (" + fmt(c.sl) + " " + cur + ") stops the bot before the ladder gets that deep if run P/L falls that far." : "");
+  if (cs) cs.textContent = "Settings save as you type — every change here is kept for this browser and used by the next LOAD.";
+  const L = b.lock;
+  if (!L){
+    box.className = "b11run";
+    box.innerHTML = "No signal loaded yet — press <b>DEEP SCAN</b>, then <b>LOAD</b>.";
+    return;
+  }
+  const recLeg = b11RecOf(c, b.lossStreak);
+  const kv = [
+    ["MARKET", L.sym + (L.sym === state.symbol ? "" : " → now " + state.symbol + " · LOAD a fresh signal"), L.sym === state.symbol ? "" : "down"],
+    ["SIGNAL", L.label + (L.conf ? " · " + L.conf + "% confidence" : ""), ""],
+    ["CONTRACT", L.type + (L.barrier != null ? " " + L.barrier : ""), ""],
+    ["DURATION", c.dur + " tick" + (c.dur > 1 ? "s" : ""), ""],
+    ["STAKE", fmt(c.stake), ""],
+    ["RECOVERY", c.recOn && c.mult > 1 ? "×" + fmt(c.mult) + " · " + (c.steps > 0 ? "max " + c.steps + " steps" : "no cap, no step limit") +
+      " · " + b11RecLadderTxt(c) : "OFF · flat stakes", c.recOn && c.steps === 0 ? "down" : ""],
+    ["LADDER NOW", b.lossStreak ? "step " + b.lossStreak + " · " + (recLeg ? recLeg.lab + " · " : (L.label + " · ")) +
+      "debt −" + fmt(b.runLossAmt) + " · next " + fmt(b.nextStake(c)) : "at base " + fmt(c.stake) +
+      (c.recOn && b11RecType(c) !== "SAME" ? " · after a loss: " + b11RecLadderTxt(c) : ""), b.lossStreak ? "down" : ""],
+    ["TAKE PROFIT", c.tp > 0 ? "+" + fmt(c.tp) : "off", "up"],
+    ["STOP LOSS", c.sl > 0 ? "−" + fmt(c.sl) : "off", "down"]
+  ];
+  box.className = "b11run locked";
+  box.innerHTML = "<b>Signal run</b><span class=\"b11tag\">" + (b.running ? (b.paceHeld ? "HOLDING · PRICE LIMIT" : (b.busy ? "TRADING · ORDER LIVE" : "TRADING")) : "STANDBY") +
+    "</span><span class=\"b11tag\">follows this card</span>" +
+    "<div class=\"b11kv\">" + kv.map(x => "<span>" + x[0] + " <b class=\"" + x[2] + "\">" + x[1] + "</b></span>").join("") + "</div>";
+}
+function openAuBotPop(){
+  const m = $("#auBotModal"); if (!m) return;
+  au.botSeen = true;
+  m.classList.remove("hidden");
+  renderBot(botAub);
+  const x = $("#auBotClose"); if (x) x.focus();
+}
+function closeAuBotPop(){
+  const m = $("#auBotModal"); if (!m) return;
+  au.botSeen = true;
+  m.classList.add("hidden");
+}
+function initAubUI(){
+  const tog = $("#aub_toggle");
+  if (tog) tog.addEventListener("click", () => {
+    if (botAub.running || botAub.busy){ botAub.stop("manual stop"); return; }
+    if (!botAub.lock){ toast("No signal loaded yet — press DEEP SCAN, then LOAD on a signal card to start the Automate Bot", "info", 7000); return; }
+    if (botAub.lock.sym !== state.symbol){ toast("The loaded signal was measured on " + botAub.lock.sym + " — press DEEP SCAN and LOAD a signal on " + state.symbol + ", or switch the header market back", "warn", 8000); return; }
+    botAub.start({ skipConfirm: true });
+  });
+  ["aub_recOn", "aub_recType", "aub_recDigit", "aub_wsOn", "aub_ws"].forEach(id => {
+    const el = $("#" + id); if (el) el.addEventListener("change", () => { renderBots(); saveSettings(); });
+  });
+  const step = d => { const el = $("#aub_ws"); if (!el) return; el.value = String(clampInt(el.value, 0, 20, 3) + d); renderBots(); saveSettings(); };
+  const wm = $("#aub_wsMinus"), wp = $("#aub_wsPlus");
+  if (wm) wm.addEventListener("click", () => step(-1));
+  if (wp) wp.addEventListener("click", () => step(1));
+  const go = $("#auBotGo");
+  if (go) go.addEventListener("click", () => { saveSettings(); closeAuBotPop(); toast("Settings saved — press DEEP SCAN to let the AI read the markets", "info", 5000); });
+  const x = $("#auBotClose");
+  if (x) x.addEventListener("click", closeAuBotPop);
+  const m = $("#auBotModal");
+  if (m) m.addEventListener("click", e => { if (e.target === m) closeAuBotPop(); });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (!$("#auBotModal") || $("#auBotModal").classList.contains("hidden")) return;
+    const cm = $("#confirmModal"), rp = $("#runPop");
+    if (cm && !cm.classList.contains("hidden")) return;
+    if (rp && !rp.classList.contains("hidden")) return;
+    closeAuBotPop();
+  });
+  renderBot(botAub);
+}
 /* the contract list is rebuilt when the family changes, so this select is deliberately OUT of CFG_IDS
    (a restored stale value would leave an empty select) and keeps its own per-family map instead:
    OVER/UNDER stays UNDER when you look at Even/Odd and come back. */
@@ -13367,7 +13990,7 @@ const bot9 = new SyncRecoveryBot();
 const bot10 = new OverUnderStratBot();
 const bot11 = new CustomRunBot();
 const bot12 = new DiffersBot();
-const BOTS = [bot1, bot2, bot3, bot4, bot5, bot6, bot7, bot8, bot9, bot10, bot11, bot12];
+const BOTS = [bot1, bot2, bot3, bot4, bot5, bot6, bot7, bot8, bot9, bot10, bot11, bot12, botAub];   // Round 166: the AUTOMATE built-in bot
 const anyBotRunning = () => BOTS.some(b => b.running);
 const anyBotBusy = () => BOTS.some(b => b.busy);
 function stopAllBots(reason){ BOTS.forEach(b => b.stop(reason)); propClearAll(); }   // Round 100: stopped bots leave no background quote stream open
@@ -14825,6 +15448,7 @@ function renderBot(b){
       "<td>" + exitTxt + "</td><td class='" + (r.profit >= 0 ? "up" : "down") + "'>" + fmtS(r.profit) + "</td></tr>";
   }).join("");
   if (p === "b11"){ renderB11Panels(b); b11WsPaint(); b11RecPaint(b); }   // Round 83 read-out + Round 117 wins strip + Round 122 recovery strip
+  if (p === "aub"){ renderAubPanels(b); aubWsPaint(); aubRecPaint(b); }   // Round 166 — AUTOMATE's own bot (same layout as Bot 11)
   if (p === "b12") renderB12Panels(b);   // Round 97 — the DIFFERS window read and the recovery-stake maths
   if (p === "b1"){
     const c = cfg1(), cur = (state.account && state.account.currency) || "USD";
@@ -16179,6 +16803,8 @@ function showPickedSettings(b){
   if (!b) return;
   const card = $("#card_" + b.id);
   if (!card) return;
+  /* Round 166: the Automate Bot's card lives inside the AUTOMATE tab's settings popup — open that */
+  if (b.id === "aub"){ showTab("automate"); openAuBotPop(); return; }
   const b11 = $("#card_b11");
   if (b11) b11.classList.toggle("picked-off", b.id !== "b11");
   if (card.closest("#botBuilder") !== null){
@@ -17957,6 +18583,7 @@ function init(){
    "b9_stake","b9_dur","b9_mult","b9_steps","b9_maxstake","b9_win","b9_top","b9_tp","b9_sl",
    "b10_stake","b10_dur","b10_win","b10_top","b10_every","b10_src","b10_mult","b10_steps","b10_maxstake","b10_ovmain","b10_ovrec","b10_unmain","b10_unrec","b10_tp","b10_sl",
    "b11_win","b11_minconf","b11_barrier","b11_dur","b11_stake","b11_mult","b11_steps","b11_tp","b11_sl","b11_ws",
+   "aub_stake","aub_dur","aub_win","aub_tp","aub_sl","aub_mult","aub_steps","aub_ws",
    "b12_win","b12_dur","b12_stake","b12_mult","b12_steps","b12_maxstake","b12_tp","b12_sl"]
     .forEach(id => { const el = $("#" + id); if (el) el.addEventListener("input", () => { if (id.indexOf("b11_") === 0) b11Sync(); renderBots(); saveSettings(); }); });
   $("#b9_gate").addEventListener("change", () => { renderBots(); saveSettings(); });
@@ -18137,6 +18764,7 @@ function init(){
   /* Round 83: Bot 11 lives on the Dashboard, its contract list is built from the family the settings just
      restored, and RUN is the only press it needs — so this runs after loadSettings() and the first paint. */
   initB11UI();
+  initAubUI();   // Round 166 — AUTOMATE's own bot settings popup (card #card_aub inside #auBotModal)
   /* Round 81: copy trading reads its own localStorage key, so it loads after the CFG_IDS blob and never
      enters that safety net. */
   initCopyUI();
