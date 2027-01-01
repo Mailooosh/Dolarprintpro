@@ -2952,29 +2952,6 @@ html[data-theme="light"] .au-dig.red b{color:#c81e2c}
 #runPop .rpop-bal{order:-1;padding:14px 20px 2px}
 @media (max-width:640px){#runPop .rpop-bal{padding-inline:16px}}
 #toasts{display:none!important}
-/* ============ ROUND 171 · AUTOMATE desk ENTRY POINT row under Market type. The Automate Bot waits for two odd
-   ticks then a tick on 0, 2 or 4 before its FIRST contract only; #auEntry shows the rule, the last three live
-   digits (odd = blue, 0/2/4 = green, anything else dim) and the gate state (FIRST RUN ONLY / WAITING / HIT /
-   USED). Presentation only — the gate itself is AutomateBot.patGate(). ============ */
-.au-entry{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;padding:9px 12px;min-height:46px;
-  border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
-.au-elbl{font:800 10px var(--font);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
-.au-erule{display:inline-flex;align-items:center;gap:6px}
-.au-erule b{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;padding:0 8px;border-radius:9px;
-  border:1px solid var(--line2);background:var(--dv-soft);color:var(--dv);font:800 11px var(--mono);letter-spacing:.06em;white-space:nowrap}
-.au-erule i{font:700 12px var(--mono);font-style:normal;color:var(--dim)}
-.au-edigs{display:inline-flex;align-items:center;gap:5px;margin-left:auto}
-.au-edigs em{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;
-  border:1px solid var(--line2);background:var(--card);color:var(--muted);font:800 13px var(--mono);font-style:normal}
-.au-edigs em.odd{border-color:var(--dv);background:var(--dv-soft);color:var(--dv)}
-.au-edigs em.hit{border-color:var(--green);background:var(--green-soft);color:var(--green)}
-.au-edigs em.dim{color:var(--dim)}
-.au-estate{margin-left:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--card);
-  color:var(--muted);font:800 9.5px var(--font);letter-spacing:.1em;white-space:nowrap}
-.au-estate.wait{color:var(--amber);border-color:var(--amber)}
-.au-estate.go{color:var(--green);border-color:var(--green);background:var(--green-soft)}
-.au-estate.used{color:var(--dim)}
-@media (max-width:640px){.au-entry{gap:8px}.au-edigs{margin-left:auto}.au-estate{margin-left:0}}
 </style>
 <script>
 /* Round 82: theme bootstrap. This runs before the first paint, so a trader who chose dark mode never
@@ -3827,11 +3804,9 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
      like the custom Bot 11 card (SETTINGS · AUTOMATE BOT blue block, amber RECOVERY row, green WINS-IN-A-ROW row, RUN
      bar, stats, chart, journal). After that BOT SETTINGS reopens it. LOAD on a DEEP SCAN signal locks that signal into
      the Automate Bot (auLoadSignal -> botAub.lockSignal + botAub.start) instead of routing through the Signal Center.
-     ROUND 171 (user: "in automate make under market to make entry point of 2 odd number then 1 of either digit of
-     0, 2, 4 get hitted bot will run automatically and entry point should be used only at the first run"): the
-     ENTRY POINT row #auEntry sits right under the Market type buttons. The Automate Bot holds its FIRST contract
-     until the last three ticks on the loaded market are odd, odd, then 0, 2 or 4 (auPatHit), then it trades on its
-     own — patDone is cleared in onStart() and set when the first contract settles, so a new run always re-arms. -->
+     ROUND 172 (user: "delete current entry point"): the ROUND 171 ENTRY POINT row #auEntry under Market type and the
+     odd-odd-0/2/4 first-run gate (auPatDigits / auPatHit / AutomateBot.patGate / patDone / auEntryPaint) were
+     deleted; the Automate Bot trades on its own again, exactly as it did before Round 171. -->
 <section class="tabpanel" id="tab_automate">
   <div class="wrap au-wrap">
     <div class="au-shell">
@@ -3851,12 +3826,6 @@ IF streak &lt;= -3 THEN DIGIT OVER 5</textarea>
             <button type="button" class="au-type" data-t="s" role="radio" aria-checked="false"><b>1-second indices</b><em id="auCnt_s">—</em></button>
             <button type="button" class="au-type" data-t="p" role="radio" aria-checked="false"><b>Plain indices</b><em id="auCnt_p">—</em></button>
             <button type="button" class="au-type" data-t="cur" role="radio" aria-checked="false"><b>Current market</b><em id="auCnt_cur">—</em></button>
-          </div>
-          <div class="au-entry" id="auEntry" role="group" aria-label="Automate Bot entry point — first run only">
-            <span class="au-elbl" title="The Automate Bot waits for this pattern before its first contract only — after that it trades on its own">ENTRY POINT</span>
-            <span class="au-erule" id="auEntryRule" title="Two odd ticks, then a tick on 0, 2 or 4 — checked on the loaded market's last three digits"><b>ODD</b><i>→</i><b>ODD</b><i>→</i><b>0 · 2 · 4</b></span>
-            <span class="au-edigs" id="auEntryDigs" aria-hidden="true"><em class="dim">–</em><em class="dim">–</em><em class="dim">–</em></span>
-            <span class="au-estate" id="auEntryState" role="status" aria-live="polite">FIRST RUN ONLY</span>
           </div>
         </div>
         <div class="au-go">
@@ -9811,7 +9780,6 @@ function paintEntryNow(){
     entryPacePaint(row, b);
     entryRankPaint(row, sym, cache);
   }
-  auEntryPaint();   // Round 171: the AUTOMATE desk entry-point row (last three digits + gate state)
 }
 /* Round 129 (Deriv's second bullet: "close other bots, browser tabs, or scripts using the same Deriv account
    or API token so they do not compete for the same request quota"). Another tab of this site is invisible to
@@ -13026,21 +12994,10 @@ function cfgAub(){
     ws: clampInt(($("#aub_ws") || {}).value, 0, 20, 3)
   };
 }
-/* ROUND 171 — the AUTOMATE entry pattern: two odd ticks, then a tick on 0, 2 or 4, read off the header market's
-   digit feed (state.digits — the same tick stream entryDigitNow() reads, cleared whenever the symbol changes). */
-function auPatDigits(){
-  const d = state.digits;
-  return d && d.length >= 3 ? [d[d.length - 3], d[d.length - 2], d[d.length - 1]] : null;
-}
-function auPatHit(){
-  const p = auPatDigits();
-  return !!p && p[0] % 2 === 1 && p[1] % 2 === 1 && (p[2] === 0 || p[2] === 2 || p[2] === 4);
-}
 class AutomateBot extends BaseBot {
   constructor(){
     super("aub", "Automate Bot · Deep Scan", "AUTOMATE · Deep Scan Bot");
     this.lock = null; this.lossStreak = 0; this.runLossAmt = 0; this.lastRecSig = ""; this.recKey = ""; this.lastWhy = "";
-    this.patDone = false;
   }
   cfg(){ return cfgAub(); }
   lockSignal(sym, plan){
@@ -13052,29 +13009,10 @@ class AutomateBot extends BaseBot {
   streakTarget(){ const c = this.cfg(); return c.wsOn ? clampInt(c.ws, 0, 20, 0) : winStreakStop(); }
   stakeRaw(c){ return c.recOn && c.mult > 1 ? round2(c.stake * Math.pow(c.mult, this.lossStreak)) : round2(c.stake); }
   nextStake(c){ return this.stakeRaw(c); }
-  /* ROUND 171 — first-run entry gate: until the first contract settles (patDone) the bot holds while the loaded
-     market's last three digits are NOT odd, odd, 0/2/4. On a hit it goes straight through; after patDone it never
-     bites again for the rest of the run (a fresh start re-arms it in onStart). The generic digit row (entry_aub)
-     still runs through super.entryGate() as before. */
-  patGate(){
-    if (this.patDone){ this._entryWhy = ""; return false; }
-    if (!this.lock || this.lock.sym !== state.symbol) return false;
-    if (auPatHit()){ this._entryWhy = ""; return false; }
-    const p = auPatDigits();
-    const why = "entry point — waiting for odd, odd, then 0/2/4 on " + state.symbol + (p ? " (last 3: " + p.join(" ") + ")" : " (collecting ticks)");
-    if (this._entryWhy !== why){ this._entryWhy = why; this.sys("Holding — " + why + " · first run only"); }
-    const now = Date.now();
-    if (now - (this._holdPaint || 0) >= BOT_STEP_MS){ this._holdPaint = now; renderBot(this); }
-    return true;
-  }
-  entryGate(){
-    if (this.patGate()) return true;
-    return super.entryGate();
-  }
   holdMs(){ return BOT_HOLD_MS; }
   runGapMs(){ return B11_RUN_GAP_MS; }
   runGapFrom(){ return this.lastRunAt || this.lastBuyAt || 0; }
-  onStart(){ this.lossStreak = 0; this.runLossAmt = 0; this.lastRecSig = ""; this.recKey = ""; this.lastWhy = ""; this.patDone = false; this._holdPaint = 0; }
+  onStart(){ this.lossStreak = 0; this.runLossAmt = 0; this.lastRecSig = ""; this.recKey = ""; this.lastWhy = ""; }
   startedTxt(){
     const c = this.cfg(), L = this.lock;
     return "Automate Bot started on " + state.symbol + " · " + (L
@@ -13117,7 +13055,6 @@ class AutomateBot extends BaseBot {
     return { type: L.type, barrier: L.barrier, stake: this.stakeRaw(c), duration: c.dur, source: this.source };
   }
   onSettled(res){
-    this.patDone = true;   // Round 171 — the first contract went out and settled: the entry point is used up for this run
     if (res.won){
       if (this.lossStreak) this.sys("Ladder closed at step " + this.lossStreak + " — back to base stake");
       this.lossStreak = 0; this.runLossAmt = 0; this.lastRecSig = "";
@@ -13185,31 +13122,6 @@ class AutomateBot extends BaseBot {
   }
 }
 const botAub = new AutomateBot();
-/* ROUND 171 — paints the AUTOMATE desk ENTRY POINT row: the last three ticks (odd = blue, 0/2/4 = green) and the
-   gate state. Called per tick from paintEntryNow() and on every renderBot(botAub); writes only on change. */
-function auEntryPaint(){
-  const digs = $("#auEntryDigs"), st = $("#auEntryState");
-  if (!digs || !st) return;
-  const p = auPatDigits();
-  const sig = p ? p.join("") : "-";
-  if (digs._sig !== sig){
-    digs._sig = sig;
-    digs.innerHTML = p
-      ? '<em class="' + (p[0] % 2 ? "odd" : "dim") + '">' + p[0] + '</em><em class="' + (p[1] % 2 ? "odd" : "dim") + '">' + p[1] + '</em><em class="' + ((p[2] === 0 || p[2] === 2 || p[2] === 4) ? "hit" : "dim") + '">' + p[2] + '</em>'
-      : '<em class="dim">–</em><em class="dim">–</em><em class="dim">–</em>';
-  }
-  const live = !!(botAub.running && botAub.lock && botAub.lock.sym === state.symbol);
-  let txt, cls;
-  if (live && botAub.patDone){ txt = "USED · TRADING ON ITS OWN"; cls = "used"; }
-  else if (live && auPatHit()){ txt = "HIT · ENTERING"; cls = "go"; }
-  else if (live){ txt = "WAITING · FIRST RUN"; cls = "wait"; }
-  else { txt = "FIRST RUN ONLY"; cls = ""; }
-  if (st._txt !== txt){
-    st._txt = txt;
-    st.textContent = txt;
-    st.className = "au-estate" + (cls ? " " + cls : "");
-  }
-}
 /* ---- the AUTOMATE BOT strip painters + modal glue (same shapes as b11WsPaint / b11RecPaint, aub_* ids) ---- */
 function aubWsPaint(){
   const on = $("#aub_wsOn"), num = $("#aub_ws"), badge = $("#aub_wsState"), note = $("#aub_wsNote"),
@@ -15549,7 +15461,7 @@ function renderBot(b){
       "<td>" + exitTxt + "</td><td class='" + (r.profit >= 0 ? "up" : "down") + "'>" + fmtS(r.profit) + "</td></tr>";
   }).join("");
   if (p === "b11"){ renderB11Panels(b); b11WsPaint(); b11RecPaint(b); }   // Round 83 read-out + Round 117 wins strip + Round 122 recovery strip
-  if (p === "aub"){ renderAubPanels(b); aubWsPaint(); aubRecPaint(b); auEntryPaint(); }   // Round 166 — AUTOMATE's own bot (same layout as Bot 11)
+  if (p === "aub"){ renderAubPanels(b); aubWsPaint(); aubRecPaint(b); }   // Round 166 — AUTOMATE's own bot (same layout as Bot 11)
   if (p === "b12") renderB12Panels(b);   // Round 97 — the DIFFERS window read and the recovery-stake maths
   if (p === "b1"){
     const c = cfg1(), cur = (state.account && state.account.currency) || "USD";
